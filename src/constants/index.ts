@@ -1,0 +1,12 @@
+import type { ProviderClassId } from '~pipra/types/branded';
+
+export const SUPPORTED_FILE_TYPE_LIST = ['mp3', 'm4a', 'wav', 'flac'] as const;
+export type SUPPORTED_FILE_TYPE = (typeof SUPPORTED_FILE_TYPE_LIST)[number];
+export const UNKNOWN_ARTIST_ID = 'a0b01ea6-0424-4431-9bef-727b008b5c75';
+export const UNKNOWN_ARTIST_NAME = 'Unknown Artist';
+export const UNKNOWN_ALBUM_ID = 'cb7a66b5-acd5-4061-acb8-f952865f0a3e';
+export const UNKNOWN_ALBUM_TITLE = 'Unknown Album';
+
+export const LOCAL_PROVIDER_CLASS = '94b0581b-e4c7-4034-b71d-1a5126682626' as ProviderClassId;
+
+export const CLIENT_DISCONNECT_GRACE_PERIOD_MS = 3000;

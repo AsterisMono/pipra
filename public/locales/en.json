@@ -1,0 +1,20 @@
+{
+  "loginDialog": {
+    "title": "Login",
+    "description": {
+      "firstLogin": "Login to start listening.",
+      "sessionExpired": "Login to continue listening."
+    },
+    "formLabels": {
+      "username": "$t(entity.user.username, capitalized)",
+      "password": "$t(entity.user.password, capitalized)"
+    },
+    "loginButton": "Login"
+  },
+  "entity": {
+    "user": {
+      "username": "username",
+      "password": "password"
+    }
+  }
+}
