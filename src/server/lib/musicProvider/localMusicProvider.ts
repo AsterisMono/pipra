@@ -22,14 +22,14 @@ export class LocalMusicProvider extends PipraMusicProvider {
     return path.join(this.root, relativePath);
   }
 
-  async listFiles(): Promise<ProviderToken[]> {
+  override async listFiles(): Promise<ProviderToken[]> {
     const fileList = await glob(`**/*.{${SUPPORTED_FILE_TYPE_LIST.join(',')}}`, {
       cwd: this.root,
     });
     return fileList as ProviderToken[];
   }
 
-  async open(token: ProviderToken): Promise<{ stream: Readable, fileExt: SUPPORTED_FILE_TYPE }> {
+  override async open(token: ProviderToken): Promise<{ stream: Readable, fileExt: SUPPORTED_FILE_TYPE }> {
     const absolutePath = this.getAbsolutePath(token);
     return {
       stream: createReadStream(absolutePath),
@@ -37,12 +37,12 @@ export class LocalMusicProvider extends PipraMusicProvider {
     };
   }
 
-  async shouldInvalidateCache(token: ProviderToken, lastUpdatedAt: Date): Promise<boolean> {
+  override async shouldInvalidateCache(token: ProviderToken, lastUpdatedAt: Date): Promise<boolean> {
     const absolutePath = this.getAbsolutePath(token);
     return fs.statSync(absolutePath).mtime > lastUpdatedAt;
   }
 
-  async fetchMetadata(token: ProviderToken, _cacheWriter: CacheWriter): Promise<MusicMetadata<'withOriginalId'>> {
+  override async fetchMetadata(token: ProviderToken, _cacheWriter: CacheWriter): Promise<MusicMetadata<'withOriginalId'>> {
     return parseFileTagMetadata(this.getAbsolutePath(token) as AbsolutePath);
   }
 }
