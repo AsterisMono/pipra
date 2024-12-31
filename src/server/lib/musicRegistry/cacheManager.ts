@@ -10,6 +10,17 @@ import { LocalMusicProvider } from '~pipra/server/lib/musicProvider/localMusicPr
 import prisma from '~pipra/server/lib/prisma';
 import { ENV } from '~pipra/server/utils/env';
 
+export async function getMusicCache(provider: PipraMusicProvider, token: ProviderToken): Promise<MusicCache | null> {
+  return await prisma.musicCache.findUnique({
+    where: {
+      provider_token: {
+        providerId: provider.id,
+        providerToken: token,
+      },
+    },
+  });
+}
+
 export async function writeMusicCache(provider: PipraMusicProvider, token: ProviderToken): Promise<MusicCache> {
   let absolutePath: string;
   if (provider instanceof LocalMusicProvider) {
@@ -17,7 +28,7 @@ export async function writeMusicCache(provider: PipraMusicProvider, token: Provi
   }
   else {
     const { stream, fileExt } = await provider.open(token);
-    absolutePath = await writeCache(stream, fileExt);
+    absolutePath = await writeGenericCache(stream, fileExt);
   }
   return await prisma.musicCache.upsert({
     where: {
@@ -37,7 +48,7 @@ export async function writeMusicCache(provider: PipraMusicProvider, token: Provi
   });
 }
 
-export async function writeCache(source: Buffer | Readable, mimeTypeOrFileExt: string): Promise<string> {
+export async function writeGenericCache(source: Buffer | Readable, mimeTypeOrFileExt: string): Promise<string> {
   const extWithoutDot = mimeTypeOrFileExt.startsWith('.') ? mimeTypeOrFileExt.slice(1) : mime.extension(mimeTypeOrFileExt);
   const randomFileName = `${crypto.randomUUID()}.${extWithoutDot}`;
   const absolutePath = path.join(ENV.CACHE_DIR, randomFileName);

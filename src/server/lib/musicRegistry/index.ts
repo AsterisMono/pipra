@@ -1,11 +1,11 @@
-import type { Album, Artist, Prisma, Song } from '@prisma/client';
+import type { Album, Artist, MusicProvider, Prisma, Song } from '@prisma/client';
 import type { AlbumMetadata, ArtistMetadata, GenericMusicProviderOption, MusicMetadata, PipraMusicProvider } from '~pipra/server/lib/musicProvider';
 import type { ProviderClassId, ProviderId, ProviderToken, SongId, Uuid } from '~pipra/types/branded';
 import { groupBy, isNil, max } from 'lodash-es';
 import { LOCAL_PROVIDER_CLASS, UNKNOWN_ARTIST_NAME } from '~pipra/constants';
 import { logger } from '~pipra/server/lib/logger';
 import { LocalMusicProvider } from '~pipra/server/lib/musicProvider/localMusicProvider';
-import { writeCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
+import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
 import prisma from '~pipra/server/lib/prisma';
 import { generateUUIDFromString } from '~pipra/server/utils/uuidHash';
 
@@ -23,7 +23,7 @@ registerProviderClass(LOCAL_PROVIDER_CLASS, LocalMusicProvider);
 export async function writeArtist(tx: Prisma.TransactionClient, metadata: ArtistMetadata<'withStandardizedId'>): Promise<Artist> {
   const cachedAvatar
     = !isNil(metadata.avatar)
-      ? await writeCache(metadata.avatar.data, metadata.avatar.mimeType)
+      ? await writeGenericCache(metadata.avatar.data, metadata.avatar.mimeType)
       : undefined;
   return await tx.artist.upsert({
     where: {
@@ -44,7 +44,7 @@ export async function writeArtist(tx: Prisma.TransactionClient, metadata: Artist
 export async function writeAlbum(tx: Prisma.TransactionClient, metadata: AlbumMetadata<'withStandardizedId'>): Promise<Album> {
   const cachedCoverImage
     = !isNil(metadata.coverImage)
-      ? await writeCache(metadata.coverImage.data, metadata.coverImage.mimeType)
+      ? await writeGenericCache(metadata.coverImage.data, metadata.coverImage.mimeType)
       : undefined;
   return await tx.album.upsert({
     where: {
@@ -66,19 +66,14 @@ export async function writeAlbum(tx: Prisma.TransactionClient, metadata: AlbumMe
 
 export async function assignSongToAlbum(tx: Prisma.TransactionClient, song: Song, album: Album, knownPosition?: number): Promise<void> {
   const maxPositionInCurrentAlbum = max(
-    (await tx.albumSong.findMany(
+    (await tx.song.findMany(
       { where: { albumId: album.id }, select: { positionInAlbum: true } },
     )).map(song => song.positionInAlbum),
   ) ?? -1;
   const positionInAlbum = knownPosition ?? (maxPositionInCurrentAlbum + 1);
-  await tx.albumSong.upsert({
-    where: { songId: song.id },
-    create: {
-      songId: song.id,
-      albumId: album.id,
-      positionInAlbum,
-    },
-    update: {
+  await tx.song.update({
+    where: { id: song.id },
+    data: {
       albumId: album.id,
       positionInAlbum,
     },
@@ -87,7 +82,7 @@ export async function assignSongToAlbum(tx: Prisma.TransactionClient, song: Song
 
 export async function writeSong(tx: Prisma.TransactionClient, providerId: ProviderId, token: ProviderToken, metadata: MusicMetadata<'withStandardizedId'>): Promise<Song> {
   const artists = await Promise.all(metadata.artists.map(async artist => writeArtist(tx, artist)));
-  const cachedCoverImagePath = metadata.coverImage ? await writeCache(metadata.coverImage.data, metadata.coverImage.mimeType) : undefined;
+  const cachedCoverImagePath = metadata.coverImage ? await writeGenericCache(metadata.coverImage.data, metadata.coverImage.mimeType) : undefined;
 
   const song = await tx.song.upsert({
     where: { id: metadata.id },
@@ -147,17 +142,17 @@ async function getStandardizedMusicMetadata(provider: PipraMusicProvider, token:
   return metadata as unknown as MusicMetadata<'withStandardizedId'>;
 }
 
+export function getProviderFromPrismaRecord(provider: MusicProvider): PipraMusicProvider {
+  const ProviderClass = registeredProviders.get(provider.classId as ProviderClassId);
+  if (ProviderClass) {
+    return new ProviderClass(provider.id as ProviderId, provider.options as GenericMusicProviderOption);
+  }
+  throw new Error(`Provider class ${provider.classId} not found. Is it properly registered?`);
+}
+
 export async function syncRegistry() {
   const operations: SyncOperation[] = [];
-  const providers = (await prisma.musicProvider.findMany()).map((provider) => {
-    const ProviderClass = registeredProviders.get(provider.classId as ProviderClassId);
-    if (ProviderClass) {
-      return new ProviderClass(provider.id as ProviderId, provider.options as GenericMusicProviderOption);
-    }
-    else {
-      throw new Error(`Provider class ${provider.classId} not found. Is it properly registered?`);
-    }
-  });
+  const providers = (await prisma.musicProvider.findMany()).map(getProviderFromPrismaRecord);
   const tokensByProviderSnapshot = (await Promise.all(
     providers.map(async (provider) => {
       const tokens = await provider.listFiles();

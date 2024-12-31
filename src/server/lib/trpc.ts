@@ -19,37 +19,39 @@ export interface Context {
     }
   } | null
 }
+
+export async function getSession(req: { headers: { authorization?: string } }) {
+  if (req.headers.authorization) {
+    const [, token] = req.headers.authorization.split(' ');
+    const result = await prisma.accessToken.findUnique({
+      where: {
+        token,
+      },
+      select: {
+        user: true,
+      },
+    });
+    if (isNil(result))
+      return { session: null };
+    return {
+      session: {
+        user: {
+          ...result.user,
+          id: result.user.id as UserId,
+        },
+      },
+    };
+  }
+  else {
+    return { session: null };
+  }
+}
+
 export async function createContext({
   req,
 }: CreateFastifyContextOptions): Promise<Context> {
-  async function getSession() {
-    if (req.headers.authorization) {
-      const [, token] = req.headers.authorization.split(' ');
-      const result = await prisma.accessToken.findUnique({
-        where: {
-          token,
-        },
-        select: {
-          user: true,
-        },
-      });
-      if (isNil(result))
-        return { session: null };
-      return {
-        session: {
-          user: {
-            ...result.user,
-            id: result.user.id as UserId,
-          },
-        },
-      };
-    }
-    else {
-      return { session: null };
-    }
-  }
   return {
-    ...(await getSession()),
+    ...(await getSession(req)),
   };
 }
 

@@ -6,7 +6,7 @@ import { faker } from '@faker-js/faker';
 import { vol } from 'memfs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalMusicProvider } from '~pipra/server/lib/musicProvider/localMusicProvider';
-import { writeCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
+import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
 import prisma from '~pipra/server/lib/prisma';
 import { ENV } from '~pipra/server/utils/env';
 
@@ -43,7 +43,7 @@ describe('cacheManager', () => {
 
       vi.spyOn(crypto, 'randomUUID').mockReturnValue('test');
 
-      const result = await writeCache(testBuffer, '.jpg');
+      const result = await writeGenericCache(testBuffer, '.jpg');
 
       expect(result).toBe(mockPath);
       expect(vol.readFileSync(mockPath)).toEqual(testBuffer);
@@ -55,7 +55,7 @@ describe('cacheManager', () => {
 
       vi.spyOn(crypto, 'randomUUID').mockReturnValue('test');
 
-      const result = await writeCache(testStream, 'image/png');
+      const result = await writeGenericCache(testStream, 'image/png');
 
       expect(result).toBe(mockPath);
       expect(vol.readFileSync(mockPath)).toEqual(Buffer.from('test content'));

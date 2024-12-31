@@ -1,0 +1,51 @@
+import { z } from 'zod';
+import prisma from '~pipra/server/lib/prisma';
+import { protectedProcedure } from '~pipra/server/lib/trpc';
+import { AlbumSchema, ArtistSchema, SongSchema } from '~pipraPrisma/generated/zod';
+
+const SongOutputSchema = SongSchema.pick({
+  id: true,
+  title: true,
+  length: true,
+  coverImagePath: true,
+  providerId: true,
+  providerToken: true,
+}).extend({
+  artists: z.array(ArtistSchema),
+  album: AlbumSchema.nullish(),
+});
+
+export const getSongs = protectedProcedure
+  .input(z.object({
+    limit: z.number().min(1).max(100).default(10),
+    cursor: z.string().nullish(),
+  }))
+  .output(z.object({
+    items: z.array(SongOutputSchema),
+    nextCursor: z.string().nullish(),
+  }))
+  .query(async ({ input }) => {
+    const { limit, cursor } = input;
+    const songs = await prisma.song.findMany({
+      take: limit + 1,
+      cursor: cursor ? { id: cursor } : undefined,
+      orderBy: {
+        createdAt: 'desc',
+      },
+      include: {
+        artists: true,
+        album: true,
+      },
+    });
+
+    let nextCursor: typeof cursor;
+    if (songs.length > limit) {
+      const nextItem = songs.pop();
+      nextCursor = nextItem!.id;
+    }
+
+    return {
+      items: songs,
+      nextCursor,
+    };
+  });

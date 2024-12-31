@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { LOCAL_PROVIDER_CLASS } from '~pipra/constants';
+import { LOCAL_PROVIDER_CLASS, UNKNOWN_ALBUM_ID, UNKNOWN_ALBUM_TITLE, UNKNOWN_ARTIST_ID, UNKNOWN_ARTIST_NAME } from '~pipra/constants';
 import { ENV } from '~pipra/server/utils/env';
 
 const prisma = new PrismaClient();
@@ -21,6 +21,21 @@ const prisma = new PrismaClient();
       options: {
         root: ENV.MUSIC_DIR,
       },
+    },
+  });
+
+  await prisma.album.create({
+    data: {
+      id: UNKNOWN_ALBUM_ID,
+      title: UNKNOWN_ALBUM_TITLE,
+      albumArtists: UNKNOWN_ARTIST_NAME,
+    },
+  });
+
+  await prisma.artist.create({
+    data: {
+      id: UNKNOWN_ARTIST_ID,
+      name: UNKNOWN_ARTIST_NAME,
     },
   });
 })();

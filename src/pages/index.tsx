@@ -13,6 +13,9 @@ const geistMono = Geist_Mono({
 
 export default function IndexPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery()
+  const { data: songs, fetchNextPage } = trpc.musicRegistry.getSongs.useInfiniteQuery({ limit: 10 }, {
+    getNextPageParam: lastPage => lastPage.nextCursor,
+  })
   const { data: activeClients, refetch } = trpc.user.getActiveClient.useQuery()
   const status = usePipraNetworkStatus()
   const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation()
@@ -58,6 +61,20 @@ export default function IndexPage() {
         <Button onClick={() => refetch()}>Refresh Clients</Button>
         <Button onClick={() => syncRegistry()}>Start Music Sync</Button>
       </div>
+
+      <div>
+        <H2>Songs</H2>
+        <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
+          {songs?.pages.flatMap(page => page.items).map(song => (
+            <li key={song.id}>
+              {song.title}
+            </li>
+          ))}
+        </ul>
+        <Button onClick={() => fetchNextPage()}>Load More</Button>
+      </div>
+
     </div>
+
   )
 }

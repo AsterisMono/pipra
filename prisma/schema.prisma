@@ -13,7 +13,7 @@ datasource db {
 
 model MusicProvider {
   id      String @id @default(uuid()) @db.Uuid()
-  classId   String @db.Uuid
+  classId String @db.Uuid
   options Json?
 
   caches MusicCache[]
@@ -43,15 +43,18 @@ model Song {
   providerId    String        @db.Uuid
   providerToken String
 
-  title  String
-  length Int
+  title          String
+  length         Float
   coverImagePath String?
 
   artists Artist[]
 
   asPlaylistSongs PlaylistSong[]
-  // Indie tracks may not belong to an album.
-  asAlbumSong     AlbumSong?
+
+  album   Album?  @relation(fields: [albumId], references: [id])
+  albumId String? @db.Uuid
+
+  positionInAlbum Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -61,9 +64,9 @@ model Song {
 }
 
 model Artist {
-  id            String  @id @db.Uuid()
-  name          String
-  avatarPath    String?
+  id         String  @id @db.Uuid()
+  name       String
+  avatarPath String?
 
   songs Song[]
 
@@ -74,32 +77,18 @@ model Artist {
 }
 
 model Album {
-  id            String  @id @db.Uuid()
-  title         String
+  id             String  @id @db.Uuid()
+  title          String
   // AlbumArtists is a single string separated by & , \\ ; or sometimes feat.
-  albumArtists  String
+  albumArtists   String
   coverImagePath String?
 
-  songs AlbumSong[]
+  song Song[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([title])
-}
-
-model AlbumSong {
-  id String @id @default(uuid()) @db.Uuid()
-
-  song   Song   @relation(fields: [songId], references: [id], onDelete: Cascade)
-  songId String @unique @db.Uuid()
-
-  album   Album  @relation(fields: [albumId], references: [id], onDelete: Cascade)
-  albumId String @db.Uuid()
-
-  positionInAlbum Int
-
-  @@unique([albumId, positionInAlbum])
 }
 
 model PlaylistSong {
