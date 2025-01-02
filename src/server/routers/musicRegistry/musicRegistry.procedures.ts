@@ -11,9 +11,19 @@ const SongOutputSchema = SongSchema.pick({
   providerId: true,
   providerToken: true,
 }).extend({
-  artists: z.array(ArtistSchema),
-  album: AlbumSchema.nullish(),
+  artists: z.array(ArtistSchema.pick({
+    id: true,
+    name: true,
+    avatarPath: true,
+  })),
+  album: AlbumSchema.pick({
+    id: true,
+    title: true,
+    coverImagePath: true,
+  }).nullish(),
 });
+
+export type SongOutput = z.infer<typeof SongOutputSchema>;
 
 export const getSongs = protectedProcedure
   .input(z.object({
@@ -49,3 +59,7 @@ export const getSongs = protectedProcedure
       nextCursor,
     };
   });
+
+export const purgeCache = protectedProcedure.mutation(async () => {
+  await prisma.musicCache.deleteMany();
+});

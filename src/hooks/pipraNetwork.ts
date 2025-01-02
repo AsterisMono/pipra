@@ -1,4 +1,4 @@
-import { createPipraGlobalStateHook } from '~pipra/hooks/loginHooks';
+import { createPipraGlobalStateHook } from '../lib/stateHooks';
 
 export const usePipraNetworkStatus = createPipraGlobalStateHook('pipraNetworkStatus');
 

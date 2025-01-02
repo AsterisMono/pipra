@@ -1,19 +1,7 @@
-import type { PipraGlobalState, PipraSessionState } from '~pipra/lib/zustandStores';
 import { useCallback } from 'react';
+import { createPipraGlobalStateHook, createPipraSessionStateHook } from '~pipra/lib/stateHooks';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState, usePipraSessionState } from '~pipra/lib/zustandStores';
-
-export function createPipraGlobalStateHook<T extends keyof PipraGlobalState>(
-  stateOrAction: T,
-) {
-  return () => usePipraGlobalState(state => state[stateOrAction]);
-}
-
-export function createPipraSessionStateHook<T extends keyof PipraSessionState>(
-  stateOrAction: T,
-) {
-  return () => usePipraSessionState(state => state[stateOrAction]);
-}
 
 export const useLogout = createPipraGlobalStateHook('logout');
 

@@ -1,15 +1,24 @@
+import type { SongId } from '~pipra/types/branded'
+import { PlayIcon } from 'lucide-react'
 import { Geist_Mono } from 'next/font/google'
+import { useGlobalAudioPlayer } from 'react-use-audio-player'
+import { AudioSeeker } from '~pipra/components/AudioSeeker'
 import { Badge } from '~pipra/components/ui/badge'
 import { Button } from '~pipra/components/ui/button'
 import { H1, H2, P } from '~pipra/components/ui/typography'
 import { useLogout } from '~pipra/hooks/loginHooks'
 import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
 import { trpc } from '~pipra/lib/trpc'
+import { usePipraGlobalState } from '~pipra/lib/zustandStores'
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
 })
+
+function getSongSource(songId: SongId) {
+  return `/api/stream/${songId}`
+}
 
 export default function IndexPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery()
@@ -19,7 +28,13 @@ export default function IndexPage() {
   const { data: activeClients, refetch } = trpc.user.getActiveClient.useQuery()
   const status = usePipraNetworkStatus()
   const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation()
+  const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation()
   const logout = useLogout()
+
+  const { load, togglePlayPause } = useGlobalAudioPlayer()
+
+  const nowPlaying = usePipraGlobalState(state => state.nowPlaying)
+  const setNowPlaying = usePipraGlobalState(state => state.setNowPlaying)
 
   return (
     <div className="my-8 mx-12 flex flex-col gap-4">
@@ -60,21 +75,47 @@ export default function IndexPage() {
         <Button onClick={logout}>Logout</Button>
         <Button onClick={() => refetch()}>Refresh Clients</Button>
         <Button onClick={() => syncRegistry()}>Start Music Sync</Button>
+        <Button onClick={() => purgeCache()}>Purge Cache</Button>
+      </div>
+
+      <div>
+        <H2>Playback</H2>
+        <P className="mb-4">
+          Currently playing:
+          {' '}
+          {nowPlaying?.title}
+        </P>
+        <AudioSeeker />
+        <Button onClick={() => togglePlayPause()} className="mt-6">Play/Pause</Button>
       </div>
 
       <div>
         <H2>Songs</H2>
         <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
           {songs?.pages.flatMap(page => page.items).map(song => (
-            <li key={song.id}>
+            <li key={song.id} className="flex flex-row items-center gap-2">
               {song.title}
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={
+                  () => {
+                    load(getSongSource(song.id as SongId), {
+                      autoplay: true,
+                      format: 'mp3',
+                      html5: true,
+                    })
+                    setNowPlaying(song)
+                  }
+                }
+              >
+                <PlayIcon className="w-4 h-4" />
+              </Button>
             </li>
           ))}
         </ul>
         <Button onClick={() => fetchNextPage()}>Load More</Button>
       </div>
-
     </div>
-
   )
 }
