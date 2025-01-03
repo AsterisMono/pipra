@@ -1,6 +1,7 @@
 import { AudioSeeker } from '~pipra/components/mediaControlBar/AudioSeeker'
 import { ContentInfo } from '~pipra/components/mediaControlBar/ContentInfo'
 import { PlayControlButton } from '~pipra/components/mediaControlBar/PlayControlButton'
+import { VolumeControlTray } from '~pipra/components/mediaControlBar/VolumeControlTray'
 
 export function MediaControlBar() {
   return (
@@ -14,10 +15,8 @@ export function MediaControlBar() {
         <AudioSeeker />
       </div>
 
-      <div className="w-[30%] flex flex-row justify-end">
-        <div>
-          Playback Controls
-        </div>
+      <div className="w-[30%]">
+        <VolumeControlTray />
       </div>
     </div>
   )

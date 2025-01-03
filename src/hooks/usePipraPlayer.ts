@@ -29,7 +29,7 @@ export function usePipraPlaybackControls() {
   };
 }
 
-export function usePipraVolumeControls() {
+export function usePipraPlayerVolumeControls() {
   const { volume, setVolume } = useGlobalAudioPlayer();
   return {
     volume,
