@@ -2,10 +2,15 @@ import { AudioSeeker } from '~pipra/components/mediaControlBar/AudioSeeker'
 import { ContentInfo } from '~pipra/components/mediaControlBar/ContentInfo'
 import { PlayControlButton } from '~pipra/components/mediaControlBar/PlayControlButton'
 import { VolumeControlTray } from '~pipra/components/mediaControlBar/VolumeControlTray'
+import { cn } from '~pipra/lib/utils'
 
-export function MediaControlBar() {
+export function MediaControlBar({
+  className,
+}: {
+  className?: string
+}) {
   return (
-    <div className="h-full flex flex-row items-center justify-between mx-4">
+    <div className={cn('h-full flex flex-row items-center justify-between mx-4', className)}>
       <div className="w-[30%]">
         <ContentInfo />
       </div>

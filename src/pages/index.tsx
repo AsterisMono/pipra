@@ -1,20 +1,16 @@
-import { MediaControlBar } from '~pipra/components/mediaControlBar'
+import Link from 'next/link'
+import { Button } from '~pipra/components/ui/button'
+import { H1 } from '~pipra/components/ui/typography'
 
 export default function IndexPage() {
   return (
-    <div
-      className="grid h-screen w-screen gap-2 p-2"
-      style={{
-        gridTemplateColumns: 'auto 1fr',
-        gridTemplateRows: 'auto 1fr auto',
-      }}
-    >
-      <div className="col-span-2 bg-white h-14">NavBar</div>
-      <div className="bg-red-200">Sidebar</div>
-      <div className="bg-orange-200">Main Content</div>
-      <div className="col-span-2 h-20">
-        <MediaControlBar />
-      </div>
+    <div className="py-8 px-12">
+      <H1 className="mb-6">Welcome to Pipra</H1>
+      <Button asChild>
+        <Link href="/debug">
+          Debug
+        </Link>
+      </Button>
     </div>
   )
 }

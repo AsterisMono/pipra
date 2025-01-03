@@ -1,7 +1,5 @@
 import type { SongId } from '~pipra/types/branded'
 import { PlayIcon } from 'lucide-react'
-import { AudioSeeker } from '~pipra/components/mediaControlBar/AudioSeeker'
-import { PlayControlButton } from '~pipra/components/mediaControlBar/PlayControlButton'
 import { Badge } from '~pipra/components/ui/badge'
 import { Button } from '~pipra/components/ui/button'
 import { H1, H2, P } from '~pipra/components/ui/typography'
@@ -29,7 +27,7 @@ export default function DebugPage() {
   const setNowPlaying = usePipraGlobalState(state => state.setNowPlaying)
 
   return (
-    <div className="my-8 mx-12 flex flex-col gap-4">
+    <div className="py-8 px-12 flex flex-col gap-4">
       <H1>
         {isLoading
           ? 'Loading...'
@@ -49,6 +47,13 @@ export default function DebugPage() {
               : <Badge variant="secondary">Inactive</Badge>}
       </div>
 
+      <div className="flex flex-row gap-4">
+        <Button onClick={logout}>Logout</Button>
+        <Button onClick={() => refetch()}>Refresh Clients</Button>
+        <Button onClick={() => syncRegistry()}>Start Music Sync</Button>
+        <Button onClick={() => purgeCache()}>Purge Cache</Button>
+      </div>
+
       <div>
         <H2>Active clients</H2>
         <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
@@ -63,24 +68,10 @@ export default function DebugPage() {
           ))}
         </ul>
       </div>
-      <div className="flex flex-row gap-4">
-        <Button onClick={logout}>Logout</Button>
-        <Button onClick={() => refetch()}>Refresh Clients</Button>
-        <Button onClick={() => syncRegistry()}>Start Music Sync</Button>
-        <Button onClick={() => purgeCache()}>Purge Cache</Button>
-      </div>
 
       <div>
-        <H2>Playback</H2>
-        <P className="mb-4">
-          Currently playing:
-          {' '}
-          {nowPlaying?.title}
-        </P>
-        <div className="max-w-[720px] w-[40%] px-4 py-2 flex flex-col gap-1">
-          <PlayControlButton />
-          <AudioSeeker />
-        </div>
+        <H2>Now Playing</H2>
+        <P className={`${geistMono.className}`}>{JSON.stringify(nowPlaying)}</P>
       </div>
 
       <div>

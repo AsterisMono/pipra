@@ -5,7 +5,10 @@ import { ThemeProvider } from 'next-themes'
 import { Geist } from 'next/font/google'
 import { useEffect } from 'react'
 import { LoginDialog } from '~pipra/components/LoginDialog'
+import { MediaControlBar } from '~pipra/components/mediaControlBar'
+import { NavBar } from '~pipra/components/navBar'
 import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector'
+import { ScrollArea } from '~pipra/components/ui/scroll-area'
 import { useInitializeClientInfo } from '~pipra/hooks/loginHooks'
 import { usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
 import { trpc } from '~pipra/lib/trpc'
@@ -28,14 +31,28 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
     if (nowPlaying) {
       load(nowPlaying.id as SongId, false)
     }
-  }, [initializeClientInfo, load, nowPlaying])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <ThemeProvider defaultTheme="dark" attribute="class">
       <main className={geistSans.className}>
         <LoginDialog />
         <PipraNetworkConnector />
-        <Component {...pageProps} />
+        <div
+          className="grid h-screen w-screen gap-2 p-2"
+          style={{
+            gridTemplateColumns: 'auto 1fr',
+            gridTemplateRows: 'auto 1fr auto',
+          }}
+        >
+          <NavBar className="col-span-2 h-12" />
+          <div className="bg-[#121212] min-w-72 rounded-lg">Sidebar</div>
+          <ScrollArea className="bg-[#121212] rounded-lg">
+            <Component {...pageProps} />
+          </ScrollArea>
+          <MediaControlBar className="col-span-2 h-[72px]" />
+        </div>
       </main>
     </ThemeProvider>
   )

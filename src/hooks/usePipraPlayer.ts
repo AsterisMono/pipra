@@ -10,14 +10,15 @@ export function getSongSource(songId: SongId) {
 export function usePipraPlayerPlaybackControls() {
   const { load, play, pause, stop, togglePlayPause, seek } = useGlobalAudioPlayer();
 
-  const loadSong = useCallback((songId: SongId, autoplay = false) => load(
-    getSongSource(songId),
-    {
-      format: 'mp3',
-      html5: true,
-      autoplay,
-    },
-  ), [load]);
+  const loadSong = useCallback((songId: SongId, autoplay = true) =>
+    load(
+      getSongSource(songId),
+      {
+        format: 'mp3',
+        html5: true,
+        autoplay,
+      },
+    ), [load]);
 
   return {
     load: loadSong,
