@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Slider } from '~pipra/components/ui/slider'
-import { usePipraPlayerAudioPos, usePipraPlayerControls, usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
+import { usePipraPlaybackControls, usePipraPlayerAudioPos, usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
 import { geistMono } from '~pipra/lib/fonts'
 import { formatMmSs } from '~pipra/lib/utils'
 
 export function AudioSeeker() {
   const { pos, updatePosNow } = usePipraPlayerAudioPos()
-  const { seek } = usePipraPlayerControls()
+  const { seek } = usePipraPlaybackControls()
   const { duration } = usePipraPlayerNowPlaying()
 
   const [value, setValue] = useState(0)
