@@ -8,6 +8,7 @@ import { LoginDialog } from '~pipra/components/LoginDialog'
 import { MediaControlBar } from '~pipra/components/mediaControlBar'
 import { NavBar } from '~pipra/components/navBar'
 import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector'
+import { SideBar } from '~pipra/components/sideBar'
 import { ScrollArea } from '~pipra/components/ui/scroll-area'
 import { useInitializeClientInfo } from '~pipra/hooks/loginHooks'
 import { usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
@@ -47,7 +48,7 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
           }}
         >
           <NavBar className="col-span-2 h-12" />
-          <div className="bg-[#121212] min-w-72 rounded-lg">Sidebar</div>
+          <SideBar className="bg-[#121212] min-w-72 rounded-lg" />
           <ScrollArea className="bg-[#121212] rounded-lg">
             <Component {...pageProps} />
           </ScrollArea>
