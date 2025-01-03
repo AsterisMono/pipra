@@ -7,7 +7,7 @@ import { useEffect } from 'react'
 import { LoginDialog } from '~pipra/components/LoginDialog'
 import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector'
 import { useInitializeClientInfo } from '~pipra/hooks/loginHooks'
-import { usePipraPlaybackControls } from '~pipra/hooks/usePipraPlayer'
+import { usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
 import { trpc } from '~pipra/lib/trpc'
 import { usePipraGlobalState } from '~pipra/lib/zustandStores'
 import '~pipra/lib/i18n'
@@ -21,7 +21,7 @@ const geistSans = Geist({
 const App: AppType = ({ Component, pageProps }: AppProps) => {
   const initializeClientInfo = useInitializeClientInfo()
   const nowPlaying = usePipraGlobalState(state => state.nowPlaying)
-  const { load } = usePipraPlaybackControls()
+  const { load } = usePipraPlayerPlaybackControls()
 
   useEffect(() => {
     initializeClientInfo()

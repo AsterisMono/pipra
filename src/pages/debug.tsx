@@ -7,7 +7,7 @@ import { Button } from '~pipra/components/ui/button'
 import { H1, H2, P } from '~pipra/components/ui/typography'
 import { useLogout } from '~pipra/hooks/loginHooks'
 import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
-import { usePipraPlaybackControls } from '~pipra/hooks/usePipraPlayer'
+import { usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
 import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
 import { usePipraGlobalState } from '~pipra/lib/zustandStores'
@@ -23,7 +23,7 @@ export default function DebugPage() {
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation()
   const logout = useLogout()
 
-  const { load } = usePipraPlaybackControls()
+  const { load } = usePipraPlayerPlaybackControls()
 
   const nowPlaying = usePipraGlobalState(state => state.nowPlaying)
   const setNowPlaying = usePipraGlobalState(state => state.setNowPlaying)

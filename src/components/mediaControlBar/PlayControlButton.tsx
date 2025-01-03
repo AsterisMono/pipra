@@ -1,10 +1,10 @@
 import { Pause, Play, Repeat, Shuffle, SkipBack, SkipForward } from 'lucide-react'
 import { Button } from '~pipra/components/ui/button'
-import { usePipraPlaybackControls, usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
+import { usePipraPlayerPlaybackControls, usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
 
 export function PlayControlButton() {
   const { isPlaying } = usePipraPlayerNowPlaying()
-  const { togglePlayPause } = usePipraPlaybackControls()
+  const { togglePlayPause } = usePipraPlayerPlaybackControls()
 
   return (
     <div className="flex flex-row items-center justify-center gap-4">

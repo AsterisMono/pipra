@@ -7,7 +7,7 @@ export function getSongSource(songId: SongId) {
   return `/api/stream/${songId}`;
 }
 
-export function usePipraPlaybackControls() {
+export function usePipraPlayerPlaybackControls() {
   const { load, play, pause, stop, togglePlayPause, seek } = useGlobalAudioPlayer();
 
   const loadSong = useCallback((songId: SongId, autoplay = false) => load(
