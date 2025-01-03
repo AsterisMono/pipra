@@ -1,6 +1,5 @@
 import type { SongId } from '~pipra/types/branded'
 import { PlayIcon } from 'lucide-react'
-import { useGlobalAudioPlayer } from 'react-use-audio-player'
 import { AudioSeeker } from '~pipra/components/mediaControlBar/AudioSeeker'
 import { PlayControlButton } from '~pipra/components/mediaControlBar/PlayControlButton'
 import { Badge } from '~pipra/components/ui/badge'
@@ -8,13 +7,10 @@ import { Button } from '~pipra/components/ui/button'
 import { H1, H2, P } from '~pipra/components/ui/typography'
 import { useLogout } from '~pipra/hooks/loginHooks'
 import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
+import { usePipraPlayerControls } from '~pipra/hooks/usePipraPlayer'
 import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
 import { usePipraGlobalState } from '~pipra/lib/zustandStores'
-
-function getSongSource(songId: SongId) {
-  return `/api/stream/${songId}`
-}
 
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery()
@@ -27,7 +23,7 @@ export default function DebugPage() {
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation()
   const logout = useLogout()
 
-  const { load } = useGlobalAudioPlayer()
+  const { load } = usePipraPlayerControls()
 
   const nowPlaying = usePipraGlobalState(state => state.nowPlaying)
   const setNowPlaying = usePipraGlobalState(state => state.setNowPlaying)
@@ -98,11 +94,7 @@ export default function DebugPage() {
                 size="icon"
                 onClick={
                   () => {
-                    load(getSongSource(song.id as SongId), {
-                      autoplay: true,
-                      format: 'mp3',
-                      html5: true,
-                    })
+                    load(song.id as SongId)
                     setNowPlaying(song)
                   }
                 }

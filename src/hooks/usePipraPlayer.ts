@@ -1,7 +1,46 @@
+import type { SongId } from '~pipra/types/branded';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useGlobalAudioPlayer } from 'react-use-audio-player';
+import { usePipraGlobalState } from '~pipra/lib/zustandStores';
 
-export function useAudioTime(updateInterval: number = 1000) {
+export function getSongSource(songId: SongId) {
+  return `/api/stream/${songId}`;
+}
+
+export function usePipraPlayerControls() {
+  const { load, play, pause, stop, togglePlayPause, seek } = useGlobalAudioPlayer();
+
+  const loadSong = useCallback((songId: SongId, autoplay = false) => load(
+    getSongSource(songId),
+    {
+      format: 'mp3',
+      html5: true,
+      autoplay,
+    },
+  ), [load]);
+
+  return {
+    load: loadSong,
+    play,
+    pause,
+    stop,
+    togglePlayPause,
+    seek,
+  };
+}
+
+export function usePipraPlayerNowPlaying() {
+  const { playing, duration } = useGlobalAudioPlayer();
+  const nowPlayingSong = usePipraGlobalState(state => state.nowPlaying);
+
+  return {
+    isPlaying: playing,
+    nowPlayingSong,
+    duration,
+  };
+}
+
+export function usePipraPlayerAudioPos(updateInterval = 1000) {
   const frameRef = useRef<number>(0);
   const lastUpdateRef = useRef<number>(0);
   const [pos, setPos] = useState(0);
@@ -33,6 +72,6 @@ export function useAudioTime(updateInterval: number = 1000) {
 
   return {
     pos,
-    updateNow: updateAudioPos,
+    updatePosNow: updateAudioPos,
   };
 }

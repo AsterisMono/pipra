@@ -1,23 +1,20 @@
 import { AudioSeeker } from '~pipra/components/mediaControlBar/AudioSeeker'
+import { ContentInfo } from '~pipra/components/mediaControlBar/ContentInfo'
 import { PlayControlButton } from '~pipra/components/mediaControlBar/PlayControlButton'
-import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar'
 
 export function MediaControlBar() {
   return (
-    <div className="h-full flex flex-row items-center justify-between mx-2">
-      <div className="w-[30%] p-2">
-        <Avatar>
-          <AvatarImage src="https://github.com/shadcn.png" />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
+    <div className="h-full flex flex-row items-center justify-between mx-4">
+      <div className="w-[30%]">
+        <ContentInfo />
       </div>
 
-      <div className="max-w-[720px] w-[40%] px-4 py-2 flex flex-col gap-1">
+      <div className="max-w-[720px] w-[40%] flex flex-col gap-2">
         <PlayControlButton />
         <AudioSeeker />
       </div>
 
-      <div className="w-[30%] flex flex-row justify-end p-2">
+      <div className="w-[30%] flex flex-row justify-end">
         <div>
           Playback Controls
         </div>

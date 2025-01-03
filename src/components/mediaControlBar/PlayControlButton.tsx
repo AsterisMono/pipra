@@ -1,9 +1,10 @@
 import { Pause, Play, Repeat, Shuffle, SkipBack, SkipForward } from 'lucide-react'
-import { useGlobalAudioPlayer } from 'react-use-audio-player'
 import { Button } from '~pipra/components/ui/button'
+import { usePipraPlayerControls, usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
 
 export function PlayControlButton() {
-  const { playing, togglePlayPause } = useGlobalAudioPlayer()
+  const { isPlaying } = usePipraPlayerNowPlaying()
+  const { togglePlayPause } = usePipraPlayerControls()
 
   return (
     <div className="flex flex-row items-center justify-center gap-4">
@@ -14,7 +15,7 @@ export function PlayControlButton() {
         <SkipBack size={18} fill="white" />
       </Button>
       <Button className="h-8 w-12" onClick={togglePlayPause}>
-        {playing
+        {isPlaying
           ? <Pause color="black" size={32} fill="black" />
           : <Play color="black" size={32} fill="black" />}
       </Button>
