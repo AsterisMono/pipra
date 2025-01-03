@@ -22,11 +22,11 @@ const Slider = React.forwardRef<
             onPointerLeave={() => setIsMouseOver(false)}
           >
             <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-full bg-primary/20">
-              <SliderPrimitive.Range className="absolute h-full bg-primary rounded-full" />
+              <SliderPrimitive.Range className={cn('absolute h-full bg-primary', isMouseOver ? '' : 'rounded-full')} />
             </SliderPrimitive.Track>
             <SliderPrimitive.Thumb
               className={cn(
-                'block h-3 w-3 rounded-full border border-primary/50 bg-foreground shadow transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+                'block h-3 w-3 rounded-full border border-primary/50 bg-foreground shadow focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
                 isMouseOver ? 'opacity-100' : 'opacity-0',
               )}
               onPointerDown={() => onThumbDrag?.(true)}
