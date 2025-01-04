@@ -1,5 +1,5 @@
 import type { PipraNetworkStatus } from '~pipra/components/PipraNetworkConnector';
-import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
+import type { SongId } from '~pipra/types/branded';
 import { isNil } from 'lodash-es';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -10,14 +10,10 @@ export interface PipraGlobalState {
   isAuthenticated: boolean
   pipraNetworkStatus: PipraNetworkStatus
 
-  nowPlaying: SongOutput | undefined
-  queue: SongOutput[]
-
   login: (accessToken: string) => void
   logout: () => void
   requestLogin: () => void
   setPipraNetworkStatus: (status: PipraNetworkStatus) => void
-  setNowPlaying: (song: SongOutput) => void
 }
 
 export const usePipraGlobalState = create<PipraGlobalState>()(
@@ -26,8 +22,6 @@ export const usePipraGlobalState = create<PipraGlobalState>()(
       accessToken: undefined,
       isAuthenticated: true,
       pipraNetworkStatus: 'inactive',
-      nowPlaying: undefined,
-      queue: [],
       login: accessToken =>
         set((state) => {
           state.accessToken = accessToken;
@@ -46,12 +40,152 @@ export const usePipraGlobalState = create<PipraGlobalState>()(
         set((state) => {
           state.pipraNetworkStatus = status;
         }),
-      setNowPlaying: (song: SongOutput) =>
-        set((state) => {
-          state.nowPlaying = song;
-        }),
     })),
     { name: 'pipra-global' },
+  ),
+);
+
+export interface PipraPlaybackState {
+  queue: SongId[]
+  queueIndex: number
+
+  volume: number
+  elapsed: number
+  duration: number
+  seekTo: number
+
+  repeat: 'none' | 'all' | 'one'
+  playState: 'playing' | 'paused' | 'stopped'
+
+  next: () => void
+  prev: () => void
+  seek: (seekTo: number) => void
+  jump: (index: number) => void
+  play: (at?: number) => void
+  pause: () => void
+  stop: () => void
+  togglePlayPause: () => void
+  replaceQueue: (newQueue: SongId[], resetIndex?: number) => void
+  replaceCurrentSong: (songId: SongId) => void
+  append: (songId: SongId) => void
+  remove: (index: number) => void
+  setVolume: (volume: number) => void
+  setRepeat: (repeat: 'none' | 'all' | 'one') => void
+  shuffleQueue: () => void
+  reportDuration: (duration: number) => void
+  reportElapsed: (elapsed: number) => void
+}
+
+export const usePipraPlaybackState = create<PipraPlaybackState>()(
+  persist(
+    immer(
+      (set, get) => ({
+        queue: [],
+        queueIndex: 0,
+        volume: 0.5,
+        repeat: 'none',
+        playState: 'stopped',
+        duration: 0,
+        elapsed: 0,
+        seekTo: 0,
+        play: (at?: number) => set((state) => {
+          if (at) {
+            state.seekTo = at;
+            state.elapsed = at;
+          }
+          else {
+            state.seekTo = state.elapsed;
+          }
+          state.playState = 'playing';
+        }),
+        pause: () => set((nextState) => {
+          nextState.playState = 'paused';
+        }),
+        stop: () => set((nextState) => {
+          nextState.playState = 'stopped';
+        }),
+        togglePlayPause: () => {
+          const playback = get();
+          if (playback.playState === 'playing') {
+            playback.pause();
+          }
+          else {
+            playback.play();
+          }
+        },
+        next: () => {
+          const playback = get();
+          if (playback.repeat === 'one') {
+            playback.seek(0);
+          }
+          else if (playback.queueIndex + 1 < playback.queue.length || playback.repeat === 'all') {
+            set((nextState) => {
+              nextState.queueIndex = (nextState.queueIndex + 1) % nextState.queue.length;
+              nextState.elapsed = 0;
+            });
+            playback.play(0);
+          }
+          else {
+            playback.stop();
+          }
+        },
+        prev: () => {
+          const playback = get();
+          set((nextState) => {
+            nextState.queueIndex = nextState.queueIndex - 1;
+            nextState.elapsed = 0;
+          });
+          playback.play(0);
+        },
+        seek: (seekTo: number) => set((nextState) => {
+          nextState.seekTo = seekTo;
+        }),
+        jump: (index: number) => set((nextState) => {
+          nextState.queueIndex = index;
+        }),
+        replaceQueue: (newQueue: SongId[], resetIndex?: number) => set((nextState) => {
+          nextState.queue = newQueue;
+          if (resetIndex)
+            nextState.queueIndex = resetIndex;
+        }),
+        replaceCurrentSong: (id: SongId) => {
+          const playback = get();
+          set((nextState) => {
+            nextState.queue[nextState.queueIndex] = id;
+          });
+          playback.play(0);
+        },
+        append: (id: SongId) =>
+          set((nextState) => {
+            nextState.queue.push(id);
+          }),
+        remove: (index: number) =>
+          set((nextState) => {
+            nextState.queue.splice(index, 1);
+          }),
+        setVolume: (volume: number) => set((nextState) => {
+          nextState.volume = volume;
+        }),
+        setRepeat: (repeat: 'none' | 'all' | 'one') => set((nextState) => {
+          nextState.repeat = repeat;
+        }),
+        shuffleQueue: () => set((nextState) => {
+          const remainingQueue = nextState.queue.slice(nextState.queueIndex + 1);
+          const shuffledRemaining = remainingQueue.sort(() => Math.random() - 0.5);
+          nextState.queue = [
+            ...nextState.queue.slice(0, nextState.queueIndex + 1),
+            ...shuffledRemaining,
+          ];
+        }),
+        reportDuration: (duration: number) => set((nextState) => {
+          nextState.duration = duration;
+        }),
+        reportElapsed: (elapsed: number) => set((nextState) => {
+          nextState.elapsed = elapsed;
+        }),
+      }),
+    ),
+    { name: 'pipra-playback' },
   ),
 );
 

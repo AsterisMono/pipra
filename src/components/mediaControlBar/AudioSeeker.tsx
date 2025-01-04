@@ -1,22 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Slider } from '~pipra/components/ui/slider'
-import { usePipraPlayerPlaybackControls, usePipraPlayerAudioPos, usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
+import { usePipraPlayerPlaybackControls, usePipraPlayerTimeControls } from '~pipra/hooks/usePipraPlayer'
 import { geistMono } from '~pipra/lib/fonts'
 import { formatMmSs } from '~pipra/lib/utils'
 
 export function AudioSeeker() {
-  const { pos, updatePosNow } = usePipraPlayerAudioPos()
   const { seek } = usePipraPlayerPlaybackControls()
-  const { duration } = usePipraPlayerNowPlaying()
+  const { duration, elapsed } = usePipraPlayerTimeControls()
 
   const [value, setValue] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
 
   useEffect(() => {
     if (!isDragging) {
-      setValue(pos)
+      setValue(elapsed)
     }
-  }, [pos, isDragging])
+  }, [elapsed, isDragging])
 
   return (
     <div className="flex flex-row items-center justify-center gap-2">
@@ -31,7 +30,6 @@ export function AudioSeeker() {
         }}
         onValueCommit={([time]) => {
           seek(time)
-          updatePosNow()
         }}
         max={duration}
         step={0.1}

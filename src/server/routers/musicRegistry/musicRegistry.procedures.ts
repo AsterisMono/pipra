@@ -25,7 +25,17 @@ const SongOutputSchema = SongSchema.pick({
 
 export type SongOutput = z.infer<typeof SongOutputSchema>;
 
-export const getSongs = protectedProcedure
+export const getSong = protectedProcedure
+  .input(z.object({
+    id: z.string(),
+  }))
+  .output(SongOutputSchema.nullish())
+  .query(async ({ input }) => {
+    const { id } = input;
+    return await prisma.song.findUnique({ where: { id }, include: { artists: true, album: true } });
+  });
+
+export const querySongs = protectedProcedure
   .input(z.object({
     limit: z.number().min(1).max(100).default(10),
     cursor: z.string().nullish(),

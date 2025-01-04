@@ -1,18 +1,17 @@
 import type { SongId } from '~pipra/types/branded'
-import { PlayIcon } from 'lucide-react'
+import { PlayIcon, PlusIcon } from 'lucide-react'
 import { Badge } from '~pipra/components/ui/badge'
 import { Button } from '~pipra/components/ui/button'
 import { H1, H2, P } from '~pipra/components/ui/typography'
 import { useLogout } from '~pipra/hooks/loginHooks'
 import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
-import { usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
+import { usePipraPlayerNowPlaying, usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
 import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
-import { usePipraGlobalState } from '~pipra/lib/zustandStores'
 
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery()
-  const { data: songs, fetchNextPage } = trpc.musicRegistry.getSongs.useInfiniteQuery({ limit: 10 }, {
+  const { data: songs, fetchNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({ limit: 10 }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   })
   const { data: activeClients, refetch } = trpc.user.getActiveClient.useQuery()
@@ -21,10 +20,8 @@ export default function DebugPage() {
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation()
   const logout = useLogout()
 
-  const { load } = usePipraPlayerPlaybackControls()
-
-  const nowPlaying = usePipraGlobalState(state => state.nowPlaying)
-  const setNowPlaying = usePipraGlobalState(state => state.setNowPlaying)
+  const { replaceCurrentSong, addToQueue } = usePipraPlayerPlaybackControls()
+  const { nowPlaying, queue, queueIndex } = usePipraPlayerNowPlaying()
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -75,6 +72,18 @@ export default function DebugPage() {
       </div>
 
       <div>
+        <H2>Queue</H2>
+        <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
+          {queue.map((songId, index) => (
+            <li key={songId}>
+              {index === queueIndex ? '▶️ ' : ''}
+              {songId}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
         <H2>Songs</H2>
         <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
           {songs?.pages.flatMap(page => page.items).map(song => (
@@ -85,12 +94,18 @@ export default function DebugPage() {
                 size="icon"
                 onClick={
                   () => {
-                    load(song.id as SongId)
-                    setNowPlaying(song)
+                    replaceCurrentSong(song.id as SongId)
                   }
                 }
               >
                 <PlayIcon className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => addToQueue(song.id as SongId)}
+              >
+                <PlusIcon className="w-4 h-4" />
               </Button>
             </li>
           ))}

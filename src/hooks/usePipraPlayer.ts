@@ -1,37 +1,44 @@
-import type { SongId } from '~pipra/types/branded';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useGlobalAudioPlayer } from 'react-use-audio-player';
-import { usePipraGlobalState } from '~pipra/lib/zustandStores';
-
-export function getSongSource(songId: SongId) {
-  return `/api/stream/${songId}`;
-}
+import { keepPreviousData, skipToken } from '@tanstack/react-query';
+import { useShallow } from 'zustand/react/shallow';
+import { trpc } from '~pipra/lib/trpc';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores';
 
 export function usePipraPlayerPlaybackControls() {
-  const { load, play, pause, stop, togglePlayPause, seek } = useGlobalAudioPlayer();
-
-  const loadSong = useCallback((songId: SongId, autoplay = true) =>
-    load(
-      getSongSource(songId),
-      {
-        format: 'mp3',
-        html5: true,
-        autoplay,
-      },
-    ), [load]);
+  const { play, pause, stop, togglePlayPause, seek, append, replaceCurrentSong, next, prev, setRepeat } = usePipraPlaybackState(
+    useShallow(state => ({
+      play: state.play,
+      pause: state.pause,
+      stop: state.stop,
+      togglePlayPause: state.togglePlayPause,
+      seek: state.seek,
+      append: state.append,
+      replaceCurrentSong: state.replaceCurrentSong,
+      next: state.next,
+      prev: state.prev,
+      setRepeat: state.setRepeat,
+    })),
+  );
 
   return {
-    load: loadSong,
+    replaceCurrentSong,
+    addToQueue: append,
     play,
     pause,
     stop,
     togglePlayPause,
     seek,
+    next,
+    prev,
+    setRepeat,
   };
 }
 
+// TODO: Figure out why volume changes cause the whole app to re-render.
+// TODO: Known-upstream-bug: When song changes, the volume is reset to 1 in the audio player.
 export function usePipraPlayerVolumeControls() {
-  const { volume, setVolume } = useGlobalAudioPlayer();
+  const volume = usePipraPlaybackState(state => state.volume);
+  const setVolume = usePipraPlaybackState(state => state.setVolume);
+
   return {
     volume,
     setVolume,
@@ -39,48 +46,44 @@ export function usePipraPlayerVolumeControls() {
 }
 
 export function usePipraPlayerNowPlaying() {
-  const { playing, duration } = useGlobalAudioPlayer();
-  const nowPlayingSong = usePipraGlobalState(state => state.nowPlaying);
+  const nowPlayingSongId = usePipraPlaybackState((state) => {
+    if (state.playState === 'stopped') {
+      return null;
+    }
+    return state.queue[state.queueIndex] ?? null;
+  });
+  const { queue, queueIndex, playState, repeat, volume } = usePipraPlaybackState(useShallow(state => ({
+    queue: state.queue,
+    queueIndex: state.queueIndex,
+    playState: state.playState,
+    repeat: state.repeat,
+    volume: state.volume,
+  })));
+  const { data: nowPlaying } = trpc.musicRegistry.getSong.useQuery(
+    nowPlayingSongId ? { id: nowPlayingSongId } : skipToken,
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 
   return {
-    isPlaying: playing,
-    nowPlayingSong,
-    duration,
+    nowPlaying,
+    queue,
+    queueIndex,
+    playState,
+    repeat,
+    volume,
   };
 }
 
-export function usePipraPlayerAudioPos(updateInterval = 1000) {
-  const frameRef = useRef<number>(0);
-  const lastUpdateRef = useRef<number>(0);
-  const [pos, setPos] = useState(0);
-  const { getPosition, playing } = useGlobalAudioPlayer();
-
-  const updateAudioPos = useCallback(() => {
-    setPos(Math.round(getPosition()));
-  }, [getPosition]);
-
-  useEffect(() => {
-    const animate = (timestamp: number) => {
-      if (timestamp - lastUpdateRef.current >= updateInterval) {
-        updateAudioPos();
-        lastUpdateRef.current = timestamp;
-      }
-      frameRef.current = requestAnimationFrame(animate);
-    };
-
-    if (playing) {
-      frameRef.current = window.requestAnimationFrame(animate);
-    }
-
-    return () => {
-      if (frameRef.current) {
-        cancelAnimationFrame(frameRef.current);
-      }
-    };
-  }, [getPosition, playing, updateAudioPos, updateInterval]);
+export function usePipraPlayerTimeControls() {
+  const { elapsed, duration } = usePipraPlaybackState(useShallow(state => ({
+    elapsed: state.elapsed,
+    duration: state.duration,
+  })));
 
   return {
-    pos,
-    updatePosNow: updateAudioPos,
+    elapsed,
+    duration,
   };
 }
