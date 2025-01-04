@@ -24,16 +24,21 @@ export function PipraPlayer() {
     seek,
     playing: audioPlayerIsPlaying,
     isReady: audioPlayerIsReady,
-    volume: audioPlayerVolume,
     setVolume: setAudioPlayerVolume,
   } = useGlobalAudioPlayer()
   const { pos, updatePosNow } = useHowlerPlayerAudioPos()
-  const { reportDuration, reportElapsed, seekTo, reportSeekFullfilled } = usePipraPlaybackState(useShallow(state => ({
+  const {
+    reportDuration,
+    reportElapsed,
+    seekTo,
+    reportSeekFullfilled,
+  } = usePipraPlaybackState(useShallow(state => ({
     reportDuration: state.reportDuration,
     reportElapsed: state.reportElapsed,
     seekTo: state.seekTo,
     reportSeekFullfilled: state.reportSeekFullfilled,
   })))
+
   const loadSong = useCallback((songId: SongId) =>
     load(
       getSongSource(songId),
@@ -46,14 +51,14 @@ export function PipraPlayer() {
 
   useEffect(() => {
     if (nowPlaying) {
-      console.log('Loading song', nowPlaying)
+      console.log('[Effect 1] Loading song', nowPlaying)
       loadSong(nowPlaying.id as SongId)
     }
   }, [loadSong, nowPlaying])
 
   useEffect(() => {
     if (audioPlayerIsReady && !isNil(seekTo)) {
-      console.log('Seeking to: ', seekTo)
+      console.log('[Effect 2] Seeked to: ', seekTo)
       seek(seekTo)
       reportSeekFullfilled()
     }
@@ -63,12 +68,15 @@ export function PipraPlayer() {
     if (audioPlayerIsReady) {
       updatePosNow()
       if (playState === 'playing' && !audioPlayerIsPlaying) {
+        console.log('[Effect 3] Playing')
         play()
       }
       else if (playState === 'paused' && audioPlayerIsPlaying) {
+        console.log('[Effect 3] Pausing')
         pause()
       }
       else if (playState === 'stopped' && audioPlayerIsPlaying) {
+        console.log('[Effect 3] Stopping')
         stop()
       }
     }
@@ -76,24 +84,32 @@ export function PipraPlayer() {
 
   useEffect(() => {
     if (audioPlayerIsReady && duration) {
-      console.log('Duration reported: ', duration)
+      console.log('[Effect 4] Duration reported: ', duration)
       reportDuration(duration)
     }
   }, [duration, reportDuration, audioPlayerIsReady])
 
   useEffect(() => {
-    if (audioPlayerIsReady && pos) {
-      console.log('Elapsed time reported: ', pos)
+    if (audioPlayerIsPlaying && pos) {
+      console.log('[Effect 5] Elapsed time reported: ', pos)
       reportElapsed(pos)
     }
-  }, [pos, reportElapsed, audioPlayerIsReady])
+  }, [pos, reportElapsed, audioPlayerIsPlaying])
 
   useEffect(() => {
-    if (audioPlayerIsReady && audioPlayerVolume !== volume) {
-      console.log('Setting audio player volume to: ', volume)
+    /**
+     * Upstream bug: audioPlayerVolume is not updated when song changes
+     * (the howler instance is destroyed and recreated)
+     * So we need to set the volume whenever the player starts playing
+     *
+     * Once the upstream bug is fixed, this can be:
+     * if (audioPlayerIsReady && audioPlayerVolume !== volume) {
+     */
+    if (audioPlayerIsPlaying) {
+      console.log('[Effect 6] Setting audio player volume to: ', volume)
       setAudioPlayerVolume(volume)
     }
-  }, [audioPlayerIsReady, audioPlayerVolume, volume, setAudioPlayerVolume])
+  }, [audioPlayerIsPlaying, volume, setAudioPlayerVolume])
 
   return <></>
 }

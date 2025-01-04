@@ -57,11 +57,12 @@ export interface PipraPlaybackState {
   repeat: 'none' | 'all' | 'one'
   playState: 'playing' | 'paused' | 'stopped'
 
+  detachElapsed: () => void
   next: () => void
   prev: () => void
   seek: (seekTo: number) => void
   jump: (index: number) => void
-  play: (at?: number) => void
+  play: () => void
   pause: () => void
   stop: () => void
   togglePlayPause: () => void
@@ -87,22 +88,30 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         repeat: 'none',
         playState: 'stopped',
         duration: 0,
+        /**
+         * 'elapsed' is the position reported periodically by the audio engine (readonly)
+         * By setting 'seekTo', we tell the audio engine to seek to that position
+         * After the seek is complete, the effect will report that the seek is fullfilled
+         * and set 'seekTo' to undefined.
+         */
         elapsed: 0,
         seekTo: undefined,
-        play: (at?: number) => {
-          const playback = get();
-          if (at) {
-            playback.seek(at);
+        /**
+         * On app load/state override, we have only the 'elapsed' state
+         * (from last session or remote provided session state)
+         * So after loading the song, we need to point the audio engine
+         * to where it should begin playing from
+         */
+        detachElapsed: () => set((state) => {
+          state.seekTo = state.elapsed;
+        }),
+        play: () => set((state) => {
+          state.playState = 'playing';
+        }),
+        pause: () => set((state) => {
+          if (state.playState === 'playing') {
+            state.playState = 'paused';
           }
-          else {
-            playback.seek(playback.elapsed);
-          }
-          set((state) => {
-            state.playState = 'playing';
-          });
-        },
-        pause: () => set((nextState) => {
-          nextState.playState = 'paused';
         }),
         stop: () => set((nextState) => {
           nextState.playState = 'stopped';
@@ -126,7 +135,7 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
               nextState.queueIndex = (nextState.queueIndex + 1) % nextState.queue.length;
               nextState.elapsed = 0;
             });
-            playback.play(0);
+            playback.play();
           }
           else {
             playback.stop();
@@ -138,7 +147,7 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
             nextState.queueIndex = nextState.queueIndex - 1;
             nextState.elapsed = 0;
           });
-          playback.play(0);
+          playback.play();
         },
         seek: (seekTo: number) => set((nextState) => {
           nextState.seekTo = seekTo;
@@ -157,7 +166,7 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
           set((nextState) => {
             nextState.queue[nextState.queueIndex] = id;
           });
-          playback.play(0);
+          playback.play();
         },
         append: (id: SongId) =>
           set((nextState) => {
@@ -192,7 +201,21 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         }),
       }),
     ),
-    { name: 'pipra-playback' },
+    {
+      name: 'pipra-playback',
+      onRehydrateStorage: (state) => {
+        return () => {
+          /**
+           * On state load:
+           * - If we have a persisted state, move "elapsed" to "seekTo"
+           *   So the player can automatically resume from where it left off
+           * - If The state loaded is 'playing', set it to paused
+           */
+          state.detachElapsed();
+          state.pause();
+        };
+      },
+    },
   ),
 );
 
