@@ -52,7 +52,7 @@ export interface PipraPlaybackState {
   volume: number
   elapsed: number
   duration: number
-  seekTo: number
+  seekTo: number | undefined
 
   repeat: 'none' | 'all' | 'one'
   playState: 'playing' | 'paused' | 'stopped'
@@ -74,6 +74,7 @@ export interface PipraPlaybackState {
   shuffleQueue: () => void
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
+  reportSeekFullfilled: () => void
 }
 
 export const usePipraPlaybackState = create<PipraPlaybackState>()(
@@ -87,17 +88,19 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         playState: 'stopped',
         duration: 0,
         elapsed: 0,
-        seekTo: 0,
-        play: (at?: number) => set((state) => {
+        seekTo: undefined,
+        play: (at?: number) => {
+          const playback = get();
           if (at) {
-            state.seekTo = at;
-            state.elapsed = at;
+            playback.seek(at);
           }
           else {
-            state.seekTo = state.elapsed;
+            playback.seek(playback.elapsed);
           }
-          state.playState = 'playing';
-        }),
+          set((state) => {
+            state.playState = 'playing';
+          });
+        },
         pause: () => set((nextState) => {
           nextState.playState = 'paused';
         }),
@@ -139,6 +142,7 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         },
         seek: (seekTo: number) => set((nextState) => {
           nextState.seekTo = seekTo;
+          nextState.elapsed = seekTo;
         }),
         jump: (index: number) => set((nextState) => {
           nextState.queueIndex = index;
@@ -182,6 +186,9 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         }),
         reportElapsed: (elapsed: number) => set((nextState) => {
           nextState.elapsed = elapsed;
+        }),
+        reportSeekFullfilled: () => set((nextState) => {
+          nextState.seekTo = undefined;
         }),
       }),
     ),

@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 import type { SongId } from '~pipra/types/branded'
+import { isNil } from 'lodash-es'
 import { useCallback, useEffect } from 'react'
 import { useGlobalAudioPlayer } from 'react-use-audio-player'
 import { useShallow } from 'zustand/react/shallow'
@@ -14,70 +15,85 @@ function getSongSource(songId: SongId) {
 export function PipraPlayer() {
   const { playState, volume, nowPlaying } = usePipraPlayerNowPlaying()
   const { next } = usePipraPlayerPlaybackControls()
-  const { load, play, pause, stop, duration, seek, volume: audioPlayerVolume, setVolume: setAudioPlayerVolume } = useGlobalAudioPlayer()
+  const {
+    load,
+    play,
+    pause,
+    stop,
+    duration,
+    seek,
+    playing: audioPlayerIsPlaying,
+    isReady: audioPlayerIsReady,
+    volume: audioPlayerVolume,
+    setVolume: setAudioPlayerVolume,
+  } = useGlobalAudioPlayer()
   const { pos, updatePosNow } = useHowlerPlayerAudioPos()
-  const { reportDuration, reportElapsed, seekTo } = usePipraPlaybackState(useShallow(state => ({
+  const { reportDuration, reportElapsed, seekTo, reportSeekFullfilled } = usePipraPlaybackState(useShallow(state => ({
     reportDuration: state.reportDuration,
     reportElapsed: state.reportElapsed,
     seekTo: state.seekTo,
+    reportSeekFullfilled: state.reportSeekFullfilled,
   })))
-
-  const loadSong = useCallback((songId: SongId, autoplay = true) =>
+  const loadSong = useCallback((songId: SongId) =>
     load(
       getSongSource(songId),
       {
         format: 'mp3',
         html5: true,
-        autoplay,
         onend: next,
       },
     ), [load, next])
 
   useEffect(() => {
     if (nowPlaying) {
-      console.log('Song loaded', nowPlaying)
+      console.log('Loading song', nowPlaying)
       loadSong(nowPlaying.id as SongId)
     }
   }, [loadSong, nowPlaying])
 
   useEffect(() => {
-    updatePosNow()
-    if (playState === 'playing') {
-      play()
+    if (audioPlayerIsReady && !isNil(seekTo)) {
+      console.log('Seeking to: ', seekTo)
+      seek(seekTo)
+      reportSeekFullfilled()
     }
-    else if (playState === 'paused') {
-      pause()
-    }
-    else if (playState === 'stopped') {
-      stop()
-    }
-  }, [pause, play, stop, playState, updatePosNow])
+  }, [audioPlayerIsReady, seek, seekTo, reportSeekFullfilled])
 
   useEffect(() => {
-    if (duration) {
+    if (audioPlayerIsReady) {
+      updatePosNow()
+      if (playState === 'playing' && !audioPlayerIsPlaying) {
+        play()
+      }
+      else if (playState === 'paused' && audioPlayerIsPlaying) {
+        pause()
+      }
+      else if (playState === 'stopped' && audioPlayerIsPlaying) {
+        stop()
+      }
+    }
+  }, [pause, play, stop, playState, updatePosNow, audioPlayerIsReady, audioPlayerIsPlaying])
+
+  useEffect(() => {
+    if (audioPlayerIsReady && duration) {
       console.log('Duration reported: ', duration)
       reportDuration(duration)
     }
-  }, [duration, reportDuration])
+  }, [duration, reportDuration, audioPlayerIsReady])
 
   useEffect(() => {
-    if (pos) {
+    if (audioPlayerIsReady && pos) {
       console.log('Elapsed time reported: ', pos)
       reportElapsed(pos)
     }
-  }, [pos, reportElapsed])
+  }, [pos, reportElapsed, audioPlayerIsReady])
 
   useEffect(() => {
-    console.log('Seeking to: ', seekTo)
-    seek(seekTo)
-  }, [seek, seekTo])
-
-  useEffect(() => {
-    if (audioPlayerVolume !== volume) {
+    if (audioPlayerIsReady && audioPlayerVolume !== volume) {
       console.log('Setting audio player volume to: ', volume)
       setAudioPlayerVolume(volume)
     }
-  }, [volume, audioPlayerVolume, setAudioPlayerVolume])
+  }, [audioPlayerIsReady, audioPlayerVolume, volume, setAudioPlayerVolume])
 
   return <></>
 }
