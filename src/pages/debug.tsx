@@ -8,6 +8,7 @@ import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
 import { usePipraPlayerNowPlaying, usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
 import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores'
 
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery()
@@ -21,7 +22,8 @@ export default function DebugPage() {
   const logout = useLogout()
 
   const { replaceCurrentSong, addToQueue } = usePipraPlayerPlaybackControls()
-  const { nowPlaying, queue, queueIndex } = usePipraPlayerNowPlaying()
+  const { queue, queueIndex } = usePipraPlayerNowPlaying()
+  const playbackState = usePipraPlaybackState()
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -67,8 +69,8 @@ export default function DebugPage() {
       </div>
 
       <div>
-        <H2>Now Playing</H2>
-        <P className={`${geistMono.className}`}>{JSON.stringify(nowPlaying)}</P>
+        <H2>Playback State</H2>
+        <P className={`${geistMono.className}`}>{JSON.stringify(playbackState)}</P>
       </div>
 
       <div>
