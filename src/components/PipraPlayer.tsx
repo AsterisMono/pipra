@@ -1,20 +1,14 @@
 /* eslint-disable no-console */
 import type { SongId } from '~pipra/types/branded'
 import { isNil } from 'lodash-es'
-import { useCallback, useEffect } from 'react'
-import { useGlobalAudioPlayer } from 'react-use-audio-player'
+import { useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { useHowlerPlayerAudioPos } from '~pipra/components/useHowlerPlayerAudioPos'
-import { usePipraPlayerNowPlaying, usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
+import { useHowlerPlayer } from '~pipra/hooks/useHowlerPlayer'
+import { usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores'
-
-function getSongSource(songId: SongId) {
-  return `/api/stream/${songId}`
-}
 
 export function PipraPlayer() {
   const { playState, volume, nowPlaying } = usePipraPlayerNowPlaying()
-  const { next } = usePipraPlayerPlaybackControls()
   const {
     load,
     play,
@@ -22,11 +16,11 @@ export function PipraPlayer() {
     stop,
     duration,
     seek,
-    playing: audioPlayerIsPlaying,
+    isPlaying: audioPlayerIsPlaying,
     isReady: audioPlayerIsReady,
     setVolume: setAudioPlayerVolume,
-  } = useGlobalAudioPlayer()
-  const { pos, updatePosNow } = useHowlerPlayerAudioPos()
+    getPosition: getAudioPlayerPosition,
+  } = useHowlerPlayer()
   const {
     reportDuration,
     reportElapsed,
@@ -39,22 +33,12 @@ export function PipraPlayer() {
     reportSeekFullfilled: state.reportSeekFullfilled,
   })))
 
-  const loadSong = useCallback((songId: SongId) =>
-    load(
-      getSongSource(songId),
-      {
-        format: 'mp3',
-        html5: true,
-        onend: next,
-      },
-    ), [load, next])
-
   useEffect(() => {
     if (nowPlaying) {
       console.log('[Effect 1] Loading song', nowPlaying)
-      loadSong(nowPlaying.id as SongId)
+      load(nowPlaying.id as SongId)
     }
-  }, [loadSong, nowPlaying])
+  }, [load, nowPlaying])
 
   useEffect(() => {
     if (audioPlayerIsReady && !isNil(seekTo)) {
@@ -66,7 +50,6 @@ export function PipraPlayer() {
 
   useEffect(() => {
     if (audioPlayerIsReady) {
-      updatePosNow()
       if (playState === 'playing' && !audioPlayerIsPlaying) {
         console.log('[Effect 3] Playing')
         play()
@@ -80,7 +63,7 @@ export function PipraPlayer() {
         stop()
       }
     }
-  }, [pause, play, stop, playState, updatePosNow, audioPlayerIsReady, audioPlayerIsPlaying])
+  }, [pause, play, stop, playState, audioPlayerIsReady, audioPlayerIsPlaying])
 
   useEffect(() => {
     if (audioPlayerIsReady && duration) {
@@ -90,11 +73,17 @@ export function PipraPlayer() {
   }, [duration, reportDuration, audioPlayerIsReady])
 
   useEffect(() => {
-    if (audioPlayerIsPlaying && pos) {
-      console.log('[Effect 5] Elapsed time reported: ', pos)
-      reportElapsed(pos)
+    if (audioPlayerIsReady && audioPlayerIsPlaying) {
+      console.log('[Effect 5] Starting elapsed time reporting')
+      reportElapsed(getAudioPlayerPosition())
+      const timer = setInterval(() => {
+        const position = getAudioPlayerPosition()
+        console.log('[Effect 5] Elapsed time reported: ', position)
+        reportElapsed(position)
+      }, 1000)
+      return () => clearInterval(timer)
     }
-  }, [pos, reportElapsed, audioPlayerIsPlaying])
+  }, [getAudioPlayerPosition, reportElapsed, audioPlayerIsReady, audioPlayerIsPlaying])
 
   useEffect(() => {
     /**
