@@ -4,7 +4,13 @@ import { ThemeProvider } from 'next-themes'
 import { Geist } from 'next/font/google'
 import { useEffect } from 'react'
 import { LoginDialog } from '~pipra/components/LoginDialog'
+import { MediaControlBar } from '~pipra/components/mediaControlBar'
+import { NavBar } from '~pipra/components/navBar'
 import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector'
+import { PipraPlayer } from '~pipra/components/PipraPlayer'
+import { SideBar } from '~pipra/components/sideBar'
+import { ScrollArea } from '~pipra/components/ui/scroll-area'
+import { Toaster } from '~pipra/components/ui/sonner'
 import { useInitializeClientInfo } from '~pipra/hooks/loginHooks'
 import { trpc } from '~pipra/lib/trpc'
 import '~pipra/lib/i18n'
@@ -20,14 +26,37 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
 
   useEffect(() => {
     initializeClientInfo()
-  }, [initializeClientInfo])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <ThemeProvider defaultTheme="dark" attribute="class">
       <main className={geistSans.className}>
         <LoginDialog />
         <PipraNetworkConnector />
-        <Component {...pageProps} />
+        <PipraPlayer />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              top: '48px',
+            },
+          }}
+        />
+        <div
+          className="grid h-screen w-screen gap-2 p-2"
+          style={{
+            gridTemplateColumns: 'auto 1fr',
+            gridTemplateRows: 'auto 1fr auto',
+          }}
+        >
+          <NavBar className="col-span-2 h-12" />
+          <SideBar className="bg-[#121212] min-w-72 rounded-lg" />
+          <ScrollArea className="bg-[#121212] rounded-lg">
+            <Component {...pageProps} />
+          </ScrollArea>
+          <MediaControlBar className="col-span-2 h-[72px]" />
+        </div>
       </main>
     </ThemeProvider>
   )

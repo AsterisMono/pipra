@@ -11,11 +11,31 @@ const SongOutputSchema = SongSchema.pick({
   providerId: true,
   providerToken: true,
 }).extend({
-  artists: z.array(ArtistSchema),
-  album: AlbumSchema.nullish(),
+  artists: z.array(ArtistSchema.pick({
+    id: true,
+    name: true,
+    avatarPath: true,
+  })),
+  album: AlbumSchema.pick({
+    id: true,
+    title: true,
+    coverImagePath: true,
+  }).nullish(),
 });
 
-export const getSongs = protectedProcedure
+export type SongOutput = z.infer<typeof SongOutputSchema>;
+
+export const getSong = protectedProcedure
+  .input(z.object({
+    id: z.string(),
+  }))
+  .output(SongOutputSchema.nullish())
+  .query(async ({ input }) => {
+    const { id } = input;
+    return await prisma.song.findUnique({ where: { id }, include: { artists: true, album: true } });
+  });
+
+export const querySongs = protectedProcedure
   .input(z.object({
     limit: z.number().min(1).max(100).default(10),
     cursor: z.string().nullish(),
@@ -49,3 +69,7 @@ export const getSongs = protectedProcedure
       nextCursor,
     };
   });
+
+export const purgeCache = protectedProcedure.mutation(async () => {
+  await prisma.musicCache.deleteMany();
+});

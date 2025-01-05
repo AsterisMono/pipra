@@ -1,0 +1,131 @@
+import type { SongId } from '~pipra/types/branded'
+import { Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { useState } from 'react'
+import { Badge } from '~pipra/components/ui/badge'
+import { Button } from '~pipra/components/ui/button'
+import { Textarea } from '~pipra/components/ui/textarea'
+import { H1, H2, P } from '~pipra/components/ui/typography'
+import { useLogout } from '~pipra/hooks/loginHooks'
+import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
+import { usePipraPlayerNowPlaying, usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
+import { geistMono } from '~pipra/lib/fonts'
+import { trpc } from '~pipra/lib/trpc'
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState'
+
+export default function DebugPage() {
+  const { data, isLoading } = trpc.user.userInfo.useQuery()
+  const { data: songs, fetchNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({ limit: 10 }, {
+    getNextPageParam: lastPage => lastPage.nextCursor,
+  })
+  const { data: activeClients, refetch } = trpc.user.getActiveClient.useQuery()
+  const status = usePipraNetworkStatus()
+  const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation()
+  const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation()
+  const logout = useLogout()
+
+  const { replaceCurrentSong, addToQueue, remove } = usePipraPlayerPlaybackControls()
+  const { queue, queueIndex } = usePipraPlayerNowPlaying()
+  const playbackState = usePipraPlaybackState()
+  const setNewState = usePipraPlaybackState(state => state.setNewState)
+  const [state, setState] = useState<string>(JSON.stringify(playbackState))
+
+  return (
+    <div className="py-8 px-12 flex flex-col gap-4">
+      <H1>
+        {isLoading
+          ? 'Loading...'
+          : `Welcome, ${data?.displayName}`}
+      </H1>
+
+      <div className="flex flex-row items-center gap-2">
+        <P>
+          PipraNetwork status:
+        </P>
+        {status === 'active'
+          ? <Badge>OK</Badge>
+          : status === 'connecting'
+            ? <Badge variant="secondary">Connecting</Badge>
+            : status === 'error'
+              ? <Badge variant="destructive">Error</Badge>
+              : <Badge variant="secondary">Inactive</Badge>}
+      </div>
+
+      <div className="flex flex-row gap-4">
+        <Button onClick={logout}>Logout</Button>
+        <Button onClick={() => refetch()}>Refresh Clients</Button>
+        <Button onClick={() => syncRegistry()}>Start Music Sync</Button>
+        <Button onClick={() => purgeCache()}>Purge Cache</Button>
+      </div>
+
+      <div>
+        <H2>Active clients</H2>
+        <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
+          {activeClients?.map(client => (
+            <li key={client.clientId}>
+              {client.clientName}
+              {' '}
+              (
+              {client.clientId}
+              )
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <H2>Playback State</H2>
+        <Textarea className={`mb-4 ${geistMono.className}`} placeholder="Enter a new state..." value={state} onChange={e => setState(e.target.value)} />
+        <div className="flex flex-row gap-2">
+          <Button onClick={() => setNewState(JSON.parse(state))}>Apply State</Button>
+          <Button onClick={() => setState(JSON.stringify(playbackState))}>Load current state</Button>
+        </div>
+      </div>
+
+      <div>
+        <H2>Queue</H2>
+        <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
+          {queue.map((songId, index) => (
+            // eslint-disable-next-line react/no-array-index-key
+            <li key={`${songId}-${index}`} className="flex flex-row items-center gap-2">
+              {songId}
+              <Button variant="outline" size="icon" onClick={() => remove(index)}>
+                <Trash2Icon className="w-4 h-4" />
+              </Button>
+              {index === queueIndex ? <Play size={16} /> : null}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <H2>Songs</H2>
+        <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
+          {songs?.pages.flatMap(page => page.items).map(song => (
+            <li key={song.id} className="flex flex-row items-center gap-2">
+              {song.title}
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={
+                  () => {
+                    replaceCurrentSong(song.id as SongId)
+                  }
+                }
+              >
+                <PlayIcon className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => addToQueue(song.id as SongId)}
+              >
+                <PlusIcon className="w-4 h-4" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <Button onClick={() => fetchNextPage()}>Load More</Button>
+      </div>
+    </div>
+  )
+}
