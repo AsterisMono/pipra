@@ -1,4 +1,6 @@
 import type { SongId } from '~pipra/types/branded';
+import shuffle from 'lodash-es/shuffle';
+import { toast } from 'sonner';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
@@ -32,6 +34,7 @@ export interface PipraPlaybackState extends PipraMutablePlaybackState {
   remove: (index: number) => void
   setVolume: (volume: number) => void
   setRepeat: (repeat: 'none' | 'all' | 'one') => void
+  toggleRepeat: () => void
   shuffleQueue: () => void
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
@@ -143,13 +146,22 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         setRepeat: (repeat: 'none' | 'all' | 'one') => set((nextState) => {
           nextState.repeat = repeat;
         }),
+        toggleRepeat: () => set((nextState) => {
+          nextState.repeat
+            = nextState.repeat === 'none'
+              ? 'all'
+              : nextState.repeat === 'all'
+                ? 'one'
+                : 'none';
+        }),
         shuffleQueue: () => set((nextState) => {
           const remainingQueue = nextState.queue.slice(nextState.queueIndex + 1);
-          const shuffledRemaining = remainingQueue.sort(() => Math.random() - 0.5);
+          const shuffledRemaining = shuffle(remainingQueue);
           nextState.queue = [
             ...nextState.queue.slice(0, nextState.queueIndex + 1),
             ...shuffledRemaining,
           ];
+          toast.success('Queue shuffled!');
         }),
         reportDuration: (duration: number) => set((nextState) => {
           nextState.duration = duration;

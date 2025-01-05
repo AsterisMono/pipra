@@ -4,7 +4,21 @@ import { trpc } from '~pipra/lib/trpc';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export function usePipraPlayerPlaybackControls() {
-  const { play, pause, stop, togglePlayPause, seek, append, replaceCurrentSong, next, prev, setRepeat } = usePipraPlaybackState(
+  const {
+    play,
+    pause,
+    stop,
+    togglePlayPause,
+    seek,
+    append,
+    replaceCurrentSong,
+    next,
+    prev,
+    setRepeat,
+    toggleRepeat,
+    remove,
+    shuffleQueue,
+  } = usePipraPlaybackState(
     useShallow(state => ({
       play: state.play,
       pause: state.pause,
@@ -16,6 +30,9 @@ export function usePipraPlayerPlaybackControls() {
       next: state.next,
       prev: state.prev,
       setRepeat: state.setRepeat,
+      toggleRepeat: state.toggleRepeat,
+      remove: state.remove,
+      shuffleQueue: state.shuffleQueue,
     })),
   );
 
@@ -30,6 +47,9 @@ export function usePipraPlayerPlaybackControls() {
     next,
     prev,
     setRepeat,
+    toggleRepeat,
+    remove,
+    shuffleQueue,
   };
 }
 

@@ -1,5 +1,5 @@
 import type { SongId } from '~pipra/types/branded'
-import { PlayIcon, PlusIcon } from 'lucide-react'
+import { Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '~pipra/components/ui/badge'
 import { Button } from '~pipra/components/ui/button'
@@ -23,7 +23,7 @@ export default function DebugPage() {
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation()
   const logout = useLogout()
 
-  const { replaceCurrentSong, addToQueue } = usePipraPlayerPlaybackControls()
+  const { replaceCurrentSong, addToQueue, remove } = usePipraPlayerPlaybackControls()
   const { queue, queueIndex } = usePipraPlayerNowPlaying()
   const playbackState = usePipraPlaybackState()
   const setNewState = usePipraPlaybackState(state => state.setNewState)
@@ -86,9 +86,12 @@ export default function DebugPage() {
         <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
           {queue.map((songId, index) => (
             // eslint-disable-next-line react/no-array-index-key
-            <li key={`${songId}-${index}`}>
-              {index === queueIndex ? '▶️ ' : ''}
+            <li key={`${songId}-${index}`} className="flex flex-row items-center gap-2">
               {songId}
+              <Button variant="outline" size="icon" onClick={() => remove(index)}>
+                <Trash2Icon className="w-4 h-4" />
+              </Button>
+              {index === queueIndex ? <Play size={16} /> : null}
             </li>
           ))}
         </ul>

@@ -1,14 +1,14 @@
-import { Pause, Play, Repeat, Shuffle, SkipBack, SkipForward } from 'lucide-react'
+import { ListEnd, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react'
 import { Button } from '~pipra/components/ui/button'
 import { usePipraPlayerNowPlaying, usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
 
 export function PlayControlButton() {
-  const { playState, queueIndex } = usePipraPlayerNowPlaying()
-  const { togglePlayPause, next, prev } = usePipraPlayerPlaybackControls()
+  const { playState, queueIndex, repeat } = usePipraPlayerNowPlaying()
+  const { togglePlayPause, next, prev, toggleRepeat, shuffleQueue } = usePipraPlayerPlaybackControls()
 
   return (
     <div className="flex flex-row items-center justify-center gap-2">
-      <Button variant="ghost" size="icon">
+      <Button variant="ghost" size="icon" onClick={shuffleQueue}>
         <Shuffle size={18} />
       </Button>
       <Button variant="ghost" size="icon" onClick={prev} disabled={queueIndex === 0}>
@@ -22,8 +22,14 @@ export function PlayControlButton() {
       <Button variant="ghost" size="icon" onClick={next}>
         <SkipForward size={18} fill="white" />
       </Button>
-      <Button variant="ghost" size="icon">
-        <Repeat size={18} />
+      <Button variant="ghost" size="icon" onClick={toggleRepeat}>
+        {
+          repeat === 'none'
+            ? <ListEnd size={18} />
+            : repeat === 'all'
+              ? <Repeat size={18} />
+              : <Repeat1 size={18} />
+        }
       </Button>
     </div>
   )

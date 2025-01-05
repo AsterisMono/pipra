@@ -10,6 +10,7 @@ import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector'
 import { PipraPlayer } from '~pipra/components/PipraPlayer'
 import { SideBar } from '~pipra/components/sideBar'
 import { ScrollArea } from '~pipra/components/ui/scroll-area'
+import { Toaster } from '~pipra/components/ui/sonner'
 import { useInitializeClientInfo } from '~pipra/hooks/loginHooks'
 import { trpc } from '~pipra/lib/trpc'
 import '~pipra/lib/i18n'
@@ -34,6 +35,14 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
         <LoginDialog />
         <PipraNetworkConnector />
         <PipraPlayer />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              top: '48px',
+            },
+          }}
+        />
         <div
           className="grid h-screen w-screen gap-2 p-2"
           style={{
