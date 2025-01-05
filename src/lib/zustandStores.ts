@@ -204,6 +204,16 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         reportSeekFullfilled: () => set((nextState) => {
           nextState.seekTo = undefined;
         }),
+        /**
+         * FIXME: Known upstream (howler.js) bug:
+         * When using the html5 player, if we seek and then pause immediately,
+         * it will cause the html5 audio element to drift out of sync with the howler instance.
+         * The WebAudio API does not have this issue, but sadly it does not support audio streaming.
+         *
+         * DO TAKE CARE when loading a new state:
+         * If the player is currently playing and we put in a state that is paused,
+         * the player will be BROKEN.
+         */
         setNewState: (newState: PipraMutablePlaybackState) => {
           const playback = get();
           set((nextState) => {
