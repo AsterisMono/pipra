@@ -137,6 +137,7 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
             set((nextState) => {
               nextState.queueIndex = (nextState.queueIndex + 1) % nextState.queue.length;
               nextState.elapsed = 0;
+              nextState.seekTo = 0;
             });
             playback.play();
           }
@@ -149,6 +150,7 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
           set((nextState) => {
             nextState.queueIndex = nextState.queueIndex - 1;
             nextState.elapsed = 0;
+            nextState.seekTo = 0;
           });
           playback.play();
         },

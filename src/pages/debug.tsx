@@ -85,7 +85,8 @@ export default function DebugPage() {
         <H2>Queue</H2>
         <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
           {queue.map((songId, index) => (
-            <li key={songId}>
+            // eslint-disable-next-line react/no-array-index-key
+            <li key={`${songId}-${index}`}>
               {index === queueIndex ? '▶️ ' : ''}
               {songId}
             </li>
