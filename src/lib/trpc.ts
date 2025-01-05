@@ -1,5 +1,5 @@
 /* eslint-disable node/prefer-global/process */
-import type { PipraGlobalState } from '~pipra/lib/zustandStores';
+import type { PipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import type { AppRouter } from '~pipra/server/routers/_app';
 import {
   httpBatchLink, retryLink,
@@ -9,7 +9,7 @@ import {
 import { createTRPCNext } from '@trpc/next';
 import { EventSourcePolyfill } from 'event-source-polyfill';
 import { isNil } from 'lodash-es';
-import { usePipraGlobalState } from '~pipra/lib/zustandStores';
+import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 
 function getBaseUrl() {
   if (typeof window !== 'undefined')

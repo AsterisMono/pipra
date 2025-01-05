@@ -1,4 +1,5 @@
-import { type PipraGlobalState, type PipraSessionState, usePipraGlobalState, usePipraSessionState } from '~pipra/lib/zustandStores';
+import { type PipraGlobalState, usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import { type PipraSessionState, usePipraSessionState } from './zustandStores/sessionState';
 
 export function createPipraGlobalStateHook<T extends keyof PipraGlobalState>(
   stateOrAction: T,

@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
 import { createPipraGlobalStateHook, createPipraSessionStateHook } from '~pipra/lib/stateHooks';
 import { trpc } from '~pipra/lib/trpc';
-import { usePipraGlobalState, usePipraSessionState } from '~pipra/lib/zustandStores';
+import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export const useLogout = createPipraGlobalStateHook('logout');
 

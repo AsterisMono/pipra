@@ -10,7 +10,7 @@ import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
 import { usePipraPlayerNowPlaying, usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
 import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores'
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState'
 
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery()

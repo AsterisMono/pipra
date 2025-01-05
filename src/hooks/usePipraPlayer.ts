@@ -1,7 +1,7 @@
 import { keepPreviousData, skipToken } from '@tanstack/react-query';
 import { useShallow } from 'zustand/react/shallow';
 import { trpc } from '~pipra/lib/trpc';
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export function usePipraPlayerPlaybackControls() {
   const { play, pause, stop, togglePlayPause, seek, append, replaceCurrentSong, next, prev, setRepeat } = usePipraPlaybackState(

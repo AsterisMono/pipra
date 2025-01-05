@@ -1,0 +1,198 @@
+import type { SongId } from '~pipra/types/branded';
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { immer } from 'zustand/middleware/immer';
+
+export interface PipraMutablePlaybackState {
+  queue: SongId[]
+  queueIndex: number
+
+  volume: number
+  elapsed: number
+  duration: number
+  seekTo: number | undefined
+
+  repeat: 'none' | 'all' | 'one'
+  playState: 'playing' | 'paused' | 'stopped'
+}
+
+export interface PipraPlaybackState extends PipraMutablePlaybackState {
+  detachElapsed: () => void
+  next: () => void
+  prev: () => void
+  seek: (seekTo: number) => void
+  jump: (index: number) => void
+  play: () => void
+  pause: () => void
+  stop: () => void
+  togglePlayPause: () => void
+  replaceQueue: (newQueue: SongId[], resetIndex?: number) => void
+  replaceCurrentSong: (songId: SongId) => void
+  append: (songId: SongId) => void
+  remove: (index: number) => void
+  setVolume: (volume: number) => void
+  setRepeat: (repeat: 'none' | 'all' | 'one') => void
+  shuffleQueue: () => void
+  reportDuration: (duration: number) => void
+  reportElapsed: (elapsed: number) => void
+  reportSeekFullfilled: () => void
+  setNewState: (newState: PipraMutablePlaybackState) => void
+}
+
+export const usePipraPlaybackState = create<PipraPlaybackState>()(
+  persist(
+    immer(
+      (set, get) => ({
+        queue: [],
+        queueIndex: 0,
+        volume: 0.5,
+        repeat: 'none',
+        playState: 'stopped',
+        duration: 0,
+        /**
+         * 'elapsed' is the position reported periodically by the audio engine (readonly)
+         * By setting 'seekTo', we tell the audio engine to seek to that position
+         * After the seek is complete, the effect will report that the seek is fullfilled
+         * and set 'seekTo' to undefined.
+         */
+        elapsed: 0,
+        seekTo: undefined,
+        /**
+         * On app load/state override, we have only the 'elapsed' state
+         * (from last session or remote provided session state)
+         * So after loading the song, we need to point the audio engine
+         * to where it should begin playing from
+         */
+        detachElapsed: () => set((state) => {
+          state.seekTo = state.elapsed;
+        }),
+        play: () => set((state) => {
+          state.playState = 'playing';
+        }),
+        pause: () => set((state) => {
+          if (state.playState === 'playing') {
+            state.playState = 'paused';
+          }
+        }),
+        stop: () => set((nextState) => {
+          nextState.playState = 'stopped';
+        }),
+        togglePlayPause: () => {
+          const playback = get();
+          if (playback.playState === 'playing') {
+            playback.pause();
+          }
+          else {
+            playback.play();
+          }
+        },
+        next: () => {
+          const playback = get();
+          if (playback.repeat === 'one') {
+            playback.seek(0);
+          }
+          else if (playback.queueIndex + 1 < playback.queue.length || playback.repeat === 'all') {
+            set((nextState) => {
+              nextState.queueIndex = (nextState.queueIndex + 1) % nextState.queue.length;
+              nextState.elapsed = 0;
+              nextState.seekTo = 0;
+            });
+            playback.play();
+          }
+          else {
+            playback.stop();
+          }
+        },
+        prev: () => {
+          const playback = get();
+          set((nextState) => {
+            nextState.queueIndex = nextState.queueIndex - 1;
+            nextState.elapsed = 0;
+            nextState.seekTo = 0;
+          });
+          playback.play();
+        },
+        seek: (seekTo: number) => set((nextState) => {
+          nextState.seekTo = seekTo;
+          nextState.elapsed = seekTo;
+        }),
+        jump: (index: number) => set((nextState) => {
+          nextState.queueIndex = index;
+        }),
+        replaceQueue: (newQueue: SongId[], resetIndex?: number) => set((nextState) => {
+          nextState.queue = newQueue;
+          if (resetIndex)
+            nextState.queueIndex = resetIndex;
+        }),
+        replaceCurrentSong: (id: SongId) => {
+          const playback = get();
+          set((nextState) => {
+            nextState.queue[nextState.queueIndex] = id;
+          });
+          playback.play();
+        },
+        append: (id: SongId) => set((nextState) => {
+          nextState.queue.push(id);
+        }),
+        remove: (index: number) => set((nextState) => {
+          nextState.queue.splice(index, 1);
+        }),
+        setVolume: (volume: number) => set((nextState) => {
+          nextState.volume = volume;
+        }),
+        setRepeat: (repeat: 'none' | 'all' | 'one') => set((nextState) => {
+          nextState.repeat = repeat;
+        }),
+        shuffleQueue: () => set((nextState) => {
+          const remainingQueue = nextState.queue.slice(nextState.queueIndex + 1);
+          const shuffledRemaining = remainingQueue.sort(() => Math.random() - 0.5);
+          nextState.queue = [
+            ...nextState.queue.slice(0, nextState.queueIndex + 1),
+            ...shuffledRemaining,
+          ];
+        }),
+        reportDuration: (duration: number) => set((nextState) => {
+          nextState.duration = duration;
+        }),
+        reportElapsed: (elapsed: number) => set((nextState) => {
+          nextState.elapsed = elapsed;
+        }),
+        reportSeekFullfilled: () => set((nextState) => {
+          nextState.seekTo = undefined;
+        }),
+        /**
+         * FIXME: Known upstream (howler.js) bug:
+         * When using the html5 player, if we seek and then pause immediately,
+         * it will cause the html5 audio element to drift out of sync with the howler instance.
+         * The WebAudio API does not have this issue, but sadly it does not support audio streaming.
+         *
+         * DO TAKE CARE when loading a new state:
+         * If the player is currently playing and we put in a state that is paused,
+         * the player will be BROKEN.
+         */
+        setNewState: (newState: PipraMutablePlaybackState) => {
+          const playback = get();
+          set((nextState) => {
+            Object.assign(nextState, newState);
+          });
+          playback.detachElapsed();
+        },
+      }),
+    ),
+    {
+      name: 'pipra-playback',
+      onRehydrateStorage: (state) => {
+        return () => {
+          /**
+           * On state load:
+           * - If we have a persisted state, move "elapsed" to "seekTo"
+           *   So the player can automatically resume from where it left off
+           * - If The state loaded is 'playing', set it to paused
+           */
+          state.detachElapsed();
+          state.pause();
+        };
+      },
+    },
+  ),
+);

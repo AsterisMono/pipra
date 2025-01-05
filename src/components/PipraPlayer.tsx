@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useHowlerPlayer } from '~pipra/hooks/useHowlerPlayer'
 import { usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores'
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState'
 
 export function PipraPlayer() {
   const { playState, volume, nowPlaying } = usePipraPlayerNowPlaying()
