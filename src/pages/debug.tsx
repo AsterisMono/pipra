@@ -1,10 +1,11 @@
 import type { SongId } from '~pipra/types/branded'
-import { AirplayIcon, Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { AirplayIcon, Play, PlayIcon, PlusIcon, Share, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '~pipra/components/ui/badge'
 import { Button } from '~pipra/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover'
 import { Textarea } from '~pipra/components/ui/textarea'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip'
 import { H1, H2, P } from '~pipra/components/ui/typography'
 import { useLogout } from '~pipra/hooks/loginHooks'
 import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
@@ -31,7 +32,7 @@ export default function DebugPage() {
   const setNewState = usePipraPlaybackState(state => state.setNewState)
   const [state, setState] = useState<string>(JSON.stringify(playbackState))
   const { mutate: playOnClient } = trpc.pipraNetwork.playOnClient.useMutation()
-
+  const { mutate: overrideClientPlaybackState } = trpc.pipraNetwork.overrideClientPlaybackState.useMutation()
   const thisClientId = usePipraSessionState(state => state.clientId)
 
   return (
@@ -66,12 +67,25 @@ export default function DebugPage() {
         <H2>Active clients</H2>
         <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
           {activeClients?.map(client => (
-            <li key={client.clientId}>
+            <li key={client.clientId} className="flex flex-row items-center gap-2">
               {client.clientName}
               {' '}
               (
               {client.clientId}
               )
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline" size="icon" onClick={() => overrideClientPlaybackState({ clientId: client.clientId, state: playbackState })}>
+                      <Share />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Replicate State</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+
             </li>
           ))}
         </ul>

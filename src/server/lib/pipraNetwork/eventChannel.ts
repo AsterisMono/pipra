@@ -1,3 +1,4 @@
+import type { PipraMutablePlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import type { ClientId, SongId } from '~pipra/types/branded';
 import EventEmitter, { on } from 'node:events';
 import { isNil } from 'lodash-es';
@@ -13,6 +14,9 @@ export interface EventData {
     type: 'playOnClient'
     songId: SongId
     seekTo?: number
+  } | {
+    type: 'overrideClientPlaybackState'
+    state: PipraMutablePlaybackState
   }
   syncProgress: unknown
 }

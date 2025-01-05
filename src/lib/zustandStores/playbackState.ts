@@ -1,22 +1,25 @@
 import type { SongId } from '~pipra/types/branded';
 import shuffle from 'lodash-es/shuffle';
 import { toast } from 'sonner';
+import { z } from 'zod';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 
-export interface PipraMutablePlaybackState {
-  queue: SongId[]
-  queueIndex: number
+export const PipraMutablePlaybackStateSchema = z.object({
+  queue: z.array(z.string()),
+  queueIndex: z.number(),
 
-  volume: number
-  elapsed: number
-  duration: number
-  seekTo: number | undefined
+  volume: z.number(),
+  elapsed: z.number(),
+  duration: z.number(),
+  seekTo: z.number().optional(),
 
-  repeat: 'none' | 'all' | 'one'
-  playState: 'playing' | 'paused' | 'stopped'
-}
+  repeat: z.enum(['none', 'all', 'one']),
+  playState: z.enum(['playing', 'paused', 'stopped']),
+});
+
+export type PipraMutablePlaybackState = z.infer<typeof PipraMutablePlaybackStateSchema>;
 
 export interface PipraPlaybackState extends PipraMutablePlaybackState {
   detachElapsed: () => void

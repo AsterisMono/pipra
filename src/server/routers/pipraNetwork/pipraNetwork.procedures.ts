@@ -6,6 +6,7 @@ import type {
 import type { ProtectedProcedureCtx } from '~pipra/server/lib/trpc';
 import type { ClientId, SongId } from '~pipra/types/branded';
 import { z } from 'zod';
+import { PipraMutablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState';
 import {
   onClientConnect,
 } from '~pipra/server/lib/pipraNetwork/clientManager';
@@ -82,4 +83,13 @@ export const playOnClient = protectedProcedure
   }))
   .mutation(({ input: { songId, clientId } }) => {
     sendEvent(clientId as ClientId, 'general', { type: 'playOnClient', songId: songId as SongId });
+  });
+
+export const overrideClientPlaybackState = protectedProcedure
+  .input(z.object({
+    clientId: z.string(),
+    state: PipraMutablePlaybackStateSchema,
+  }))
+  .mutation(({ input: { clientId, state } }) => {
+    sendEvent(clientId as ClientId, 'general', { type: 'overrideClientPlaybackState', state });
   });

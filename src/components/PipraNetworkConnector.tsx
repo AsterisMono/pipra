@@ -9,6 +9,7 @@ import { useSetPipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
 import { usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
 import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState'
 
 export type PipraNetworkStatus = 'inactive' | 'connecting' | 'active' | 'error'
 
@@ -29,6 +30,8 @@ export const PipraNetworkConnector: React.FC = () => {
 
   const { replaceCurrentSong } = usePipraPlayerPlaybackControls()
 
+  const setNewState = usePipraPlaybackState(state => state.setNewState)
+
   const { status } = trpc.pipraNetwork.onGeneralEvent.useSubscription(input, {
     onData: (data) => {
       if (pathname === '/debug') {
@@ -41,8 +44,10 @@ export const PipraNetworkConnector: React.FC = () => {
        * This will be massive!
        */
       if (data.type === 'playOnClient') {
-        const { songId } = data
-        replaceCurrentSong(songId)
+        replaceCurrentSong(data.songId)
+      }
+      else if (data.type === 'overrideClientPlaybackState') {
+        setNewState(data.state)
       }
     },
   })
