@@ -7,9 +7,10 @@ import { router } from '~pipra/server/lib/trpc';
 import {
   ensureConnection,
   mkEventChannelProcedure,
-} from '~pipra/server/routers/eventChannel/eventChannel.procedures';
+  playOnClient,
+} from '~pipra/server/routers/pipraNetwork/pipraNetwork.procedures';
 
-export const eventChannelRouter = router({
+export const pipraNetworkRouter = router({
   onGeneralEvent: mkEventChannelProcedure('general', {
     onSubscribed: ({ clientId, clientName }, ctx) => {
       onClientConnect({
@@ -24,4 +25,5 @@ export const eventChannelRouter = router({
   }),
   ensureConnection,
   onSyncProgress: mkEventChannelProcedure('syncProgress'),
+  playOnClient,
 });

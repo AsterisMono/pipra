@@ -1,8 +1,9 @@
 import type { SongId } from '~pipra/types/branded'
-import { Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { AirplayIcon, Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '~pipra/components/ui/badge'
 import { Button } from '~pipra/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover'
 import { Textarea } from '~pipra/components/ui/textarea'
 import { H1, H2, P } from '~pipra/components/ui/typography'
 import { useLogout } from '~pipra/hooks/loginHooks'
@@ -11,6 +12,7 @@ import { usePipraPlayerNowPlaying, usePipraPlayerPlaybackControls } from '~pipra
 import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState'
+import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState'
 
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery()
@@ -28,6 +30,9 @@ export default function DebugPage() {
   const playbackState = usePipraPlaybackState()
   const setNewState = usePipraPlaybackState(state => state.setNewState)
   const [state, setState] = useState<string>(JSON.stringify(playbackState))
+  const { mutate: playOnClient } = trpc.pipraNetwork.playOnClient.useMutation()
+
+  const thisClientId = usePipraSessionState(state => state.clientId)
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -121,6 +126,27 @@ export default function DebugPage() {
               >
                 <PlusIcon className="w-4 h-4" />
               </Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => refetch()}
+                  >
+                    <AirplayIcon className="w-4 h-4" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80">
+                  <P className="text-sm font-bold mb-2">Play on</P>
+                  <div className={`flex flex-col gap-2 ${geistMono.className}`}>
+                    {activeClients?.map(client => (
+                      <Button key={client.clientId} variant="outline" onClick={() => playOnClient({ songId: song.id as SongId, clientId: client.clientId })}>
+                        {client.clientId === thisClientId ? `${client.clientName} (Self)` : client.clientName}
+                      </Button>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
             </li>
           ))}
         </ul>

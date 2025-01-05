@@ -121,6 +121,8 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         }),
         jump: (index: number) => set((nextState) => {
           nextState.queueIndex = index;
+          nextState.elapsed = 0;
+          nextState.seekTo = 0;
         }),
         replaceQueue: (newQueue: SongId[], resetIndex?: number) => set((nextState) => {
           nextState.queue = newQueue;
@@ -131,6 +133,8 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
           const playback = get();
           set((nextState) => {
             nextState.queue[nextState.queueIndex] = id;
+            nextState.elapsed = 0;
+            nextState.seekTo = 0;
           });
           playback.play();
         },

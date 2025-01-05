@@ -1,4 +1,4 @@
-import type { ClientId } from '~pipra/types/branded';
+import type { ClientId, SongId } from '~pipra/types/branded';
 import EventEmitter, { on } from 'node:events';
 import { isNil } from 'lodash-es';
 
@@ -9,6 +9,10 @@ export type EventTopic = 'general' | 'syncProgress';
 export interface EventData {
   general: {
     type: 'ping'
+  } | {
+    type: 'playOnClient'
+    songId: SongId
+    seekTo?: number
   }
   syncProgress: unknown
 }
@@ -22,10 +26,10 @@ function getEventEmitter(clientId: ClientId): EventEmitter {
   return maybeEventEmitter;
 }
 
-export function sendEvent(
+export function sendEvent<T extends EventTopic>(
   clientId: ClientId,
-  topic: EventTopic,
-  data: EventData[typeof topic],
+  topic: T,
+  data: EventData[T],
 ) {
   const eventEmitter = getEventEmitter(clientId);
   eventEmitter.emit(topic, data);

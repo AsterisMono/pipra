@@ -1,9 +1,12 @@
 import { skipToken } from '@tanstack/react-query'
 import { isNil } from 'lodash-es'
+import { usePathname } from 'next/navigation'
 import { useEffect, useMemo } from 'react'
+import { toast } from 'sonner'
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants'
 import { useClientInfo, useIsAuthenticated } from '~pipra/hooks/loginHooks'
 import { useSetPipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
+import { usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
 import { trpc } from '~pipra/lib/trpc'
 
 export type PipraNetworkStatus = 'inactive' | 'connecting' | 'active' | 'error'
@@ -18,14 +21,31 @@ const StatusMap: Record<'idle' | 'error' | 'connecting' | 'pending', PipraNetwor
 export const PipraNetworkConnector: React.FC = () => {
   const { clientId, clientName } = useClientInfo()
   const isAuthenticated = useIsAuthenticated()
+  const pathname = usePathname()
 
   const shouldConnect = isAuthenticated && !isNil(clientId)
   const input = useMemo(() => shouldConnect ? { clientId, clientName } : skipToken, [clientId, clientName, shouldConnect])
-  const { status } = trpc.eventChannel.onGeneralEvent.useSubscription(input, {
-    onData: () => {
+
+  const { replaceCurrentSong } = usePipraPlayerPlaybackControls()
+
+  const { status } = trpc.pipraNetwork.onGeneralEvent.useSubscription(input, {
+    onData: (data) => {
+      if (pathname === '/debug') {
+        toast.info('Pipra Network message', {
+          description: JSON.stringify(data),
+        })
+      }
+      /**
+       * Message handler
+       * This will be massive!
+       */
+      if (data.type === 'playOnClient') {
+        const { songId } = data
+        replaceCurrentSong(songId)
+      }
     },
   })
-  const { mutate } = trpc.eventChannel.ensureConnection.useMutation()
+  const { mutate } = trpc.pipraNetwork.ensureConnection.useMutation()
   const setStatus = useSetPipraNetworkStatus()
 
   useEffect(() => {
