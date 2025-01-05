@@ -45,7 +45,7 @@ export const usePipraGlobalState = create<PipraGlobalState>()(
   ),
 );
 
-export interface PipraPlaybackState {
+export interface PipraMutablePlaybackState {
   queue: SongId[]
   queueIndex: number
 
@@ -56,7 +56,9 @@ export interface PipraPlaybackState {
 
   repeat: 'none' | 'all' | 'one'
   playState: 'playing' | 'paused' | 'stopped'
+}
 
+export interface PipraPlaybackState extends PipraMutablePlaybackState {
   detachElapsed: () => void
   next: () => void
   prev: () => void
@@ -76,6 +78,7 @@ export interface PipraPlaybackState {
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
   reportSeekFullfilled: () => void
+  setNewState: (newState: PipraMutablePlaybackState) => void
 }
 
 export const usePipraPlaybackState = create<PipraPlaybackState>()(
@@ -199,6 +202,13 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         reportSeekFullfilled: () => set((nextState) => {
           nextState.seekTo = undefined;
         }),
+        setNewState: (newState: PipraMutablePlaybackState) => {
+          const playback = get();
+          set((nextState) => {
+            Object.assign(nextState, newState);
+          });
+          playback.detachElapsed();
+        },
       }),
     ),
     {

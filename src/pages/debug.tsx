@@ -1,7 +1,9 @@
 import type { SongId } from '~pipra/types/branded'
 import { PlayIcon, PlusIcon } from 'lucide-react'
+import { useState } from 'react'
 import { Badge } from '~pipra/components/ui/badge'
 import { Button } from '~pipra/components/ui/button'
+import { Textarea } from '~pipra/components/ui/textarea'
 import { H1, H2, P } from '~pipra/components/ui/typography'
 import { useLogout } from '~pipra/hooks/loginHooks'
 import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
@@ -24,6 +26,8 @@ export default function DebugPage() {
   const { replaceCurrentSong, addToQueue } = usePipraPlayerPlaybackControls()
   const { queue, queueIndex } = usePipraPlayerNowPlaying()
   const playbackState = usePipraPlaybackState()
+  const setNewState = usePipraPlaybackState(state => state.setNewState)
+  const [state, setState] = useState<string>(JSON.stringify(playbackState))
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -70,7 +74,11 @@ export default function DebugPage() {
 
       <div>
         <H2>Playback State</H2>
-        <P className={`${geistMono.className}`}>{JSON.stringify(playbackState)}</P>
+        <Textarea className={`mb-4 ${geistMono.className}`} placeholder="Enter a new state..." value={state} onChange={e => setState(e.target.value)} />
+        <div className="flex flex-row gap-2">
+          <Button onClick={() => setNewState(JSON.parse(state))}>Apply State</Button>
+          <Button onClick={() => setState(JSON.stringify(playbackState))}>Load current state</Button>
+        </div>
       </div>
 
       <div>
