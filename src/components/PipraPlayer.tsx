@@ -86,14 +86,6 @@ export function PipraPlayer() {
   }, [getAudioPlayerPosition, reportElapsed, audioPlayerIsReady, audioPlayerIsPlaying])
 
   useEffect(() => {
-    /**
-     * Upstream bug: audioPlayerVolume is not updated when song changes
-     * (the howler instance is destroyed and recreated)
-     * So we need to set the volume whenever the player starts playing
-     *
-     * Once the upstream bug is fixed, this can be:
-     * if (audioPlayerIsReady && audioPlayerVolume !== volume) {
-     */
     if (audioPlayerIsPlaying) {
       console.log('[Effect 6] Setting audio player volume to: ', volume)
       setAudioPlayerVolume(volume)
