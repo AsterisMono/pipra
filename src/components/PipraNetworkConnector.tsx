@@ -7,6 +7,7 @@ import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants'
 import { useClientInfo, useIsAuthenticated } from '~pipra/hooks/loginHooks'
 import { useSetPipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
 import { usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
+import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
 
 export type PipraNetworkStatus = 'inactive' | 'connecting' | 'active' | 'error'
@@ -32,7 +33,7 @@ export const PipraNetworkConnector: React.FC = () => {
     onData: (data) => {
       if (pathname === '/debug') {
         toast.info('Pipra Network message', {
-          description: JSON.stringify(data),
+          description: <span className={`${geistMono.className}`}>{JSON.stringify(data)}</span>,
         })
       }
       /**
