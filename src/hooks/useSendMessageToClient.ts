@@ -14,9 +14,10 @@ export function useSendMessageToClient() {
       payload,
     });
     register(sentEventId);
-    useOutgoingMessageState.subscribe((state) => {
+    const unsub = useOutgoingMessageState.subscribe((state) => {
       if (state.messages.has(sentEventId) && state.messages.get(sentEventId) === 'acked') {
         onAck(clientId, sentEventId);
+        unsub();
       }
     });
   }, [mutateAsync, register]);
