@@ -20,7 +20,7 @@ export const PipraMutablePlaybackStateSchema = z.object({
 
 export type PipraMutablePlaybackState = z.infer<typeof PipraMutablePlaybackStateSchema>;
 
-interface PipraPlayControlActions {
+interface PlayControlActions {
   play: () => void
   pause: () => void
   stop: () => void
@@ -32,7 +32,7 @@ interface PipraPlayControlActions {
   shuffleQueue: () => void
 }
 
-interface PipraQueueActions {
+interface QueueActions {
   jump: (index: number) => void
   replaceQueue: (newQueue: SongId[], resetIndex?: number) => void
   replaceCurrentSong: (songId: SongId) => void
@@ -40,11 +40,11 @@ interface PipraQueueActions {
   remove: (index: number) => void
 }
 
-interface PipraVolumeActions {
+interface VolumeActions {
   setVolume: (volume: number) => void
 }
 
-interface PipraInternalActions {
+interface InternalActions {
   detachElapsed: () => void
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
@@ -52,9 +52,9 @@ interface PipraInternalActions {
   setNewState: (newState: PipraMutablePlaybackState) => void
 }
 
-export type PipraPlaybackState = PipraMutablePlaybackState & PipraPlayControlActions & PipraQueueActions & PipraVolumeActions & PipraInternalActions;
+export type PlaybackState = PipraMutablePlaybackState & PlayControlActions & QueueActions & VolumeActions & InternalActions;
 
-export const usePipraPlaybackState = create<PipraPlaybackState>()(
+export const usePlaybackState = create<PlaybackState>()(
   persist(
     immer(
       (set, get) => ({

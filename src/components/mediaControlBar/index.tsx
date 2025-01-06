@@ -4,14 +4,14 @@ import { PlayControlButton } from '~pipra/components/mediaControlBar/PlayControl
 import { VolumeControlTray } from '~pipra/components/mediaControlBar/VolumeControlTray'
 import { PlaybackStateContext } from '~pipra/hooks/usePipraPlayer'
 import { cn } from '~pipra/lib/utils'
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState'
+import { usePlaybackState } from '~pipra/lib/zustandStores/playbackState'
 
 export function MediaControlBar({
   className,
 }: {
   className?: string
 }) {
-  const playbackState = usePipraPlaybackState()
+  const playbackState = usePlaybackState()
   return (
     <PlaybackStateContext.Provider value={playbackState}>
       <div className={cn('h-full flex flex-row items-center justify-between mx-4', className)}>
