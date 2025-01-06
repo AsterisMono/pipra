@@ -7,43 +7,52 @@ import { immer } from 'zustand/middleware/immer';
 import { isUuid, type SongId } from '~pipra/types/branded';
 
 export const PipraMutablePlaybackStateSchema = z.object({
+  playState: z.enum(['playing', 'paused', 'stopped']),
   queue: z.array(z.custom<SongId>(isUuid)),
   queueIndex: z.number(),
-
   volume: z.number(),
   elapsed: z.number(),
   duration: z.number(),
-  seekTo: z.number().optional(),
-
   repeat: z.enum(['none', 'all', 'one']),
-  playState: z.enum(['playing', 'paused', 'stopped']),
+
+  seekTo: z.number().optional(),
 });
 
 export type PipraMutablePlaybackState = z.infer<typeof PipraMutablePlaybackStateSchema>;
 
-export interface PipraPlaybackState extends PipraMutablePlaybackState {
-  detachElapsed: () => void
-  next: () => void
-  prev: () => void
-  seek: (seekTo: number) => void
-  jump: (index: number) => void
+interface PipraPlayControlActions {
   play: () => void
   pause: () => void
   stop: () => void
   togglePlayPause: () => void
+  seek: (seekTo: number) => void
+  next: () => void
+  prev: () => void
+  toggleRepeat: () => void
+  shuffleQueue: () => void
+}
+
+interface PipraQueueActions {
+  jump: (index: number) => void
   replaceQueue: (newQueue: SongId[], resetIndex?: number) => void
   replaceCurrentSong: (songId: SongId) => void
   append: (songId: SongId) => void
   remove: (index: number) => void
+}
+
+interface PipraVolumeActions {
   setVolume: (volume: number) => void
-  setRepeat: (repeat: 'none' | 'all' | 'one') => void
-  toggleRepeat: () => void
-  shuffleQueue: () => void
+}
+
+interface PipraInternalActions {
+  detachElapsed: () => void
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
   reportSeekFullfilled: () => void
   setNewState: (newState: PipraMutablePlaybackState) => void
 }
+
+export type PipraPlaybackState = PipraMutablePlaybackState & PipraPlayControlActions & PipraQueueActions & PipraVolumeActions & PipraInternalActions;
 
 export const usePipraPlaybackState = create<PipraPlaybackState>()(
   persist(
@@ -171,9 +180,6 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         },
         setVolume: (volume: number) => set((nextState) => {
           nextState.volume = volume;
-        }),
-        setRepeat: (repeat: 'none' | 'all' | 'one') => set((nextState) => {
-          nextState.repeat = repeat;
         }),
         toggleRepeat: () => set((nextState) => {
           nextState.repeat

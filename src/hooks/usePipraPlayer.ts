@@ -1,7 +1,12 @@
+import type { PipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { keepPreviousData, skipToken } from '@tanstack/react-query';
-import { useShallow } from 'zustand/react/shallow';
+import { createContext, useContext } from 'react';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
+
+export const PlaybackStateContext = createContext<PipraPlaybackState>(
+  usePipraPlaybackState.getInitialState(),
+);
 
 export function usePipraPlayerPlaybackControls() {
   const {
@@ -14,27 +19,10 @@ export function usePipraPlayerPlaybackControls() {
     replaceCurrentSong,
     next,
     prev,
-    setRepeat,
     toggleRepeat,
     remove,
     shuffleQueue,
-  } = usePipraPlaybackState(
-    useShallow(state => ({
-      play: state.play,
-      pause: state.pause,
-      stop: state.stop,
-      togglePlayPause: state.togglePlayPause,
-      seek: state.seek,
-      append: state.append,
-      replaceCurrentSong: state.replaceCurrentSong,
-      next: state.next,
-      prev: state.prev,
-      setRepeat: state.setRepeat,
-      toggleRepeat: state.toggleRepeat,
-      remove: state.remove,
-      shuffleQueue: state.shuffleQueue,
-    })),
-  );
+  } = useContext(PlaybackStateContext);
 
   return {
     replaceCurrentSong,
@@ -46,18 +34,14 @@ export function usePipraPlayerPlaybackControls() {
     seek,
     next,
     prev,
-    setRepeat,
     toggleRepeat,
     remove,
     shuffleQueue,
   };
 }
 
-// TODO: Figure out why volume changes cause the whole app to re-render.
-// TODO: Known-upstream-bug: When song changes, the volume is reset to 1 in the audio player.
 export function usePipraPlayerVolumeControls() {
-  const volume = usePipraPlaybackState(state => state.volume);
-  const setVolume = usePipraPlaybackState(state => state.setVolume);
+  const { volume, setVolume } = useContext(PlaybackStateContext);
 
   return {
     volume,
@@ -66,16 +50,8 @@ export function usePipraPlayerVolumeControls() {
 }
 
 export function usePipraPlayerNowPlaying() {
-  const nowPlayingSongId = usePipraPlaybackState((state) => {
-    return state.queue[state.queueIndex];
-  });
-  const { queue, queueIndex, playState, repeat, volume } = usePipraPlaybackState(useShallow(state => ({
-    queue: state.queue,
-    queueIndex: state.queueIndex,
-    playState: state.playState,
-    repeat: state.repeat,
-    volume: state.volume,
-  })));
+  const { queue, queueIndex, playState, repeat, volume } = useContext(PlaybackStateContext);
+  const nowPlayingSongId = queue[queueIndex];
   const { data: nowPlaying } = trpc.musicRegistry.getSong.useQuery(
     playState === 'stopped' ? skipToken : { id: nowPlayingSongId },
     {
@@ -94,11 +70,7 @@ export function usePipraPlayerNowPlaying() {
 }
 
 export function usePipraPlayerTimeControls() {
-  const { elapsed, duration, playState } = usePipraPlaybackState(useShallow(state => ({
-    elapsed: state.elapsed,
-    duration: state.duration,
-    playState: state.playState,
-  })));
+  const { elapsed, duration, playState } = useContext(PlaybackStateContext);
 
   return playState === 'stopped'
     ? null
