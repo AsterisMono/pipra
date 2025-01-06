@@ -1,8 +1,8 @@
 import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar'
-import { usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
+import { useNowPlayingSong } from '~pipra/hooks/usePipraPlayer'
 
 export function ContentInfo() {
-  const { nowPlaying } = usePipraPlayerNowPlaying()
+  const nowPlaying = useNowPlayingSong()
 
   return nowPlaying
     ? (

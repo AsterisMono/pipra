@@ -13,7 +13,7 @@ import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
 import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient'
 import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
-import { usePlaybackState } from '~pipra/lib/zustandStores/playbackState'
+import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState'
 import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState'
 
 export default function DebugPage() {
@@ -26,7 +26,7 @@ export default function DebugPage() {
   const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation()
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation()
 
-  const playbackState = usePlaybackState()
+  const playbackState = useLocalPlaybackStateStore()
   const { queue, queueIndex, replaceCurrentSong, append, remove, setNewState } = playbackState
 
   const thisClientId = usePipraSessionState(state => state.clientId)

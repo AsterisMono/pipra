@@ -13,21 +13,27 @@ const NowPlayingStateSchema = z.object({
   repeat: z.enum(['none', 'all', 'one']),
 });
 
+export type NowPlayingState = z.infer<typeof NowPlayingStateSchema>;
+
 const AudioProgressStateSchema = z.object({
   elapsed: z.number(),
   duration: z.number(),
   seekTo: z.number().optional(),
 });
 
+export type AudioProgressState = z.infer<typeof AudioProgressStateSchema>;
+
 const VolumeStateSchema = z.object({
   volume: z.number().min(0).max(1),
 });
+
+export type VolumeState = z.infer<typeof VolumeStateSchema>;
 
 export const PlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema).and(VolumeStateSchema);
 
 export type PlaybackState = z.infer<typeof PlaybackStateSchema>;
 
-interface PlayControlActions {
+export interface PlayControlActions {
   play: () => void
   pause: () => void
   stop: () => void
@@ -39,7 +45,7 @@ interface PlayControlActions {
   shuffleQueue: () => void
 }
 
-interface QueueActions {
+export interface QueueActions {
   jump: (index: number) => void
   replaceQueue: (newQueue: SongId[], resetIndex?: number) => void
   replaceCurrentSong: (songId: SongId) => void
@@ -47,11 +53,11 @@ interface QueueActions {
   remove: (index: number) => void
 }
 
-interface VolumeActions {
+export interface VolumeActions {
   setVolume: (volume: number) => void
 }
 
-interface InternalActions {
+export interface InternalActions {
   detachElapsed: () => void
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
@@ -59,9 +65,11 @@ interface InternalActions {
   setNewState: (newState: PlaybackState) => void
 }
 
-export type PlaybackStateStore = PlaybackState & PlayControlActions & QueueActions & VolumeActions & InternalActions;
+export type PlaybackActions = PlayControlActions & QueueActions & VolumeActions;
 
-export const usePlaybackState = create<PlaybackStateStore>()(
+export type PlaybackStateStore = PlaybackState & PlaybackActions & InternalActions;
+
+export const useLocalPlaybackStateStore = create<PlaybackStateStore>()(
   persist(
     immer(
       (set, get) => ({

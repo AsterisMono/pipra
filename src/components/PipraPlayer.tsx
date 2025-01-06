@@ -3,7 +3,7 @@ import { isNil } from 'lodash-es'
 import { useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useHowlerPlayer } from '~pipra/hooks/useHowlerPlayer'
-import { usePlaybackState } from '~pipra/lib/zustandStores/playbackState'
+import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState'
 
 export function PipraPlayer() {
   const {
@@ -28,7 +28,7 @@ export function PipraPlayer() {
     reportSeekFullfilled,
     volume,
     playState,
-  } = usePlaybackState(useShallow(state => ({
+  } = useLocalPlaybackStateStore(useShallow(state => ({
     queue: state.queue,
     queueIndex: state.queueIndex,
     reportDuration: state.reportDuration,
