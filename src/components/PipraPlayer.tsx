@@ -1,14 +1,11 @@
 /* eslint-disable no-console */
-import type { SongId } from '~pipra/types/branded'
 import { isNil } from 'lodash-es'
 import { useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useHowlerPlayer } from '~pipra/hooks/useHowlerPlayer'
-import { usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState'
 
 export function PipraPlayer() {
-  const { playState, volume, nowPlaying } = usePipraPlayerNowPlaying()
   const {
     load,
     unload,
@@ -23,28 +20,37 @@ export function PipraPlayer() {
     getPosition: getAudioPlayerPosition,
   } = useHowlerPlayer()
   const {
+    queue,
+    queueIndex,
     reportDuration,
     reportElapsed,
     seekTo,
     reportSeekFullfilled,
+    volume,
+    playState,
   } = usePipraPlaybackState(useShallow(state => ({
+    queue: state.queue,
+    queueIndex: state.queueIndex,
     reportDuration: state.reportDuration,
     reportElapsed: state.reportElapsed,
     seekTo: state.seekTo,
     reportSeekFullfilled: state.reportSeekFullfilled,
+    volume: state.volume,
+    playState: state.playState,
   })))
 
   /**
    * The effects are ordered.
    * Do not change the order of these unless you know what you're doing!
    */
+  const currentSongId = queue[queueIndex]
   useEffect(() => {
-    if (nowPlaying) {
-      console.log('[Effect 1] Loading song', nowPlaying)
-      load(nowPlaying.id as SongId)
+    if (currentSongId) {
+      console.log('[Effect 1] Loading song', currentSongId)
+      load(currentSongId)
     }
     return unload
-  }, [load, nowPlaying, unload])
+  }, [load, unload, currentSongId])
 
   useEffect(() => {
     if (audioPlayerIsReady && !isNil(seekTo)) {

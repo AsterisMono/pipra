@@ -1,13 +1,13 @@
-import type { SongId } from '~pipra/types/branded';
 import shuffle from 'lodash-es/shuffle';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
+import { isUuid, type SongId } from '~pipra/types/branded';
 
 export const PipraMutablePlaybackStateSchema = z.object({
-  queue: z.array(z.string()),
+  queue: z.array(z.custom<SongId>(isUuid)),
   queueIndex: z.number(),
 
   volume: z.number(),
