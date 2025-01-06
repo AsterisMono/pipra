@@ -85,6 +85,14 @@ export const trpc = createTRPCNext<AppRouter>({
                   if (isAuthenticated(currentGlobalState)) {
                     resolve(currentGlobalState.accessToken!);
                   }
+                  else {
+                    const unsub = usePipraGlobalState.subscribe((state) => {
+                      if (isAuthenticated(state)) {
+                        resolve(state.accessToken!);
+                        unsub();
+                      }
+                    });
+                  }
                 });
                 const clientId = await new Promise<string>((resolve) => {
                   const hasClientId = (sessionState: PipraSessionState) =>
@@ -92,6 +100,14 @@ export const trpc = createTRPCNext<AppRouter>({
                   const currentSessionState = usePipraSessionState.getState();
                   if (hasClientId(currentSessionState)) {
                     resolve(currentSessionState.clientId!);
+                  }
+                  else {
+                    const unsub = usePipraSessionState.subscribe((state) => {
+                      if (hasClientId(state)) {
+                        resolve(state.clientId!);
+                        unsub();
+                      }
+                    });
                   }
                 });
                 return {
