@@ -27,6 +27,9 @@ export function AudioSeeker() {
             <Slider
               defaultValue={[0]}
               value={[value]}
+              /**
+               * FIXME: onValueCommit wont fire when user click on the slider
+               */
               onValueChange={([draggedValue]) => {
                 setValue(draggedValue)
               }}

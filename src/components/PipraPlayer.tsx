@@ -7,7 +7,6 @@ import { useHowlerPlayer } from '~pipra/hooks/useHowlerPlayer'
 import { usePipraPlayerNowPlaying } from '~pipra/hooks/usePipraPlayer'
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState'
 
-// @refresh reset
 export function PipraPlayer() {
   const { playState, volume, nowPlaying } = usePipraPlayerNowPlaying()
   const {
