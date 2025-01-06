@@ -1,10 +1,10 @@
-import type { PlaybackState } from '~pipra/lib/zustandStores/playbackState';
+import type { PlaybackStateStore } from '~pipra/lib/zustandStores/playbackState';
 import { keepPreviousData, skipToken } from '@tanstack/react-query';
 import { createContext, useContext } from 'react';
 import { trpc } from '~pipra/lib/trpc';
 import { usePlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
-export const PlaybackStateContext = createContext<PlaybackState>(
+export const PlaybackStateContext = createContext<PlaybackStateStore>(
   usePlaybackState.getInitialState(),
 );
 

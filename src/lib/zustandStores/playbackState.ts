@@ -6,19 +6,26 @@ import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { isUuid, type SongId } from '~pipra/types/branded';
 
-export const PipraMutablePlaybackStateSchema = z.object({
+const NowPlayingStateSchema = z.object({
   playState: z.enum(['playing', 'paused', 'stopped']),
   queue: z.array(z.custom<SongId>(isUuid)),
   queueIndex: z.number(),
-  volume: z.number(),
+  repeat: z.enum(['none', 'all', 'one']),
+});
+
+const AudioProgressStateSchema = z.object({
   elapsed: z.number(),
   duration: z.number(),
-  repeat: z.enum(['none', 'all', 'one']),
-
   seekTo: z.number().optional(),
 });
 
-export type PipraMutablePlaybackState = z.infer<typeof PipraMutablePlaybackStateSchema>;
+const VolumeStateSchema = z.object({
+  volume: z.number().min(0).max(1),
+});
+
+export const PlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema).and(VolumeStateSchema);
+
+export type PlaybackState = z.infer<typeof PlaybackStateSchema>;
 
 interface PlayControlActions {
   play: () => void
@@ -49,12 +56,12 @@ interface InternalActions {
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
   reportSeekFullfilled: () => void
-  setNewState: (newState: PipraMutablePlaybackState) => void
+  setNewState: (newState: PlaybackState) => void
 }
 
-export type PlaybackState = PipraMutablePlaybackState & PlayControlActions & QueueActions & VolumeActions & InternalActions;
+export type PlaybackStateStore = PlaybackState & PlayControlActions & QueueActions & VolumeActions & InternalActions;
 
-export const usePlaybackState = create<PlaybackState>()(
+export const usePlaybackState = create<PlaybackStateStore>()(
   persist(
     immer(
       (set, get) => ({
@@ -217,7 +224,7 @@ export const usePlaybackState = create<PlaybackState>()(
          * If the player is currently playing and we put in a state that is paused,
          * the player will be BROKEN.
          */
-        setNewState: (newState: PipraMutablePlaybackState) => {
+        setNewState: (newState: PlaybackState) => {
           const playback = get();
           set((nextState) => {
             Object.assign(nextState, newState);

@@ -1,4 +1,4 @@
-import type { PipraMutablePlaybackState } from '~pipra/lib/zustandStores/playbackState';
+import type { PlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import type { ClientId, EventId, SongId } from '~pipra/types/branded';
 import { z } from 'zod';
 import { isUuid } from '~pipra/types/branded';
@@ -18,7 +18,7 @@ export const generalEventPayloadSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('overrideClientPlaybackState'),
-    state: z.custom<PipraMutablePlaybackState>(),
+    state: z.custom<PlaybackState>(),
   }),
 ]);
 
