@@ -144,9 +144,22 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         append: (id: SongId) => set((nextState) => {
           nextState.queue.push(id);
         }),
-        remove: (index: number) => set((nextState) => {
-          nextState.queue.splice(index, 1);
-        }),
+        remove: (index: number) => {
+          const state = get();
+          set((newState) => {
+            newState.queue.splice(index, 1);
+
+            // Adjust queueIndex after removal
+            if (index < state.queueIndex) {
+              newState.queueIndex = state.queueIndex - 1;
+            }
+            else if (index === state.queueIndex && index >= newState.queue.length) {
+            // If we removed the last item and it was playing, move to the new last item
+              newState.queueIndex = Math.max(0, newState.queue.length - 1);
+            }
+            // If index > queueIndex, no adjustment needed
+          });
+        },
         setVolume: (volume: number) => set((nextState) => {
           nextState.volume = volume;
         }),
