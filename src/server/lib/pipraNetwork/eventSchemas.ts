@@ -28,7 +28,10 @@ export const generalEventSchema = z.object({
   payload: generalEventPayloadSchema,
 });
 
+export type GeneralEvent = z.infer<typeof generalEventSchema>;
+export type GeneralEventPayload = z.infer<typeof generalEventPayloadSchema>;
+
 export interface EventData {
-  general: z.infer<typeof generalEventSchema>
+  general: GeneralEvent
   syncProgress: unknown
 }
