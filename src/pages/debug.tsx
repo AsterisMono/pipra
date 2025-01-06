@@ -10,7 +10,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra
 import { H1, H2, P } from '~pipra/components/ui/typography'
 import { useLogout } from '~pipra/hooks/loginHooks'
 import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
-import { usePipraPlayerNowPlaying, usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
 import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient'
 import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
@@ -26,15 +25,16 @@ export default function DebugPage() {
   const status = usePipraNetworkStatus()
   const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation()
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation()
-  const logout = useLogout()
 
-  const { replaceCurrentSong, addToQueue, remove } = usePipraPlayerPlaybackControls()
-  const { queue, queueIndex } = usePipraPlayerNowPlaying()
   const playbackState = usePipraPlaybackState()
-  const setNewState = usePipraPlaybackState(state => state.setNewState)
-  const [state, setState] = useState<string>(JSON.stringify(playbackState))
+  const { queue, queueIndex, replaceCurrentSong, append, remove, setNewState } = playbackState
+
   const thisClientId = usePipraSessionState(state => state.clientId)
+
+  const [state, setState] = useState<string>(JSON.stringify(playbackState))
+
   const send = useSendMessageToClient()
+  const logout = useLogout()
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -150,7 +150,7 @@ export default function DebugPage() {
               <Button
                 variant="outline"
                 size="icon"
-                onClick={() => addToQueue(song.id as SongId)}
+                onClick={() => append(song.id as SongId)}
               >
                 <PlusIcon className="w-4 h-4" />
               </Button>

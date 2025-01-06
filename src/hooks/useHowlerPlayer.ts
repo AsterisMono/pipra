@@ -5,7 +5,7 @@ import { Howl } from 'howler';
 import { useCallback, useRef } from 'react';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
-import { usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 interface HowlerState {
   duration: number
@@ -46,7 +46,7 @@ function getSongSource(songId: SongId) {
 
 export function useHowlerPlayer() {
   const howler = useRef<Howl | null>(null);
-  const { next } = usePipraPlayerPlaybackControls();
+  const next = usePipraPlaybackState(state => state.next);
 
   const {
     duration,
