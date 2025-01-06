@@ -82,6 +82,12 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         }),
         stop: () => set((nextState) => {
           nextState.playState = 'stopped';
+          /**
+           * Maybe we dont need to reset these values?
+           */
+          // nextState.duration = 0;
+          // nextState.elapsed = 0;
+          // nextState.seekTo = undefined;
         }),
         togglePlayPause: () => {
           const playback = get();
@@ -159,6 +165,9 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
             }
             // If index > queueIndex, no adjustment needed
           });
+          if (state.queue.length === 1) {
+            state.stop();
+          }
         },
         setVolume: (volume: number) => set((nextState) => {
           nextState.volume = volume;

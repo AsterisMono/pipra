@@ -67,10 +67,7 @@ export function usePipraPlayerVolumeControls() {
 
 export function usePipraPlayerNowPlaying() {
   const nowPlayingSongId = usePipraPlaybackState((state) => {
-    if (state.playState === 'stopped') {
-      return null;
-    }
-    return state.queue[state.queueIndex] ?? null;
+    return state.queue[state.queueIndex];
   });
   const { queue, queueIndex, playState, repeat, volume } = usePipraPlaybackState(useShallow(state => ({
     queue: state.queue,
@@ -80,14 +77,14 @@ export function usePipraPlayerNowPlaying() {
     volume: state.volume,
   })));
   const { data: nowPlaying } = trpc.musicRegistry.getSong.useQuery(
-    nowPlayingSongId ? { id: nowPlayingSongId } : skipToken,
+    playState === 'stopped' ? skipToken : { id: nowPlayingSongId },
     {
       placeholderData: keepPreviousData,
     },
   );
 
   return {
-    nowPlaying,
+    nowPlaying: playState === 'stopped' ? null : nowPlaying,
     queue,
     queueIndex,
     playState,
@@ -97,13 +94,16 @@ export function usePipraPlayerNowPlaying() {
 }
 
 export function usePipraPlayerTimeControls() {
-  const { elapsed, duration } = usePipraPlaybackState(useShallow(state => ({
+  const { elapsed, duration, playState } = usePipraPlaybackState(useShallow(state => ({
     elapsed: state.elapsed,
     duration: state.duration,
+    playState: state.playState,
   })));
 
-  return {
-    elapsed,
-    duration,
-  };
+  return playState === 'stopped'
+    ? null
+    : {
+        elapsed,
+        duration,
+      };
 }

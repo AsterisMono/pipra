@@ -82,15 +82,18 @@ export function useHowlerPlayer() {
   }, [next, setDuration, setIsPlaying, setIsReady]);
 
   const load = useCallback((songId: SongId) => {
+    howler.current = new Howl(getHowlerOptions(songId));
+    console.log('[Howler] Loaded with songId', songId);
+  }, [getHowlerOptions]);
+
+  const unload = useCallback(() => {
     if (howler.current?.state() !== 'unloaded') {
       console.log('[Howler] Unloading', howler.current);
       howler.current?.unload();
       howler.current = null;
       reset();
     }
-    howler.current = new Howl(getHowlerOptions(songId));
-    console.log('[Howler] Loaded with songId', songId);
-  }, [getHowlerOptions, reset]);
+  }, [reset]);
 
   const play = useCallback(() => {
     howler.current?.play();
@@ -118,6 +121,7 @@ export function useHowlerPlayer() {
 
   return {
     load,
+    unload,
     play,
     pause,
     stop,

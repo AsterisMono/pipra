@@ -12,6 +12,7 @@ export function PipraPlayer() {
   const { playState, volume, nowPlaying } = usePipraPlayerNowPlaying()
   const {
     load,
+    unload,
     play,
     pause,
     stop,
@@ -43,7 +44,8 @@ export function PipraPlayer() {
       console.log('[Effect 1] Loading song', nowPlaying)
       load(nowPlaying.id as SongId)
     }
-  }, [load, nowPlaying])
+    return unload
+  }, [load, nowPlaying, unload])
 
   useEffect(() => {
     if (audioPlayerIsReady && !isNil(seekTo)) {
