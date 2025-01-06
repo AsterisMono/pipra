@@ -1,8 +1,8 @@
 import type { SubscriptionProcedure } from '@trpc/server/unstable-core-do-not-import';
 import type {
-  EventData,
   EventTopic,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
+import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import type { ProtectedProcedureCtx } from '~pipra/server/lib/trpc';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
@@ -10,10 +10,10 @@ import {
   onClientConnect,
 } from '~pipra/server/lib/pipraNetwork/clientManager';
 import {
-  generalEventPayloadSchema,
   sendEvent,
   subscribe,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
+import { generalEventPayloadSchema } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { type ClientId, type EventId, isUuid } from '~pipra/types/branded';
 
@@ -83,7 +83,7 @@ export const sendMessageToClient = protectedProcedure
     payload: generalEventPayloadSchema,
   }))
   .output(z.object({
-    sentEventId: z.string(),
+    sentEventId: z.custom<EventId>(isUuid),
   }))
   .mutation(({ input: { toClientId, payload }, ctx: { client } }) => {
     const sentEventId = uuidv4() as EventId;
