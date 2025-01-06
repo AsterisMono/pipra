@@ -83,8 +83,11 @@ export default function DebugPage() {
                       onClick={() => send(
                         client.clientId,
                         { type: 'overrideClientPlaybackState', state: playbackState },
-                        (clientId) => {
-                          toast.success(`State replicated at ${clientId}`)
+                        (ackedClientId) => {
+                          toast.success(`State replicated at ${ackedClientId}`)
+                        },
+                        () => {
+                          toast.error('State replication timed out')
                         },
                       )}
                     >
@@ -173,6 +176,9 @@ export default function DebugPage() {
                           { type: 'playOnClient', songId: song.id as SongId },
                           (ackedClientId) => {
                             toast.success(`Played on ${ackedClientId}`)
+                          },
+                          () => {
+                            toast.error('Play on client timed out')
                           },
                         )}
                       >
