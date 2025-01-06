@@ -32,6 +32,8 @@ export const PipraNetworkConnector: React.FC = () => {
 
   const setNewState = usePipraPlaybackState(state => state.setNewState)
 
+  const { mutate: sendMessageToClient } = trpc.pipraNetwork.sendMessageToClient.useMutation()
+
   const { status } = trpc.pipraNetwork.onGeneralEvent.useSubscription(input, {
     onData: (data) => {
       if (pathname === '/debug') {
@@ -43,29 +45,36 @@ export const PipraNetworkConnector: React.FC = () => {
        * Message handler
        * This will be massive!
        */
-      if (data.type === 'playOnClient') {
-        replaceCurrentSong(data.songId)
+      const { payload } = data
+      if (payload.type === 'playOnClient') {
+        replaceCurrentSong(payload.songId)
       }
-      else if (data.type === 'overrideClientPlaybackState') {
-        setNewState(data.state)
+      else if (payload.type === 'overrideClientPlaybackState') {
+        setNewState(payload.state)
+      }
+      /**
+       * Send a receipt
+       */
+      if (data.fromClient && payload.type !== 'ack') {
+        sendMessageToClient({ toClientId: data.fromClient, payload: { type: 'ack', ackEventId: data.id } })
       }
     },
   })
-  const { mutate } = trpc.pipraNetwork.ensureConnection.useMutation()
+  const { mutate: ensureConnection } = trpc.pipraNetwork.ensureConnection.useMutation()
   const setStatus = useSetPipraNetworkStatus()
 
   useEffect(() => {
     const pipraNetworkStatus: PipraNetworkStatus = input === skipToken ? 'inactive' : StatusMap[status]
     setStatus(pipraNetworkStatus)
 
-    if (StatusMap[status] === 'active') {
+    if (StatusMap[status] === 'active' && !isNil(clientId)) {
       const confirmationTimer = setTimeout(() => {
-        mutate({ clientId: clientId as string, clientName })
+        ensureConnection({ clientId, clientName })
       }, CLIENT_DISCONNECT_GRACE_PERIOD_MS)
       return () => {
         clearTimeout(confirmationTimer)
       }
     }
-  }, [clientId, clientName, input, mutate, setStatus, status])
+  }, [clientId, clientName, input, ensureConnection, setStatus, status])
   return <></>
 }

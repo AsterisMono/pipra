@@ -1,23 +1,40 @@
 import type { PipraMutablePlaybackState } from '~pipra/lib/zustandStores/playbackState';
-import type { ClientId, SongId } from '~pipra/types/branded';
 import EventEmitter, { on } from 'node:events';
 import { isNil } from 'lodash-es';
+import { z } from 'zod';
+import { type ClientId, type EventId, isUuid, type SongId } from '~pipra/types/branded';
 
 const clientEventEmitters = new Map<ClientId, EventEmitter>();
 
 export type EventTopic = 'general' | 'syncProgress';
 
+export const generalEventPayloadSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('ping'),
+  }),
+  z.object({
+    type: z.literal('ack'),
+    ackEventId: z.custom<EventId>(isUuid),
+  }),
+  z.object({
+    type: z.literal('playOnClient'),
+    songId: z.custom<SongId>(isUuid),
+    seekTo: z.number().optional(),
+  }),
+  z.object({
+    type: z.literal('overrideClientPlaybackState'),
+    state: z.custom<PipraMutablePlaybackState>(),
+  }),
+]);
+
+export const generalEventSchema = z.object({
+  id: z.custom<EventId>(isUuid),
+  fromClient: z.custom<ClientId>(isUuid).optional(),
+  payload: generalEventPayloadSchema,
+});
+
 export interface EventData {
-  general: {
-    type: 'ping'
-  } | {
-    type: 'playOnClient'
-    songId: SongId
-    seekTo?: number
-  } | {
-    type: 'overrideClientPlaybackState'
-    state: PipraMutablePlaybackState
-  }
+  general: z.infer<typeof generalEventSchema>
   syncProgress: unknown
 }
 

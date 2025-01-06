@@ -4,20 +4,21 @@ import type {
   EventTopic,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import type { ProtectedProcedureCtx } from '~pipra/server/lib/trpc';
-import type { ClientId, SongId } from '~pipra/types/branded';
+import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import { PipraMutablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState';
 import {
   onClientConnect,
 } from '~pipra/server/lib/pipraNetwork/clientManager';
 import {
+  generalEventPayloadSchema,
   sendEvent,
   subscribe,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
+import { type ClientId, type EventId, isUuid } from '~pipra/types/branded';
 
 export const PipraClientSignatureSchema = z.object({
-  clientId: z.string(),
+  clientId: z.custom<ClientId>(isUuid),
   clientName: z.string(),
 });
 type PipraClientSignature = z.infer<typeof PipraClientSignatureSchema>;
@@ -41,7 +42,7 @@ export function mkEventChannelProcedure<T extends EventTopic>(
   return protectedProcedure
     .input(PipraClientSignatureSchema)
     .subscription(async function* (opts) {
-      const clientId = opts.input.clientId as ClientId;
+      const clientId = opts.input.clientId;
       try {
         channelEventHandlers?.onSubscribed?.(opts.input, opts.ctx);
         for await (const event of subscribe(clientId, topic, opts.signal)) {
@@ -70,26 +71,26 @@ export const ensureConnection = protectedProcedure
   .input(PipraClientSignatureSchema)
   .mutation(({ input: { clientId, clientName }, ctx }) => {
     onClientConnect({
-      clientId: clientId as ClientId,
+      clientId,
       clientName,
       userId: ctx.session.user.id,
     });
   });
 
-export const playOnClient = protectedProcedure
+export const sendMessageToClient = protectedProcedure
   .input(z.object({
-    songId: z.string(),
-    clientId: z.string(),
+    toClientId: z.custom<ClientId>(isUuid),
+    payload: generalEventPayloadSchema,
   }))
-  .mutation(({ input: { songId, clientId } }) => {
-    sendEvent(clientId as ClientId, 'general', { type: 'playOnClient', songId: songId as SongId });
-  });
-
-export const overrideClientPlaybackState = protectedProcedure
-  .input(z.object({
-    clientId: z.string(),
-    state: PipraMutablePlaybackStateSchema,
+  .output(z.object({
+    sentEventId: z.string(),
   }))
-  .mutation(({ input: { clientId, state } }) => {
-    sendEvent(clientId as ClientId, 'general', { type: 'overrideClientPlaybackState', state });
+  .mutation(({ input: { toClientId, payload }, ctx: { client } }) => {
+    const sentEventId = uuidv4() as EventId;
+    sendEvent(toClientId, 'general', {
+      id: sentEventId,
+      fromClient: client?.clientId,
+      payload,
+    });
+    return { sentEventId };
   });

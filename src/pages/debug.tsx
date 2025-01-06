@@ -1,6 +1,7 @@
-import type { SongId } from '~pipra/types/branded'
+import type { PipraMutablePlaybackState } from '~pipra/lib/zustandStores/playbackState'
+import type { ClientId, SongId } from '~pipra/types/branded'
 import { AirplayIcon, Play, PlayIcon, PlusIcon, Share, Trash2Icon } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Badge } from '~pipra/components/ui/badge'
 import { Button } from '~pipra/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover'
@@ -31,9 +32,16 @@ export default function DebugPage() {
   const playbackState = usePipraPlaybackState()
   const setNewState = usePipraPlaybackState(state => state.setNewState)
   const [state, setState] = useState<string>(JSON.stringify(playbackState))
-  const { mutate: playOnClient } = trpc.pipraNetwork.playOnClient.useMutation()
-  const { mutate: overrideClientPlaybackState } = trpc.pipraNetwork.overrideClientPlaybackState.useMutation()
   const thisClientId = usePipraSessionState(state => state.clientId)
+  const { mutate: sendMessageToClient } = trpc.pipraNetwork.sendMessageToClient.useMutation()
+
+  const overrideClientPlaybackState = useCallback((state: PipraMutablePlaybackState, targetClientId: ClientId) => {
+    sendMessageToClient({ toClientId: targetClientId, payload: { type: 'overrideClientPlaybackState', state } })
+  }, [sendMessageToClient])
+
+  const playOnClient = useCallback((songId: SongId, targetClientId: ClientId) => {
+    sendMessageToClient({ toClientId: targetClientId, payload: { type: 'playOnClient', songId } })
+  }, [sendMessageToClient])
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -76,7 +84,7 @@ export default function DebugPage() {
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="outline" size="icon" onClick={() => overrideClientPlaybackState({ clientId: client.clientId, state: playbackState })}>
+                    <Button variant="outline" size="icon" onClick={() => overrideClientPlaybackState(playbackState, client.clientId)}>
                       <Share />
                     </Button>
                   </TooltipTrigger>
@@ -154,7 +162,7 @@ export default function DebugPage() {
                   <P className="text-sm font-bold mb-2">Play on</P>
                   <div className={`flex flex-col gap-2 ${geistMono.className}`}>
                     {activeClients?.map(client => (
-                      <Button key={client.clientId} variant="outline" onClick={() => playOnClient({ songId: song.id as SongId, clientId: client.clientId })}>
+                      <Button key={client.clientId} variant="outline" onClick={() => playOnClient(song.id as SongId, client.clientId)}>
                         {client.clientId === thisClientId ? `${client.clientName} (Self)` : client.clientName}
                       </Button>
                     ))}

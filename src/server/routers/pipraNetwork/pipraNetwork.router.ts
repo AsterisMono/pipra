@@ -1,4 +1,3 @@
-import type { ClientId } from '~pipra/types/branded';
 import {
   onClientConnect,
   onClientDisconnect,
@@ -7,25 +6,23 @@ import { router } from '~pipra/server/lib/trpc';
 import {
   ensureConnection,
   mkEventChannelProcedure,
-  overrideClientPlaybackState,
-  playOnClient,
+  sendMessageToClient,
 } from '~pipra/server/routers/pipraNetwork/pipraNetwork.procedures';
 
 export const pipraNetworkRouter = router({
   onGeneralEvent: mkEventChannelProcedure('general', {
     onSubscribed: ({ clientId, clientName }, ctx) => {
       onClientConnect({
-        clientId: clientId as ClientId,
+        clientId,
         clientName,
         userId: ctx.session.user.id,
       });
     },
     onClosed: ({ clientId }) => {
-      onClientDisconnect(clientId as ClientId);
+      onClientDisconnect(clientId);
     },
   }),
   ensureConnection,
   onSyncProgress: mkEventChannelProcedure('syncProgress'),
-  playOnClient,
-  overrideClientPlaybackState,
+  sendMessageToClient,
 });

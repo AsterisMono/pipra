@@ -1,15 +1,18 @@
 import type { Role } from '@prisma/client';
-import type { CreateFastifyContextOptions } from '@trpc/server/adapters/fastify';
-import type { UserId } from '~pipra/types/branded';
+import type { CreateNextContextOptions, NextApiRequest } from '@trpc/server/adapters/next';
+import type { PipraClient } from '~pipra/server/lib/pipraNetwork/clientManager';
+import type { ClientId, UserId } from '~pipra/types/branded';
 import {
   type inferProcedureBuilderResolverOptions,
   initTRPC,
   TRPCError,
 } from '@trpc/server';
 import { isNil } from 'lodash-es';
+import { CLIENT_ID_HEADER } from '~pipra/constants';
+import { getActiveClientById } from '~pipra/server/lib/pipraNetwork/clientManager';
 import prisma from '~pipra/server/lib/prisma';
 
-export interface Context {
+interface Context {
   session: {
     user: {
       id: UserId
@@ -17,10 +20,11 @@ export interface Context {
       userName: string
       displayName: string
     }
-  } | null
+  } | undefined
+  client: PipraClient | undefined
 }
 
-export async function getSession(req: { headers: { authorization?: string } }) {
+async function getAuthSession(req: NextApiRequest) {
   if (req.headers.authorization) {
     const [, token] = req.headers.authorization.split(' ');
     const result = await prisma.accessToken.findUnique({
@@ -32,26 +36,29 @@ export async function getSession(req: { headers: { authorization?: string } }) {
       },
     });
     if (isNil(result))
-      return { session: null };
+      return undefined;
     return {
-      session: {
-        user: {
-          ...result.user,
-          id: result.user.id as UserId,
-        },
+      user: {
+        ...result.user,
+        id: result.user.id as UserId,
       },
     };
   }
   else {
-    return { session: null };
+    return undefined;
   }
+}
+
+function getClientId(req: NextApiRequest) {
+  return req.headers[CLIENT_ID_HEADER] as ClientId;
 }
 
 export async function createContext({
   req,
-}: CreateFastifyContextOptions): Promise<Context> {
+}: CreateNextContextOptions): Promise<Context> {
   return {
-    ...(await getSession(req)),
+    session: await getAuthSession(req),
+    client: getActiveClientById(getClientId(req)),
   };
 }
 
