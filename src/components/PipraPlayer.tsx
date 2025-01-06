@@ -34,6 +34,10 @@ export function PipraPlayer() {
     reportSeekFullfilled: state.reportSeekFullfilled,
   })))
 
+  /**
+   * The effects are ordered.
+   * Do not change the order of these unless you know what you're doing!
+   */
   useEffect(() => {
     if (nowPlaying) {
       console.log('[Effect 1] Loading song', nowPlaying)
@@ -49,18 +53,29 @@ export function PipraPlayer() {
     }
   }, [audioPlayerIsReady, seek, seekTo, reportSeekFullfilled])
 
+  /**
+   * The set-volume effect needs to fire before the player starts playing
+   * or there will be a volume spike on play.
+   */
+  useEffect(() => {
+    if (audioPlayerIsReady) {
+      console.log('[Effect 3] Setting audio player volume to: ', volume)
+      setAudioPlayerVolume(volume)
+    }
+  }, [audioPlayerIsReady, volume, setAudioPlayerVolume])
+
   useEffect(() => {
     if (audioPlayerIsReady) {
       if (playState === 'playing' && !audioPlayerIsPlaying) {
-        console.log('[Effect 3] Playing')
+        console.log('[Effect 4] Playing')
         play()
       }
       else if (playState === 'paused' && audioPlayerIsPlaying) {
-        console.log('[Effect 3] Pausing')
+        console.log('[Effect 4] Pausing')
         pause()
       }
       else if (playState === 'stopped' && audioPlayerIsPlaying) {
-        console.log('[Effect 3] Stopping')
+        console.log('[Effect 4] Stopping')
         stop()
       }
     }
@@ -68,30 +83,23 @@ export function PipraPlayer() {
 
   useEffect(() => {
     if (audioPlayerIsReady && duration) {
-      console.log('[Effect 4] Duration reported: ', duration)
+      console.log('[Effect 5] Duration reported: ', duration)
       reportDuration(duration)
     }
   }, [duration, reportDuration, audioPlayerIsReady])
 
   useEffect(() => {
     if (audioPlayerIsReady && audioPlayerIsPlaying) {
-      console.log('[Effect 5] Starting elapsed time reporting')
+      console.log('[Effect 6] Starting elapsed time reporting')
       reportElapsed(getAudioPlayerPosition())
       const timer = setInterval(() => {
         const position = getAudioPlayerPosition()
-        console.log('[Effect 5] Elapsed time reported: ', position)
+        console.log('[Effect 6] Elapsed time reported: ', position)
         reportElapsed(position)
       }, 1000)
       return () => clearInterval(timer)
     }
   }, [getAudioPlayerPosition, reportElapsed, audioPlayerIsReady, audioPlayerIsPlaying])
-
-  useEffect(() => {
-    if (audioPlayerIsPlaying) {
-      console.log('[Effect 6] Setting audio player volume to: ', volume)
-      setAudioPlayerVolume(volume)
-    }
-  }, [audioPlayerIsPlaying, volume, setAudioPlayerVolume])
 
   return <></>
 }
