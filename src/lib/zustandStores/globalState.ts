@@ -4,14 +4,23 @@ import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 
 export interface PipraGlobalState {
+  /**
+   * Pipra Network
+   */
   accessToken: string | undefined
   isAuthenticated: boolean
   pipraNetworkStatus: PipraNetworkStatus
+
+  /**
+   * UI States
+   */
+  isRightPanelOpen: boolean
 
   login: (accessToken: string) => void
   logout: () => void
   requestLogin: () => void
   setPipraNetworkStatus: (status: PipraNetworkStatus) => void
+  toggleRightPanel: () => void
 }
 
 export const usePipraGlobalState = create<PipraGlobalState>()(
@@ -20,6 +29,7 @@ export const usePipraGlobalState = create<PipraGlobalState>()(
       accessToken: undefined,
       isAuthenticated: true,
       pipraNetworkStatus: 'inactive',
+      isRightPanelOpen: false,
       login: accessToken =>
         set((state) => {
           state.accessToken = accessToken;
@@ -37,6 +47,10 @@ export const usePipraGlobalState = create<PipraGlobalState>()(
       setPipraNetworkStatus: (status: PipraNetworkStatus) =>
         set((state) => {
           state.pipraNetworkStatus = status;
+        }),
+      toggleRightPanel: () =>
+        set((state) => {
+          state.isRightPanelOpen = !state.isRightPanelOpen;
         }),
     })),
     { name: 'pipra-global' },

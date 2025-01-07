@@ -1,13 +1,13 @@
 import { cn } from '~pipra/lib/utils'
 
-export function SideBar({
+export function Library({
   className,
 }: {
   className?: string
 }) {
   return (
     <div className={cn(className)}>
-      SideBar
+      Library
     </div>
   )
 }

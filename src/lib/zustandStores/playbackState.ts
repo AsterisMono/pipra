@@ -182,9 +182,14 @@ export const useLocalPlaybackStateStore = create<PlaybackStateStore>()(
             if (index < state.queueIndex) {
               newState.queueIndex = state.queueIndex - 1;
             }
-            else if (index === state.queueIndex && index >= newState.queue.length) {
-            // If we removed the last item and it was playing, move to the new last item
-              newState.queueIndex = Math.max(0, newState.queue.length - 1);
+            else if (index === state.queueIndex) {
+              // When deleting the current playing song, reset elapsed to 0
+              newState.elapsed = 0;
+              newState.seekTo = undefined;
+              if (index >= newState.queue.length) {
+                // If we removed the last item and it was playing, move to the new last item
+                newState.queueIndex = Math.max(0, newState.queue.length - 1);
+              }
             }
             // If index > queueIndex, no adjustment needed
           });
