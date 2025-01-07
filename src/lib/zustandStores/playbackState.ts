@@ -47,6 +47,7 @@ export interface PlayControlActions {
 
 export interface QueueActions {
   jump: (index: number) => void
+  moveInQueue: (from: number, to: number) => void
   replaceQueue: (newQueue: SongId[], resetIndex?: number) => void
   replaceCurrentSong: (songId: SongId) => void
   append: (songId: SongId) => void
@@ -155,6 +156,13 @@ export const useLocalPlaybackStateStore = create<PlaybackStateStore>()(
           nextState.queueIndex = index;
           nextState.elapsed = 0;
           nextState.seekTo = 0;
+        }),
+        moveInQueue: (from: number, to: number) => set((nextState) => {
+          if (from <= nextState.queueIndex || to <= nextState.queueIndex) {
+            // Don't move the current song and the songs before it (history)
+            return;
+          }
+          nextState.queue.splice(to, 0, nextState.queue.splice(from, 1)[0]);
         }),
         replaceQueue: (newQueue: SongId[], resetIndex?: number) => set((nextState) => {
           nextState.queue = newQueue;

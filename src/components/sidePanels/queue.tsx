@@ -1,4 +1,20 @@
+import type {
+  UniqueIdentifier,
+} from '@dnd-kit/core'
 import type { SongId } from '~pipra/types/branded'
+import {
+  closestCenter,
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { keepPreviousData, skipToken } from '@tanstack/react-query'
 import { Play, Trash2, X } from 'lucide-react'
 import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar'
@@ -8,13 +24,29 @@ import { trpc } from '~pipra/lib/trpc'
 import { cn } from '~pipra/lib/utils'
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState'
 
+const getQueueItemKey = (songId: SongId, index: number) => `${index}-${songId}`
+const getIndexFromKey = (key: UniqueIdentifier) => Number.parseInt(key.toString().split('-')[0])
+
 function QueueItem({ songId, index }: { songId: SongId, index: number }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({ id: getQueueItemKey(songId, index) })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  }
+
   const { data } = trpc.musicRegistry.getSong.useQuery(songId ? { id: songId } : skipToken, {
     placeholderData: keepPreviousData,
   })
   const { remove, replaceCurrentSong } = usePlayControls()
   return (
-    <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group">
+    <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group" ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <Avatar className="h-12 w-12 flex-shrink-0 relative cursor-pointer" onClick={() => replaceCurrentSong(songId)}>
         <SongCoverImage songId={data?.id} />
         <AvatarFallback>{data?.title.charAt(0)}</AvatarFallback>
@@ -40,6 +72,19 @@ export function Queue({
 }) {
   const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel)
   const { queue, queueIndex, playState } = usePlaybackState()
+  const { moveInQueue } = usePlayControls()
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+  )
+
+  const queueItems = queue.map((songId, queueIndex) => ({
+    songId,
+    queueIndex,
+    key: getQueueItemKey(songId, queueIndex),
+    // Don't include the current song in the queue items
+  })).slice(queueIndex + 1)
+
   return (
     <div className={cn('px-2 py-2 flex flex-col', className)}>
       <div className="h-12 px-2 flex flex-row items-center justify-between text-lg font-semibold">
@@ -60,10 +105,26 @@ export function Queue({
         Next Up
       </div>
       <div className="flex flex-col">
-        {queue.map((songId, index) => (
-          // FIXME: duplicate key
-          <QueueItem key={songId} songId={songId} index={index} />
-        )).slice(queueIndex + 1)}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={({ active, over }) => {
+            if (!over || active.id === over.id)
+              return
+            const activeIndex = getIndexFromKey(active.id)
+            const overIndex = getIndexFromKey(over.id)
+            moveInQueue(activeIndex, overIndex)
+          }}
+        >
+          <SortableContext
+            items={queueItems.map(item => item.key)}
+            strategy={verticalListSortingStrategy}
+          >
+            {queueItems.map(({ songId, queueIndex, key }) => (
+              <QueueItem key={key} songId={songId} index={queueIndex} />
+            ))}
+          </SortableContext>
+        </DndContext>
       </div>
     </div>
   )
