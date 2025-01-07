@@ -1,9 +1,10 @@
 import { Volume2, VolumeX } from 'lucide-react'
 import { Slider } from '~pipra/components/ui/slider'
-import { usePipraPlayerVolumeControls } from '~pipra/hooks/usePipraPlayer'
+import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer'
 
 function VolumeSlider() {
-  const { volume, setVolume } = usePipraPlayerVolumeControls()
+  const { volume } = usePlaybackState()
+  const { setVolume } = usePlayControls()
 
   return (
     <div className="flex flex-row gap-2 w-32">

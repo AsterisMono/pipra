@@ -1,48 +1,75 @@
-import type { SongId } from '~pipra/types/branded';
 import shuffle from 'lodash-es/shuffle';
 import { toast } from 'sonner';
+import { z } from 'zod';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
+import { isUuid, type SongId } from '~pipra/types/branded';
 
-export interface PipraMutablePlaybackState {
-  queue: SongId[]
-  queueIndex: number
+const NowPlayingStateSchema = z.object({
+  playState: z.enum(['playing', 'paused', 'stopped']),
+  queue: z.array(z.custom<SongId>(isUuid)),
+  queueIndex: z.number(),
+  repeat: z.enum(['none', 'all', 'one']),
+});
 
-  volume: number
-  elapsed: number
-  duration: number
-  seekTo: number | undefined
+export type NowPlayingState = z.infer<typeof NowPlayingStateSchema>;
 
-  repeat: 'none' | 'all' | 'one'
-  playState: 'playing' | 'paused' | 'stopped'
-}
+const AudioProgressStateSchema = z.object({
+  elapsed: z.number(),
+  duration: z.number(),
+  seekTo: z.number().optional(),
+});
 
-export interface PipraPlaybackState extends PipraMutablePlaybackState {
-  detachElapsed: () => void
-  next: () => void
-  prev: () => void
-  seek: (seekTo: number) => void
-  jump: (index: number) => void
+export type AudioProgressState = z.infer<typeof AudioProgressStateSchema>;
+
+const VolumeStateSchema = z.object({
+  volume: z.number().min(0).max(1),
+});
+
+export type VolumeState = z.infer<typeof VolumeStateSchema>;
+
+export const PlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema).and(VolumeStateSchema);
+
+export type PlaybackState = z.infer<typeof PlaybackStateSchema>;
+
+export interface PlayControlActions {
   play: () => void
   pause: () => void
   stop: () => void
   togglePlayPause: () => void
+  seek: (seekTo: number) => void
+  next: () => void
+  prev: () => void
+  toggleRepeat: () => void
+  shuffleQueue: () => void
+}
+
+export interface QueueActions {
+  jump: (index: number) => void
   replaceQueue: (newQueue: SongId[], resetIndex?: number) => void
   replaceCurrentSong: (songId: SongId) => void
   append: (songId: SongId) => void
   remove: (index: number) => void
+}
+
+export interface VolumeActions {
   setVolume: (volume: number) => void
-  setRepeat: (repeat: 'none' | 'all' | 'one') => void
-  toggleRepeat: () => void
-  shuffleQueue: () => void
+}
+
+export interface InternalActions {
+  detachElapsed: () => void
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
   reportSeekFullfilled: () => void
-  setNewState: (newState: PipraMutablePlaybackState) => void
+  setNewState: (newState: PlaybackState) => void
 }
 
-export const usePipraPlaybackState = create<PipraPlaybackState>()(
+export type PlaybackActions = PlayControlActions & QueueActions & VolumeActions;
+
+export type PlaybackStateStore = PlaybackState & PlaybackActions & InternalActions;
+
+export const useLocalPlaybackStateStore = create<PlaybackStateStore>()(
   persist(
     immer(
       (set, get) => ({
@@ -70,6 +97,9 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
           state.seekTo = state.elapsed;
         }),
         play: () => set((state) => {
+          if (state.queue.length === 0) {
+            return;
+          }
           state.playState = 'playing';
         }),
         pause: () => set((state) => {
@@ -79,6 +109,8 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         }),
         stop: () => set((nextState) => {
           nextState.playState = 'stopped';
+          nextState.elapsed = 0;
+          nextState.seekTo = undefined;
         }),
         togglePlayPause: () => {
           const playback = get();
@@ -121,6 +153,8 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
         }),
         jump: (index: number) => set((nextState) => {
           nextState.queueIndex = index;
+          nextState.elapsed = 0;
+          nextState.seekTo = 0;
         }),
         replaceQueue: (newQueue: SongId[], resetIndex?: number) => set((nextState) => {
           nextState.queue = newQueue;
@@ -131,20 +165,35 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
           const playback = get();
           set((nextState) => {
             nextState.queue[nextState.queueIndex] = id;
+            nextState.elapsed = 0;
+            nextState.seekTo = 0;
           });
           playback.play();
         },
         append: (id: SongId) => set((nextState) => {
           nextState.queue.push(id);
         }),
-        remove: (index: number) => set((nextState) => {
-          nextState.queue.splice(index, 1);
-        }),
+        remove: (index: number) => {
+          const state = get();
+          set((newState) => {
+            newState.queue.splice(index, 1);
+
+            // Adjust queueIndex after removal
+            if (index < state.queueIndex) {
+              newState.queueIndex = state.queueIndex - 1;
+            }
+            else if (index === state.queueIndex && index >= newState.queue.length) {
+            // If we removed the last item and it was playing, move to the new last item
+              newState.queueIndex = Math.max(0, newState.queue.length - 1);
+            }
+            // If index > queueIndex, no adjustment needed
+          });
+          if (state.queue.length === 1) {
+            state.stop();
+          }
+        },
         setVolume: (volume: number) => set((nextState) => {
           nextState.volume = volume;
-        }),
-        setRepeat: (repeat: 'none' | 'all' | 'one') => set((nextState) => {
-          nextState.repeat = repeat;
         }),
         toggleRepeat: () => set((nextState) => {
           nextState.repeat
@@ -182,12 +231,18 @@ export const usePipraPlaybackState = create<PipraPlaybackState>()(
          * If the player is currently playing and we put in a state that is paused,
          * the player will be BROKEN.
          */
-        setNewState: (newState: PipraMutablePlaybackState) => {
-          const playback = get();
-          set((nextState) => {
-            Object.assign(nextState, newState);
+        setNewState: (newState: PlaybackState) => {
+          const state = get();
+          if (state.playState === 'playing' && newState.playState === 'paused') {
+            state.pause();
+          }
+          // assign state later
+          setTimeout(() => {
+            set((nextState) => {
+              Object.assign(nextState, newState);
+            });
+            state.detachElapsed();
           });
-          playback.detachElapsed();
         },
       }),
     ),

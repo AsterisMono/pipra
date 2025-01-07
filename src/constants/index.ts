@@ -10,3 +10,5 @@ export const UNKNOWN_ALBUM_TITLE = 'Unknown Album';
 export const LOCAL_PROVIDER_CLASS = '94b0581b-e4c7-4034-b71d-1a5126682626' as ProviderClassId;
 
 export const CLIENT_DISCONNECT_GRACE_PERIOD_MS = 3000;
+
+export const CLIENT_ID_HEADER = 'x-pipra-client-id';

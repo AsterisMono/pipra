@@ -1,11 +1,11 @@
 import { router } from '~pipra/server/lib/trpc';
-import { eventChannelRouter } from '~pipra/server/routers/eventChannel/eventChannel.router';
 import { musicRegistryRouter } from '~pipra/server/routers/musicRegistry/musicRegistry.router';
+import { pipraNetworkRouter } from '~pipra/server/routers/pipraNetwork/pipraNetwork.router';
 import { userRouter } from '~pipra/server/routers/user/user.router';
 
 export const appRouter = router({
   user: userRouter,
-  eventChannel: eventChannelRouter,
+  pipraNetwork: pipraNetworkRouter,
   musicRegistry: musicRegistryRouter,
 });
 

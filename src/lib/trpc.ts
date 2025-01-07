@@ -1,15 +1,19 @@
 /* eslint-disable node/prefer-global/process */
 import type { PipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import type { PipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 import type { AppRouter } from '~pipra/server/routers/_app';
 import {
-  httpBatchLink, retryLink,
+  httpBatchLink,
+  retryLink,
   splitLink,
-  unstable_httpSubscriptionLink
+  unstable_httpSubscriptionLink,
 } from '@trpc/client';
 import { createTRPCNext } from '@trpc/next';
 import { EventSourcePolyfill } from 'event-source-polyfill';
 import { isNil } from 'lodash-es';
+import { CLIENT_ID_HEADER } from '~pipra/constants';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 function getBaseUrl() {
   if (typeof window !== 'undefined')
@@ -19,11 +23,19 @@ function getBaseUrl() {
   return `http://localhost:${process.env.PORT ?? 3000}`;
 }
 
+interface PipraClientIdentity {
+  accessToken: string
+  clientId: string
+}
+
 function getHeaders(
-  accessToken: string | undefined,
-  // eslint-disable-next-line ts/no-empty-object-type
-): { Authorization: string } | {} {
-  return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+  identity: PipraClientIdentity,
+) {
+  const { accessToken, clientId } = identity;
+  return {
+    Authorization: `Bearer ${accessToken}`,
+    [CLIENT_ID_HEADER]: clientId,
+  };
 }
 
 export const trpc = createTRPCNext<AppRouter>({
@@ -67,21 +79,39 @@ export const trpc = createTRPCNext<AppRouter>({
                */
               eventSourceOptions: async () => {
                 const accessToken = await new Promise<string>((resolve) => {
-                  const loginConditionMet = (state: PipraGlobalState) =>
-                    state.isAuthenticated === true && !isNil(state.accessToken);
-                  const now = usePipraGlobalState.getState();
-                  if (loginConditionMet(now)) {
-                    resolve(now.accessToken!);
+                  const isAuthenticated = (globalState: PipraGlobalState) =>
+                    globalState.isAuthenticated === true && !isNil(globalState.accessToken);
+                  const currentGlobalState = usePipraGlobalState.getState();
+                  if (isAuthenticated(currentGlobalState)) {
+                    resolve(currentGlobalState.accessToken!);
                   }
-                  const unsub = usePipraGlobalState.subscribe((state) => {
-                    if (loginConditionMet(state)) {
-                      resolve(state.accessToken!);
-                      unsub();
-                    }
-                  });
+                  else {
+                    const unsub = usePipraGlobalState.subscribe((state) => {
+                      if (isAuthenticated(state)) {
+                        resolve(state.accessToken!);
+                        unsub();
+                      }
+                    });
+                  }
+                });
+                const clientId = await new Promise<string>((resolve) => {
+                  const hasClientId = (sessionState: PipraSessionState) =>
+                    !isNil(sessionState.clientId);
+                  const currentSessionState = usePipraSessionState.getState();
+                  if (hasClientId(currentSessionState)) {
+                    resolve(currentSessionState.clientId!);
+                  }
+                  else {
+                    const unsub = usePipraSessionState.subscribe((state) => {
+                      if (hasClientId(state)) {
+                        resolve(state.clientId!);
+                        unsub();
+                      }
+                    });
+                  }
                 });
                 return {
-                  headers: getHeaders(accessToken),
+                  headers: getHeaders({ accessToken, clientId }),
                 };
               },
             }),
@@ -90,7 +120,9 @@ export const trpc = createTRPCNext<AppRouter>({
             url: `${getBaseUrl()}/api/trpc`,
             headers: async () => {
               const accessToken = usePipraGlobalState.getState().accessToken;
-              return getHeaders(accessToken);
+              const clientId = usePipraSessionState.getState().clientId;
+              const hasIdentity = !isNil(accessToken) && !isNil(clientId);
+              return hasIdentity ? getHeaders({ accessToken, clientId }) : {};
             },
           }),
         }),

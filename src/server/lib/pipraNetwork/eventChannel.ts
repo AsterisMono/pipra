@@ -1,3 +1,4 @@
+import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import type { ClientId } from '~pipra/types/branded';
 import EventEmitter, { on } from 'node:events';
 import { isNil } from 'lodash-es';
@@ -5,13 +6,6 @@ import { isNil } from 'lodash-es';
 const clientEventEmitters = new Map<ClientId, EventEmitter>();
 
 export type EventTopic = 'general' | 'syncProgress';
-
-export interface EventData {
-  general: {
-    type: 'ping'
-  }
-  syncProgress: unknown
-}
 
 function getEventEmitter(clientId: ClientId): EventEmitter {
   let maybeEventEmitter = clientEventEmitters.get(clientId);
@@ -22,10 +16,10 @@ function getEventEmitter(clientId: ClientId): EventEmitter {
   return maybeEventEmitter;
 }
 
-export function sendEvent(
+export function sendEvent<T extends EventTopic>(
   clientId: ClientId,
-  topic: EventTopic,
-  data: EventData[typeof topic],
+  topic: T,
+  data: EventData[T],
 ) {
   const eventEmitter = getEventEmitter(clientId);
   eventEmitter.emit(topic, data);

@@ -4,7 +4,7 @@ import z from 'zod';
 import { getActiveClientsByUser } from '~pipra/server/lib/pipraNetwork/clientManager';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure, publicProcedure } from '~pipra/server/lib/trpc';
-import { PipraClientSignatureSchema } from '~pipra/server/routers/eventChannel/eventChannel.procedures';
+import { PipraClientSignatureSchema } from '~pipra/server/routers/pipraNetwork/pipraNetwork.procedures';
 import { comparePassword } from '~pipra/server/utils/passwordHash';
 import { UserSchema } from '~pipraPrisma/generated/zod';
 

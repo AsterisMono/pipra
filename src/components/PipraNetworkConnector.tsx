@@ -1,10 +1,15 @@
 import { skipToken } from '@tanstack/react-query'
 import { isNil } from 'lodash-es'
+import { usePathname } from 'next/navigation'
 import { useEffect, useMemo } from 'react'
+import { toast } from 'sonner'
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants'
 import { useClientInfo, useIsAuthenticated } from '~pipra/hooks/loginHooks'
 import { useSetPipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
+import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
+import { useOutgoingMessageState } from '~pipra/lib/zustandStores/outgoingMessageState'
+import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState'
 
 export type PipraNetworkStatus = 'inactive' | 'connecting' | 'active' | 'error'
 
@@ -18,28 +23,61 @@ const StatusMap: Record<'idle' | 'error' | 'connecting' | 'pending', PipraNetwor
 export const PipraNetworkConnector: React.FC = () => {
   const { clientId, clientName } = useClientInfo()
   const isAuthenticated = useIsAuthenticated()
+  const pathname = usePathname()
 
   const shouldConnect = isAuthenticated && !isNil(clientId)
   const input = useMemo(() => shouldConnect ? { clientId, clientName } : skipToken, [clientId, clientName, shouldConnect])
-  const { status } = trpc.eventChannel.onGeneralEvent.useSubscription(input, {
-    onData: () => {
+
+  const replaceCurrentSong = useLocalPlaybackStateStore(state => state.replaceCurrentSong)
+  const setNewState = useLocalPlaybackStateStore(state => state.setNewState)
+
+  const { mutate: sendMessageToClient } = trpc.pipraNetwork.sendMessageToClient.useMutation()
+  const { ack } = useOutgoingMessageState()
+
+  const { status } = trpc.pipraNetwork.onGeneralEvent.useSubscription(input, {
+    onData: (data) => {
+      if (pathname === '/debug') {
+        toast.info('Pipra Network message', {
+          description: <span className={`${geistMono.className}`}>{JSON.stringify(data)}</span>,
+        })
+      }
+      /**
+       * Message handler
+       * This will be massive!
+       */
+      const { payload } = data
+      if (payload.type === 'ack') {
+        ack(payload.ackEventId)
+      }
+      else if (payload.type === 'playOnClient') {
+        replaceCurrentSong(payload.songId)
+      }
+      else if (payload.type === 'overrideClientPlaybackState') {
+        setNewState(payload.state)
+      }
+      /**
+       * Send a receipt
+       */
+      if (data.fromClient && payload.type !== 'ack') {
+        sendMessageToClient({ toClientId: data.fromClient, payload: { type: 'ack', ackEventId: data.id } })
+      }
     },
   })
-  const { mutate } = trpc.eventChannel.ensureConnection.useMutation()
+  const { mutate: ensureConnection } = trpc.pipraNetwork.ensureConnection.useMutation()
   const setStatus = useSetPipraNetworkStatus()
 
   useEffect(() => {
     const pipraNetworkStatus: PipraNetworkStatus = input === skipToken ? 'inactive' : StatusMap[status]
     setStatus(pipraNetworkStatus)
 
-    if (StatusMap[status] === 'active') {
+    if (StatusMap[status] === 'active' && !isNil(clientId)) {
       const confirmationTimer = setTimeout(() => {
-        mutate({ clientId: clientId as string, clientName })
+        ensureConnection({ clientId, clientName })
       }, CLIENT_DISCONNECT_GRACE_PERIOD_MS)
       return () => {
         clearTimeout(confirmationTimer)
       }
     }
-  }, [clientId, clientName, input, mutate, setStatus, status])
+  }, [clientId, clientName, input, ensureConnection, setStatus, status])
   return <></>
 }

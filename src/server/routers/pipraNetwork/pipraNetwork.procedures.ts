@@ -1,21 +1,24 @@
 import type { SubscriptionProcedure } from '@trpc/server/unstable-core-do-not-import';
 import type {
-  EventData,
   EventTopic,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
+import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import type { ProtectedProcedureCtx } from '~pipra/server/lib/trpc';
-import type { ClientId } from '~pipra/types/branded';
+import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import {
   onClientConnect,
 } from '~pipra/server/lib/pipraNetwork/clientManager';
 import {
+  sendEvent,
   subscribe,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
+import { generalEventPayloadSchema } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
+import { type ClientId, type EventId, isUuid } from '~pipra/types/branded';
 
 export const PipraClientSignatureSchema = z.object({
-  clientId: z.string(),
+  clientId: z.custom<ClientId>(isUuid),
   clientName: z.string(),
 });
 type PipraClientSignature = z.infer<typeof PipraClientSignatureSchema>;
@@ -39,10 +42,12 @@ export function mkEventChannelProcedure<T extends EventTopic>(
   return protectedProcedure
     .input(PipraClientSignatureSchema)
     .subscription(async function* (opts) {
-      const clientId = opts.input.clientId as ClientId;
+      const clientId = opts.input.clientId;
       try {
         channelEventHandlers?.onSubscribed?.(opts.input, opts.ctx);
-        yield * subscribe(clientId, topic, opts.signal);
+        for await (const event of subscribe(clientId, topic, opts.signal)) {
+          yield (event as [EventData[T]])[0];
+        }
       }
       finally {
         channelEventHandlers?.onClosed?.(opts.input, opts.ctx);
@@ -66,8 +71,26 @@ export const ensureConnection = protectedProcedure
   .input(PipraClientSignatureSchema)
   .mutation(({ input: { clientId, clientName }, ctx }) => {
     onClientConnect({
-      clientId: clientId as ClientId,
+      clientId,
       clientName,
       userId: ctx.session.user.id,
     });
+  });
+
+export const sendMessageToClient = protectedProcedure
+  .input(z.object({
+    toClientId: z.custom<ClientId>(isUuid),
+    payload: generalEventPayloadSchema,
+  }))
+  .output(z.object({
+    sentEventId: z.custom<EventId>(isUuid),
+  }))
+  .mutation(({ input: { toClientId, payload }, ctx: { client } }) => {
+    const sentEventId = uuidv4() as EventId;
+    sendEvent(toClientId, 'general', {
+      id: sentEventId,
+      fromClient: client?.clientId,
+      payload,
+    });
+    return { sentEventId };
   });

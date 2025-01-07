@@ -5,7 +5,7 @@ import { Howl } from 'howler';
 import { useCallback, useRef } from 'react';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
-import { usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer';
+import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState';
 
 interface HowlerState {
   duration: number
@@ -46,7 +46,7 @@ function getSongSource(songId: SongId) {
 
 export function useHowlerPlayer() {
   const howler = useRef<Howl | null>(null);
-  const { next } = usePipraPlayerPlaybackControls();
+  const next = useLocalPlaybackStateStore(state => state.next);
 
   const {
     duration,
@@ -82,15 +82,18 @@ export function useHowlerPlayer() {
   }, [next, setDuration, setIsPlaying, setIsReady]);
 
   const load = useCallback((songId: SongId) => {
+    howler.current = new Howl(getHowlerOptions(songId));
+    console.log('[Howler] Loaded with songId', songId);
+  }, [getHowlerOptions]);
+
+  const unload = useCallback(() => {
     if (howler.current?.state() !== 'unloaded') {
       console.log('[Howler] Unloading', howler.current);
       howler.current?.unload();
       howler.current = null;
       reset();
     }
-    howler.current = new Howl(getHowlerOptions(songId));
-    console.log('[Howler] Loaded with songId', songId);
-  }, [getHowlerOptions, reset]);
+  }, [reset]);
 
   const play = useCallback(() => {
     howler.current?.play();
@@ -118,6 +121,7 @@ export function useHowlerPlayer() {
 
   return {
     load,
+    unload,
     play,
     pause,
     stop,

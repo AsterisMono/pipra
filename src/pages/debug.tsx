@@ -1,16 +1,20 @@
 import type { SongId } from '~pipra/types/branded'
-import { Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { AirplayIcon, Play, PlayIcon, PlusIcon, Share, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { Badge } from '~pipra/components/ui/badge'
 import { Button } from '~pipra/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover'
 import { Textarea } from '~pipra/components/ui/textarea'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip'
 import { H1, H2, P } from '~pipra/components/ui/typography'
 import { useLogout } from '~pipra/hooks/loginHooks'
 import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
-import { usePipraPlayerNowPlaying, usePipraPlayerPlaybackControls } from '~pipra/hooks/usePipraPlayer'
+import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient'
 import { geistMono } from '~pipra/lib/fonts'
 import { trpc } from '~pipra/lib/trpc'
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState'
+import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState'
+import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState'
 
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery()
@@ -21,13 +25,16 @@ export default function DebugPage() {
   const status = usePipraNetworkStatus()
   const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation()
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation()
-  const logout = useLogout()
 
-  const { replaceCurrentSong, addToQueue, remove } = usePipraPlayerPlaybackControls()
-  const { queue, queueIndex } = usePipraPlayerNowPlaying()
-  const playbackState = usePipraPlaybackState()
-  const setNewState = usePipraPlaybackState(state => state.setNewState)
+  const playbackState = useLocalPlaybackStateStore()
+  const { queue, queueIndex, replaceCurrentSong, append, remove, setNewState } = playbackState
+
+  const thisClientId = usePipraSessionState(state => state.clientId)
+
   const [state, setState] = useState<string>(JSON.stringify(playbackState))
+
+  const send = useSendMessageToClient()
+  const logout = useLogout()
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -61,12 +68,38 @@ export default function DebugPage() {
         <H2>Active clients</H2>
         <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
           {activeClients?.map(client => (
-            <li key={client.clientId}>
+            <li key={client.clientId} className="flex flex-row items-center gap-2">
               {client.clientName}
               {' '}
               (
               {client.clientId}
               )
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => send(
+                        client.clientId,
+                        { type: 'overrideClientPlaybackState', state: playbackState },
+                        (ackedClientId) => {
+                          toast.success(`State replicated at ${ackedClientId}`)
+                        },
+                        () => {
+                          toast.error('State replication timed out')
+                        },
+                      )}
+                    >
+                      <Share />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Replicate State</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+
             </li>
           ))}
         </ul>
@@ -117,10 +150,44 @@ export default function DebugPage() {
               <Button
                 variant="outline"
                 size="icon"
-                onClick={() => addToQueue(song.id as SongId)}
+                onClick={() => append(song.id as SongId)}
               >
                 <PlusIcon className="w-4 h-4" />
               </Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => refetch()}
+                  >
+                    <AirplayIcon className="w-4 h-4" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80">
+                  <P className="text-sm font-bold mb-2">Play on</P>
+                  <div className={`flex flex-col gap-2 ${geistMono.className}`}>
+                    {activeClients?.map(client => (
+                      <Button
+                        key={client.clientId}
+                        variant="outline"
+                        onClick={() => send(
+                          client.clientId,
+                          { type: 'playOnClient', songId: song.id as SongId },
+                          (ackedClientId) => {
+                            toast.success(`Played on ${ackedClientId}`)
+                          },
+                          () => {
+                            toast.error('Play on client timed out')
+                          },
+                        )}
+                      >
+                        {client.clientId === thisClientId ? `${client.clientName} (Self)` : client.clientName}
+                      </Button>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
             </li>
           ))}
         </ul>
