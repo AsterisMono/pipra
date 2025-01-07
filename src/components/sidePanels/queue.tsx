@@ -1,6 +1,6 @@
 import { keepPreviousData, skipToken } from '@tanstack/react-query'
 import { Trash2, X } from 'lucide-react'
-import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar'
+import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar'
 import { Button } from '~pipra/components/ui/button'
 import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer'
 import { trpc } from '~pipra/lib/trpc'
@@ -15,7 +15,7 @@ function QueueItem({ songId, index }: { songId?: string, index: number }) {
   return (
     <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group">
       <Avatar className="h-12 w-12 flex-shrink-0">
-        <AvatarImage src={data?.coverImagePath ?? ''} />
+        <SongCoverImage songId={data?.id} />
         <AvatarFallback>{data?.title.charAt(0)}</AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0 flex flex-col">

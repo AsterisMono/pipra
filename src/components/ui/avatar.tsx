@@ -30,6 +30,23 @@ const AvatarImage = React.forwardRef<
 ))
 AvatarImage.displayName = AvatarPrimitive.Image.displayName
 
+interface SongCoverImageProps extends React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image> {
+  songId?: string
+}
+
+export const SongCoverImage = React.forwardRef<
+  React.ElementRef<typeof AvatarPrimitive.Image>,
+  SongCoverImageProps
+>(({ className, songId, ...props }, ref) => (
+  <AvatarPrimitive.Image
+    ref={ref}
+    className={cn('aspect-square h-full w-full', className)}
+    src={songId ? `/api/song/${songId}/coverImage` : undefined}
+    {...props}
+  />
+))
+SongCoverImage.displayName = 'SongCoverImage'
+
 const AvatarFallback = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Fallback>,
   React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>

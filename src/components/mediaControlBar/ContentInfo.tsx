@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar'
+import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar'
 import { useNowPlayingSong } from '~pipra/hooks/usePipraPlayer'
 
 export function ContentInfo() {
@@ -8,7 +8,7 @@ export function ContentInfo() {
     ? (
         <div className="flex flex-row items-center gap-4">
           <Avatar className="w-14 h-14">
-            <AvatarImage src={nowPlaying?.coverImagePath ?? ''} />
+            <SongCoverImage songId={nowPlaying.id} />
             <AvatarFallback>{nowPlaying?.title.charAt(0)}</AvatarFallback>
           </Avatar>
           <div className="flex flex-col">

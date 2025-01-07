@@ -41,7 +41,7 @@ const useHowlerState = create<HowlerState & HowlerActions>()(
 );
 
 function getSongSource(songId: SongId) {
-  return `/api/stream/${songId}`;
+  return `/api/song/${songId}/stream`;
 }
 
 export function useHowlerPlayer() {
