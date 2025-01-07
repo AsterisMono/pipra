@@ -97,6 +97,9 @@ export const useLocalPlaybackStateStore = create<PlaybackStateStore>()(
           state.seekTo = state.elapsed;
         }),
         play: () => set((state) => {
+          if (state.queue.length === 0) {
+            return;
+          }
           state.playState = 'playing';
         }),
         pause: () => set((state) => {
@@ -106,12 +109,8 @@ export const useLocalPlaybackStateStore = create<PlaybackStateStore>()(
         }),
         stop: () => set((nextState) => {
           nextState.playState = 'stopped';
-          /**
-           * Maybe we dont need to reset these values?
-           */
-          // nextState.duration = 0;
-          // nextState.elapsed = 0;
-          // nextState.seekTo = undefined;
+          nextState.elapsed = 0;
+          nextState.seekTo = undefined;
         }),
         togglePlayPause: () => {
           const playback = get();

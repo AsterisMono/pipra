@@ -47,15 +47,15 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
           className="grid h-screen w-screen gap-2 p-2"
           style={{
             gridTemplateColumns: 'auto 1fr',
-            gridTemplateRows: 'auto 1fr auto',
+            gridTemplateRows: '48px 1fr 72px',
           }}
         >
-          <NavBar className="col-span-2 h-12" />
+          <NavBar className="col-span-2" />
           <SideBar className="bg-[#121212] min-w-72 rounded-lg" />
           <ScrollArea className="bg-[#121212] rounded-lg">
             <Component {...pageProps} />
           </ScrollArea>
-          <MediaControlBar className="col-span-2 h-[72px]" />
+          <MediaControlBar className="col-span-2" />
         </div>
       </main>
     </ThemeProvider>
