@@ -53,7 +53,7 @@ function QueueItem({ songId, index }: { songId: SongId, index: number }) {
       <Avatar className="h-12 w-12 flex-shrink-0 relative cursor-pointer" onClick={() => replaceCurrentSong(songId)}>
         <SongCoverImage songId={data?.id} />
         <AvatarFallback>{data?.title.charAt(0)}</AvatarFallback>
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center">
           <Play className="w-6 h-6 text-white" />
         </div>
       </Avatar>
