@@ -232,11 +232,17 @@ export const useLocalPlaybackStateStore = create<PlaybackStateStore>()(
          * the player will be BROKEN.
          */
         setNewState: (newState: PlaybackState) => {
-          const playback = get();
-          set((nextState) => {
-            Object.assign(nextState, newState);
+          const state = get();
+          if (state.playState === 'playing' && newState.playState === 'paused') {
+            state.pause();
+          }
+          // assign state later
+          setTimeout(() => {
+            set((nextState) => {
+              Object.assign(nextState, newState);
+            });
+            state.detachElapsed();
           });
-          playback.detachElapsed();
         },
       }),
     ),
