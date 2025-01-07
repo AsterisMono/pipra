@@ -10,6 +10,9 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import {
+  restrictToVerticalAxis,
+} from '@dnd-kit/modifiers'
+import {
   SortableContext,
   useSortable,
   verticalListSortingStrategy,
@@ -108,6 +111,7 @@ export function Queue({
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
+          modifiers={[restrictToVerticalAxis]}
           onDragEnd={({ active, over }) => {
             if (!over || active.id === over.id)
               return
