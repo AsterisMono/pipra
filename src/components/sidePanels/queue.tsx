@@ -46,7 +46,7 @@ function QueueItem({ songId, index }: { songId: SongId, index: number }) {
   })
   const { remove, replaceCurrentSong } = usePlayControls()
   return (
-    <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group" ref={setNodeRef} style={style} {...attributes} {...listeners}>
+    <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group" style={style}>
       <Avatar className="h-12 w-12 flex-shrink-0 relative cursor-pointer" onClick={() => replaceCurrentSong(songId)}>
         <SongCoverImage songId={data?.id} />
         <AvatarFallback>{data?.title.charAt(0)}</AvatarFallback>
@@ -54,7 +54,7 @@ function QueueItem({ songId, index }: { songId: SongId, index: number }) {
           <Play className="w-6 h-6 text-white" />
         </div>
       </Avatar>
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col" ref={setNodeRef} {...attributes} {...listeners}>
         <div className="text-base truncate">{data?.title}</div>
         <div className="text-sm text-muted-foreground truncate">{data?.artists.map(artist => artist.name).join(', ')}</div>
       </div>
