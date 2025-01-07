@@ -1,5 +1,6 @@
+import type { SongId } from '~pipra/types/branded'
 import { keepPreviousData, skipToken } from '@tanstack/react-query'
-import { Trash2, X } from 'lucide-react'
+import { Play, Trash2, X } from 'lucide-react'
 import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar'
 import { Button } from '~pipra/components/ui/button'
 import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer'
@@ -7,16 +8,19 @@ import { trpc } from '~pipra/lib/trpc'
 import { cn } from '~pipra/lib/utils'
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState'
 
-function QueueItem({ songId, index }: { songId?: string, index: number }) {
+function QueueItem({ songId, index }: { songId: SongId, index: number }) {
   const { data } = trpc.musicRegistry.getSong.useQuery(songId ? { id: songId } : skipToken, {
     placeholderData: keepPreviousData,
   })
-  const { remove } = usePlayControls()
+  const { remove, replaceCurrentSong } = usePlayControls()
   return (
     <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group">
-      <Avatar className="h-12 w-12 flex-shrink-0">
+      <Avatar className="h-12 w-12 flex-shrink-0 relative cursor-pointer" onClick={() => replaceCurrentSong(songId)}>
         <SongCoverImage songId={data?.id} />
         <AvatarFallback>{data?.title.charAt(0)}</AvatarFallback>
+        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <Play className="w-6 h-6 text-white" />
+        </div>
       </Avatar>
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="text-base truncate">{data?.title}</div>
