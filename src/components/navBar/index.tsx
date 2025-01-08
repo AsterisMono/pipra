@@ -1,6 +1,6 @@
-import { Bird } from 'lucide-react'
-import Link from 'next/link'
-import { cn } from '~pipra/lib/utils'
+import { Bird } from 'lucide-react';
+import Link from 'next/link';
+import { cn } from '~pipra/lib/utils';
 
 export function NavBar({
   className,
@@ -14,5 +14,5 @@ export function NavBar({
       </Link>
       <span className="text-2xl font-bold">Pipra</span>
     </div>
-  )
+  );
 }

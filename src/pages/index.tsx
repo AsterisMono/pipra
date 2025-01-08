@@ -1,6 +1,6 @@
-import Link from 'next/link'
-import { Button } from '~pipra/components/ui/button'
-import { H1 } from '~pipra/components/ui/typography'
+import Link from 'next/link';
+import { Button } from '~pipra/components/ui/button';
+import { H1 } from '~pipra/components/ui/typography';
 
 export default function IndexPage() {
   return (
@@ -12,5 +12,5 @@ export default function IndexPage() {
         </Link>
       </Button>
     </div>
-  )
+  );
 }

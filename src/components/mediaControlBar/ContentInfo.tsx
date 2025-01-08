@@ -1,15 +1,15 @@
-import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar'
-import { useNowPlayingSong } from '~pipra/hooks/usePipraPlayer'
+import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
+import { useNowPlayingSong } from '~pipra/hooks/pipraPlayerHooks';
 
 export function ContentInfo() {
-  const nowPlaying = useNowPlayingSong()
+  const nowPlaying = useNowPlayingSong();
 
   return nowPlaying
     ? (
         <div className="flex flex-row items-center gap-4">
           <Avatar className="w-14 h-14">
-            <AvatarImage src="https://github.com/shadcn.png" />
-            <AvatarFallback>CN</AvatarFallback>
+            <SongCoverImage songId={nowPlaying.id} />
+            <AvatarFallback>{nowPlaying?.title.charAt(0)}</AvatarFallback>
           </Avatar>
           <div className="flex flex-col">
             <div className="text-sm font-medium">{nowPlaying?.title}</div>
@@ -17,5 +17,5 @@ export function ContentInfo() {
           </div>
         </div>
       )
-    : null
+    : null;
 }

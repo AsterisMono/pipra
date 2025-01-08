@@ -1,18 +1,7 @@
 import { useCallback } from 'react';
-import { createPipraGlobalStateHook, createPipraSessionStateHook } from '~pipra/lib/stateHooks';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
-
-export const useLogout = createPipraGlobalStateHook('logout');
-
-export const useAccessToken = createPipraGlobalStateHook('accessToken');
-
-export const useIsAuthenticated = createPipraGlobalStateHook('isAuthenticated');
-
-export const useRequestLogin = createPipraGlobalStateHook('requestLogin');
-
-export const useInitializeClientInfo = createPipraSessionStateHook('initializeClientInfo');
 
 export function useLogin() {
   const loginReducer = usePipraGlobalState(state => state.login);

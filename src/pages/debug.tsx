@@ -1,40 +1,44 @@
-import type { SongId } from '~pipra/types/branded'
-import { AirplayIcon, Play, PlayIcon, PlusIcon, Share, Trash2Icon } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
-import { Badge } from '~pipra/components/ui/badge'
-import { Button } from '~pipra/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover'
-import { Textarea } from '~pipra/components/ui/textarea'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip'
-import { H1, H2, P } from '~pipra/components/ui/typography'
-import { useLogout } from '~pipra/hooks/loginHooks'
-import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork'
-import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient'
-import { geistMono } from '~pipra/lib/fonts'
-import { trpc } from '~pipra/lib/trpc'
-import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState'
-import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState'
+import type { SongId } from '~pipra/types/branded';
+import { AirplayIcon, Play, PlayIcon, PlusIcon, Share, Trash2Icon } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { toast } from 'sonner';
+import { Badge } from '~pipra/components/ui/badge';
+import { Button } from '~pipra/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover';
+import { Textarea } from '~pipra/components/ui/textarea';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip';
+import { H1, H2, P } from '~pipra/components/ui/typography';
+import { getLocalPlaybackStore, usePlaybackState } from '~pipra/hooks/usePlaybackState';
+import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
+import { geistMono } from '~pipra/lib/fonts';
+import { trpc } from '~pipra/lib/trpc';
+import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export default function DebugPage() {
-  const { data, isLoading } = trpc.user.userInfo.useQuery()
+  const { data, isLoading } = trpc.user.userInfo.useQuery();
   const { data: songs, fetchNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({ limit: 10 }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
-  })
-  const { data: activeClients, refetch } = trpc.user.getActiveClient.useQuery()
-  const status = usePipraNetworkStatus()
-  const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation()
-  const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation()
+  });
+  const { data: activeClients, refetch } = trpc.user.getActiveClient.useQuery();
+  const status = usePipraGlobalState(state => state.pipraNetworkStatus);
+  const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation();
+  const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 
-  const playbackState = useLocalPlaybackStateStore()
-  const { queue, queueIndex, replaceCurrentSong, append, remove, setNewState } = playbackState
+  const queue = usePlaybackState(state => state.queue);
+  const queueIndex = usePlaybackState(state => state.queueIndex);
+  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
+  const append = usePlaybackState(state => state.append);
+  const remove = usePlaybackState(state => state.remove);
+  const setNewState = usePlaybackState(state => state.setNewState);
+  const getLocalPlaybackState = useCallback(() => getLocalPlaybackStore().getState(), []);
 
-  const thisClientId = usePipraSessionState(state => state.clientId)
+  const thisClientId = usePipraSessionState(state => state.clientId);
 
-  const [state, setState] = useState<string>(JSON.stringify(playbackState))
+  const [state, setState] = useState<string>(JSON.stringify(getLocalPlaybackState()));
 
-  const send = useSendMessageToClient()
-  const logout = useLogout()
+  const send = useSendMessageToClient();
+  const logout = usePipraGlobalState(state => state.logout);
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -82,12 +86,12 @@ export default function DebugPage() {
                       size="icon"
                       onClick={() => send(
                         client.clientId,
-                        { type: 'overrideClientPlaybackState', state: playbackState },
+                        { type: 'overrideClientPlaybackState', state: getLocalPlaybackState() },
                         (ackedClientId) => {
-                          toast.success(`State replicated at ${ackedClientId}`)
+                          toast.success(`State replicated at ${ackedClientId}`);
                         },
                         () => {
-                          toast.error('State replication timed out')
+                          toast.error('State replication timed out');
                         },
                       )}
                     >
@@ -110,17 +114,16 @@ export default function DebugPage() {
         <Textarea className={`mb-4 ${geistMono.className}`} placeholder="Enter a new state..." value={state} onChange={e => setState(e.target.value)} />
         <div className="flex flex-row gap-2">
           <Button onClick={() => setNewState(JSON.parse(state))}>Apply State</Button>
-          <Button onClick={() => setState(JSON.stringify(playbackState))}>Load current state</Button>
+          <Button onClick={() => setState(JSON.stringify(getLocalPlaybackState()))}>Load current state</Button>
         </div>
       </div>
 
       <div>
         <H2>Queue</H2>
         <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
-          {queue.map((songId, index) => (
-            // eslint-disable-next-line react/no-array-index-key
-            <li key={`${songId}-${index}`} className="flex flex-row items-center gap-2">
-              {songId}
+          {queue.map((queueItem, index) => (
+            <li key={queueItem.renderKey} className="flex flex-row items-center gap-2">
+              {queueItem.songId}
               <Button variant="outline" size="icon" onClick={() => remove(index)}>
                 <Trash2Icon className="w-4 h-4" />
               </Button>
@@ -141,7 +144,7 @@ export default function DebugPage() {
                 size="icon"
                 onClick={
                   () => {
-                    replaceCurrentSong(song.id as SongId)
+                    replaceCurrentSong(song.id as SongId);
                   }
                 }
               >
@@ -175,10 +178,10 @@ export default function DebugPage() {
                           client.clientId,
                           { type: 'playOnClient', songId: song.id as SongId },
                           (ackedClientId) => {
-                            toast.success(`Played on ${ackedClientId}`)
+                            toast.success(`Played on ${ackedClientId}`);
                           },
                           () => {
-                            toast.error('Play on client timed out')
+                            toast.error('Play on client timed out');
                           },
                         )}
                       >
@@ -194,5 +197,5 @@ export default function DebugPage() {
         <Button onClick={() => fetchNextPage()}>Load More</Button>
       </div>
     </div>
-  )
+  );
 }

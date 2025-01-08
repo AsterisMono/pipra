@@ -1,6 +1,6 @@
-import type { ButtonProps } from '~pipra/components/ui/button'
-import { Loader2 } from 'lucide-react'
-import { Button } from '~pipra/components/ui/button'
+import type { ButtonProps } from '~pipra/components/ui/button';
+import { Loader2 } from 'lucide-react';
+import { Button } from '~pipra/components/ui/button';
 
 interface LoadingButtonProps extends ButtonProps {
   isLoading: boolean
@@ -16,5 +16,5 @@ export function LoadingButton({
       {isLoading ? <Loader2 className="animate-spin" /> : null}
       {children}
     </Button>
-  )
+  );
 }
