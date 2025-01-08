@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
-import { useNowPlayingSong } from '~pipra/hooks/usePipraPlayer';
+import { useNowPlayingSong } from '~pipra/hooks/pipraPlayerHooks';
 
 export function ContentInfo() {
   const nowPlaying = useNowPlayingSong();
