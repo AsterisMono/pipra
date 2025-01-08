@@ -8,12 +8,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/po
 import { Textarea } from '~pipra/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip';
 import { H1, H2, P } from '~pipra/components/ui/typography';
-import { useLogout } from '~pipra/hooks/loginHooks';
-import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork';
 import { getLocalPlaybackStore, usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
+import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export default function DebugPage() {
@@ -22,7 +21,7 @@ export default function DebugPage() {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
   const { data: activeClients, refetch } = trpc.user.getActiveClient.useQuery();
-  const status = usePipraNetworkStatus();
+  const status = usePipraGlobalState(state => state.pipraNetworkStatus);
   const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation();
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 
@@ -39,7 +38,7 @@ export default function DebugPage() {
   const [state, setState] = useState<string>(JSON.stringify(getLocalPlaybackState()));
 
   const send = useSendMessageToClient();
-  const logout = useLogout();
+  const logout = usePipraGlobalState(state => state.logout);
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">

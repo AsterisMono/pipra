@@ -4,11 +4,11 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants';
-import { useClientInfo, useIsAuthenticated } from '~pipra/hooks/loginHooks';
-import { useSetPipraNetworkStatus } from '~pipra/hooks/pipraNetwork';
+import { useClientInfo } from '~pipra/hooks/loginHooks';
 import { useLocalPlaybackState } from '~pipra/hooks/usePlaybackState';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
+import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { useOutgoingMessageState } from '~pipra/lib/zustandStores/outgoingMessageState';
 
 export type PipraNetworkStatus = 'inactive' | 'connecting' | 'active' | 'error';
@@ -22,7 +22,7 @@ const StatusMap: Record<'idle' | 'error' | 'connecting' | 'pending', PipraNetwor
 
 export const PipraNetworkConnector: React.FC = () => {
   const { clientId, clientName } = useClientInfo();
-  const isAuthenticated = useIsAuthenticated();
+  const isAuthenticated = usePipraGlobalState(state => state.isAuthenticated);
   const pathname = usePathname();
 
   const shouldConnect = isAuthenticated && !isNil(clientId);
@@ -64,7 +64,7 @@ export const PipraNetworkConnector: React.FC = () => {
     },
   });
   const { mutate: ensureConnection } = trpc.pipraNetwork.ensureConnection.useMutation();
-  const setStatus = useSetPipraNetworkStatus();
+  const setStatus = usePipraGlobalState(state => state.setPipraNetworkStatus);
 
   useEffect(() => {
     const pipraNetworkStatus: PipraNetworkStatus = input === skipToken ? 'inactive' : StatusMap[status];

@@ -13,9 +13,9 @@ import { Library } from '~pipra/components/sidePanels/library';
 import { Queue } from '~pipra/components/sidePanels/queue';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { Toaster } from '~pipra/components/ui/sonner';
-import { useInitializeClientInfo } from '~pipra/hooks/loginHooks';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 import '~pipra/lib/i18n';
 import '~pipra/styles/globals.css';
 
@@ -25,7 +25,7 @@ const geistSans = Geist({
 });
 
 const App: AppType = ({ Component, pageProps }: AppProps) => {
-  const initializeClientInfo = useInitializeClientInfo();
+  const initializeClientInfo = usePipraSessionState(state => state.initializeClientInfo);
 
   useEffect(() => {
     initializeClientInfo();

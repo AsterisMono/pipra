@@ -7,7 +7,8 @@ import { LoadingButton } from '~pipra/components/LoadingButton';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '~pipra/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '~pipra/components/ui/form';
 import { Input } from '~pipra/components/ui/input';
-import { useAccessToken, useIsAuthenticated, useLogin } from '~pipra/hooks/loginHooks';
+import { useLogin } from '~pipra/hooks/loginHooks';
+import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 
 const loginFormSchema = z.object({
   username: z.string(),
@@ -17,8 +18,8 @@ const loginFormSchema = z.object({
 export const LoginDialog: React.FC = () => {
   const { t } = useTranslation();
 
-  const accessToken = useAccessToken();
-  const isAuthenticated = useIsAuthenticated();
+  const accessToken = usePipraGlobalState(state => state.accessToken);
+  const isAuthenticated = usePipraGlobalState(state => state.isAuthenticated);
   const { login, isLoggingIn } = useLogin();
 
   const form = useForm<z.infer<typeof loginFormSchema>>({
