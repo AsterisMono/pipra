@@ -15,6 +15,7 @@ export type NowPlayingState = z.infer<typeof NowPlayingStateSchema>;
 const AudioProgressStateSchema = z.object({
   elapsed: z.number(),
   duration: z.number(),
+  buffered: z.number(),
   seekTo: z.number().optional(),
 });
 
@@ -26,6 +27,8 @@ const VolumeStateSchema = z.object({
 export type VolumeState = z.infer<typeof VolumeStateSchema>;
 
 export const PlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema).and(VolumeStateSchema);
+
+export const DontPersist: (keyof PlaybackState)[] = ['buffered'] as const;
 
 export type PlaybackState = z.infer<typeof PlaybackStateSchema>;
 
@@ -58,6 +61,7 @@ export interface InternalActions {
   detachElapsed: () => void
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
+  reportBuffered: (buffered: number) => void
   reportSeekFullfilled: () => void
   setNewState: (newState: PlaybackState) => void
 }

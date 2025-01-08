@@ -9,6 +9,7 @@ export function AudioSeeker() {
   const playState = usePlaybackState(state => state.playState);
   const elapsed = usePlaybackState(state => state.elapsed);
   const duration = usePlaybackState(state => state.duration);
+  const buffered = usePlaybackState(state => state.buffered);
 
   const [value, setValue] = useState(0);
   const [isDragging, setIsDragging] = useState(false);

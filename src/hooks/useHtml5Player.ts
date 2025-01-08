@@ -11,6 +11,7 @@ export function useHtml5Player({ next }: { next: () => void }) {
   const [duration, setDuration] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isReady, setIsReady] = useState(false);
+  const [buffered, setBuffered] = useState(0);
 
   useEffect(() => {
     audioRef.current = new Audio();
@@ -92,6 +93,15 @@ export function useHtml5Player({ next }: { next: () => void }) {
     };
   }, []);
 
+  useEffect(() => {
+    const audio = audioRef.current;
+    const bufferedListener = () => setBuffered(audio!.buffered.end(audio!.buffered.length - 1));
+    audio!.addEventListener('progress', bufferedListener);
+    return () => {
+      audio!.removeEventListener('progress', bufferedListener);
+    };
+  }, []);
+
   return {
     load,
     unload,
@@ -99,6 +109,7 @@ export function useHtml5Player({ next }: { next: () => void }) {
     pause,
     stop,
     duration,
+    buffered,
     seek,
     isPlaying,
     isReady,

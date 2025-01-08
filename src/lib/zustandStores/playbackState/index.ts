@@ -1,5 +1,4 @@
 import type { StateCreator } from 'zustand';
-import type { PlaybackState, PlaybackStore } from '~pipra/lib/zustandStores/playbackState/schema';
 import type { ClientId, SongId, Uuid } from '~pipra/types/branded';
 import shuffle from 'lodash-es/shuffle';
 import { createContext } from 'react';
@@ -8,6 +7,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { createStore } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
+import { DontPersist, type PlaybackState, type PlaybackStore } from '~pipra/lib/zustandStores/playbackState/schema';
 
 /**
  * Create store dynamically and store it in some context.
@@ -29,6 +29,7 @@ const ehpemeralPlaybackStateCreator: StateCreator<PlaybackStore, [], [['zustand/
      * and set 'seekTo' to undefined.
      */
     elapsed: 0,
+    buffered: 0,
     seekTo: undefined,
     /**
      * On app load/state override, we have only the 'elapsed' state
@@ -182,6 +183,9 @@ const ehpemeralPlaybackStateCreator: StateCreator<PlaybackStore, [], [['zustand/
     reportSeekFullfilled: () => set((nextState) => {
       nextState.seekTo = undefined;
     }),
+    reportBuffered: (buffered: number) => set((nextState) => {
+      nextState.buffered = buffered;
+    }),
     setNewState: (newState: PlaybackState) => {
       const state = get();
       set((nextState) => {
@@ -207,6 +211,9 @@ export function createPlaybackStore(isLocal: boolean) {
             state.pause();
           };
         },
+        partialize: state => Object.fromEntries(
+          Object.entries(state).filter(([key]) => !DontPersist.includes(key as keyof PlaybackState)),
+        ),
       }))
     : createStore(ehpemeralPlaybackStateCreator);
 }

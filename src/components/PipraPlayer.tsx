@@ -14,6 +14,7 @@ export function PipraPlayer() {
   const volume = useLocalPlaybackState(state => state.volume);
   const nowPlayingSong = useLocalPlaybackState(nowPlayingSelector);
   const next = useLocalPlaybackState(state => state.next);
+  const reportBuffered = useLocalPlaybackState(state => state.reportBuffered);
 
   const {
     load,
@@ -22,6 +23,7 @@ export function PipraPlayer() {
     pause,
     stop,
     duration,
+    buffered,
     seek,
     isPlaying: audioPlayerIsPlaying,
     isReady: audioPlayerIsReady,
@@ -97,6 +99,13 @@ export function PipraPlayer() {
       return () => clearInterval(timer);
     }
   }, [getAudioPlayerPosition, reportElapsed, audioPlayerIsReady, audioPlayerIsPlaying]);
+
+  useEffect(() => {
+    if (audioPlayerIsReady) {
+      console.log('[Effect 7] Buffered reported: ', buffered);
+      reportBuffered(buffered);
+    }
+  }, [buffered, reportBuffered, audioPlayerIsReady]);
 
   return <></>;
 }
