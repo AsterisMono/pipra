@@ -18,10 +18,11 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { keepPreviousData, skipToken } from '@tanstack/react-query';
 import { Play, Trash2, X } from 'lucide-react';
+import { memo, Suspense } from 'react';
 import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
 import { Button } from '~pipra/components/ui/button';
+import { Skeleton } from '~pipra/components/ui/skeleton';
 import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
@@ -30,7 +31,7 @@ import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 const getQueueItemKey = (songId: SongId, index: number) => `${index}-${songId}`;
 const getIndexFromKey = (key: UniqueIdentifier) => Number.parseInt(key.toString().split('-')[0]);
 
-function QueueItem({ songId, index }: { songId: SongId, index: number }) {
+const QueueItem = memo(({ songId, index }: { songId: SongId, index: number }) => {
   const {
     attributes,
     listeners,
@@ -44,26 +45,37 @@ function QueueItem({ songId, index }: { songId: SongId, index: number }) {
     transition,
   };
 
-  const { data } = trpc.musicRegistry.getSong.useQuery(songId ? { id: songId } : skipToken, {
-    placeholderData: keepPreviousData,
-  });
+  const [data] = trpc.musicRegistry.getSong.useSuspenseQuery({ id: songId });
   const { remove, replaceCurrentSong } = usePlayControls();
+
   return (
-    <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group" style={style}>
+    <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group hover:z-10" style={style}>
       <Avatar className="h-12 w-12 flex-shrink-0 relative cursor-pointer" onClick={() => replaceCurrentSong(songId)}>
-        <SongCoverImage songId={data?.id} />
-        <AvatarFallback>{data?.title.charAt(0)}</AvatarFallback>
+        <SongCoverImage songId={data.id} />
+        <AvatarFallback>{data.title.charAt(0)}</AvatarFallback>
         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center">
           <Play className="w-6 h-6 text-white" />
         </div>
       </Avatar>
       <div className="flex-1 min-w-0 flex flex-col" ref={setNodeRef} {...attributes} {...listeners}>
-        <div className="text-base truncate">{data?.title}</div>
-        <div className="text-sm text-muted-foreground truncate">{data?.artists.map(artist => artist.name).join(', ')}</div>
+        <div className="text-base truncate">{data.title}</div>
+        <div className="text-sm text-muted-foreground truncate">{data.artists.map(artist => artist.name).join(', ')}</div>
       </div>
       <Button variant="ghost" size="icon" className="flex-shrink-0 ml-auto opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
         <Trash2 />
       </Button>
+    </div>
+  );
+}, (prevProps, nextProps) => prevProps.songId === nextProps.songId);
+
+function QueueItemSkeleton() {
+  return (
+    <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2">
+      <Skeleton className="h-12 w-12 flex-shrink-0" />
+      <div className="flex-1 min-w-0 flex flex-col gap-2">
+        <Skeleton className="h-4 w-36" />
+        <Skeleton className="h-3 w-16" />
+      </div>
     </div>
   );
 }
@@ -84,6 +96,7 @@ export function Queue({
   const queueItems = queue.map((songId, queueIndex) => ({
     songId,
     queueIndex,
+    // FIXME: this is causing unnecessary re-renders.
     key: getQueueItemKey(songId, queueIndex),
     // Don't include the current song in the queue items
   })).slice(queueIndex + 1);
@@ -125,7 +138,9 @@ export function Queue({
             strategy={verticalListSortingStrategy}
           >
             {queueItems.map(({ songId, queueIndex, key }) => (
-              <QueueItem key={key} songId={songId} index={queueIndex} />
+              <Suspense key={key} fallback={<QueueItemSkeleton />}>
+                <QueueItem key={key} songId={songId} index={queueIndex} />
+              </Suspense>
             ))}
           </SortableContext>
         </DndContext>

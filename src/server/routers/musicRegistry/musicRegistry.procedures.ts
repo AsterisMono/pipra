@@ -1,3 +1,5 @@
+import { TRPCError } from '@trpc/server';
+import { isNil } from 'lodash-es';
 import { z } from 'zod';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
@@ -29,10 +31,14 @@ export const getSong = protectedProcedure
   .input(z.object({
     id: z.string(),
   }))
-  .output(SongOutputSchema.nullish())
+  .output(SongOutputSchema)
   .query(async ({ input }) => {
     const { id } = input;
-    return await prisma.song.findUnique({ where: { id }, include: { artists: true, album: true } });
+    const result = await prisma.song.findUnique({ where: { id }, include: { artists: true, album: true } });
+    if (isNil(result)) {
+      throw new TRPCError({ code: 'NOT_FOUND', message: 'Song not found' });
+    }
+    return result;
   });
 
 export const querySongs = protectedProcedure
