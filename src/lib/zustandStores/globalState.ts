@@ -1,4 +1,5 @@
 import type { PipraNetworkStatus } from '~pipra/components/PipraNetworkConnector';
+import type { ClientId } from '~pipra/types/branded';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
@@ -10,6 +11,7 @@ export interface PipraGlobalState {
   accessToken: string | undefined
   isAuthenticated: boolean
   pipraNetworkStatus: PipraNetworkStatus
+  controllingClientId: ClientId | 'local'
 
   /**
    * UI States
@@ -29,6 +31,7 @@ export const usePipraGlobalState = create<PipraGlobalState>()(
       accessToken: undefined,
       isAuthenticated: true,
       pipraNetworkStatus: 'inactive',
+      controllingClientId: 'local',
       isRightPanelOpen: false,
       login: accessToken =>
         set((state) => {

@@ -33,6 +33,7 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
   }, []);
 
   const isRightPanelOpen = usePipraGlobalState(state => state.isRightPanelOpen);
+  const controllingClientId = usePipraGlobalState(state => state.controllingClientId);
 
   return (
     <ThemeProvider defaultTheme="dark" attribute="class">
@@ -46,7 +47,7 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
           },
         }}
       />
-      <PlaybackStoreProvider clientId="local">
+      <PlaybackStoreProvider clientId={controllingClientId}>
         <PipraPlayer />
         <main className={geistSans.className}>
           <div
