@@ -1,11 +1,20 @@
 /* eslint-disable no-console */
 import { isNil } from 'lodash-es';
 import { useEffect } from 'react';
-import { useHowlerPlayer } from '~pipra/hooks/useHowlerPlayer';
+import { useHtml5Player } from '~pipra/hooks/useHtml5Player';
 import { useLocalPlaybackState } from '~pipra/hooks/usePlaybackState';
 import { nowPlayingSelector } from '~pipra/lib/zustandStores/playbackState/selectors';
 
 export function PipraPlayer() {
+  const playState = useLocalPlaybackState(state => state.playState);
+  const reportDuration = useLocalPlaybackState(state => state.reportDuration);
+  const reportElapsed = useLocalPlaybackState(state => state.reportElapsed);
+  const seekTo = useLocalPlaybackState(state => state.seekTo);
+  const reportSeekFullfilled = useLocalPlaybackState(state => state.reportSeekFullfilled);
+  const volume = useLocalPlaybackState(state => state.volume);
+  const nowPlayingSong = useLocalPlaybackState(nowPlayingSelector);
+  const next = useLocalPlaybackState(state => state.next);
+
   const {
     load,
     unload,
@@ -18,15 +27,7 @@ export function PipraPlayer() {
     isReady: audioPlayerIsReady,
     setVolume: setAudioPlayerVolume,
     getPosition: getAudioPlayerPosition,
-  } = useHowlerPlayer();
-
-  const playState = useLocalPlaybackState(state => state.playState);
-  const reportDuration = useLocalPlaybackState(state => state.reportDuration);
-  const reportElapsed = useLocalPlaybackState(state => state.reportElapsed);
-  const seekTo = useLocalPlaybackState(state => state.seekTo);
-  const reportSeekFullfilled = useLocalPlaybackState(state => state.reportSeekFullfilled);
-  const volume = useLocalPlaybackState(state => state.volume);
-  const nowPlayingSong = useLocalPlaybackState(nowPlayingSelector);
+  } = useHtml5Player({ next });
 
   /**
    * The effects are ordered.

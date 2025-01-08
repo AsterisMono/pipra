@@ -44,6 +44,11 @@ function getSongSource(songId: SongId) {
   return `/api/song/${songId}/stream`;
 }
 
+/**
+ * Howler.js player
+ *
+ * @deprecated this has bugs. DO NOT USE.
+ */
 export function useHowlerPlayer() {
   const howler = useRef<Howl | null>(null);
   const next = useLocalPlaybackState(state => state.next);
