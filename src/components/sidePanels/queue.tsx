@@ -28,17 +28,14 @@ import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 
-const getQueueItemKey = (songId: SongId, index: number) => `${index}-${songId}`;
-const getIndexFromKey = (key: UniqueIdentifier) => Number.parseInt(key.toString().split('-')[0]);
-
-const QueueItem = memo(({ songId, index }: { songId: SongId, index: number }) => {
+const QueueItem = memo(({ songId, index, renderKey }: { songId: SongId, index: number, renderKey: UniqueIdentifier }) => {
   const {
     attributes,
     listeners,
     setNodeRef,
     transform,
     transition,
-  } = useSortable({ id: getQueueItemKey(songId, index) });
+  } = useSortable({ id: renderKey });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -93,13 +90,7 @@ export function Queue({
     useSensor(PointerSensor),
   );
 
-  const queueItems = queue.map((songId, queueIndex) => ({
-    songId,
-    queueIndex,
-    // FIXME: this is causing unnecessary re-renders.
-    key: getQueueItemKey(songId, queueIndex),
-    // Don't include the current song in the queue items
-  })).slice(queueIndex + 1);
+  const queueItems = queue;
 
   return (
     <div className={cn('px-2 py-2 flex flex-col', className)}>
@@ -114,7 +105,7 @@ export function Queue({
           <div className="mt-6 mb-2 font-semibold px-2">
             Now Playing
           </div>
-          <QueueItem songId={queue[queueIndex]} index={queueIndex} />
+          <QueueItem songId={queue[queueIndex].songId} index={queueIndex} renderKey={queue[queueIndex].renderKey} />
         </>
       )}
       <div className="mt-4 mb-2 font-semibold px-2">
@@ -128,20 +119,20 @@ export function Queue({
           onDragEnd={({ active, over }) => {
             if (!over || active.id === over.id)
               return;
-            const activeIndex = getIndexFromKey(active.id);
-            const overIndex = getIndexFromKey(over.id);
+            const activeIndex = queueItems.findIndex(item => item.renderKey === active.id);
+            const overIndex = queueItems.findIndex(item => item.renderKey === over.id);
             moveInQueue(activeIndex, overIndex);
           }}
         >
           <SortableContext
-            items={queueItems.map(item => item.key)}
+            items={queueItems.map(item => item.renderKey)}
             strategy={verticalListSortingStrategy}
           >
-            {queueItems.map(({ songId, queueIndex, key }) => (
-              <Suspense key={key} fallback={<QueueItemSkeleton />}>
-                <QueueItem key={key} songId={songId} index={queueIndex} />
+            {queueItems.map(({ songId, renderKey }) => (
+              <Suspense key={renderKey} fallback={<QueueItemSkeleton />}>
+                <QueueItem key={renderKey} songId={songId} index={queueIndex} renderKey={renderKey} />
               </Suspense>
-            ))}
+            )).slice(queueIndex + 1)}
           </SortableContext>
         </DndContext>
       </div>

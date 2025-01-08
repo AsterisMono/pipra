@@ -1,14 +1,19 @@
+import type { SongId, Uuid } from '~pipra/types/branded';
 import shuffle from 'lodash-es/shuffle';
 import { toast } from 'sonner';
+import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
-import { isUuid, type SongId } from '~pipra/types/branded';
+import { isUuid } from '~pipra/types/branded';
 
 const NowPlayingStateSchema = z.object({
   playState: z.enum(['playing', 'paused', 'stopped']),
-  queue: z.array(z.custom<SongId>(isUuid)),
+  queue: z.array(z.object({
+    songId: z.custom<SongId>(isUuid),
+    renderKey: z.custom<Uuid>(isUuid),
+  })),
   queueIndex: z.number(),
   repeat: z.enum(['none', 'all', 'one']),
 });
@@ -165,21 +170,27 @@ export const useLocalPlaybackStateStore = create<PlaybackStateStore>()(
           nextState.queue.splice(to, 0, nextState.queue.splice(from, 1)[0]);
         }),
         replaceQueue: (newQueue: SongId[], resetIndex?: number) => set((nextState) => {
-          nextState.queue = newQueue;
+          nextState.queue = newQueue.map(songId => ({ songId, renderKey: uuidv4() as Uuid }));
           if (resetIndex)
             nextState.queueIndex = resetIndex;
         }),
         replaceCurrentSong: (id: SongId) => {
           const playback = get();
           set((nextState) => {
-            nextState.queue[nextState.queueIndex] = id;
+            nextState.queue[nextState.queueIndex] = {
+              songId: id,
+              renderKey: uuidv4() as Uuid,
+            };
             nextState.elapsed = 0;
             nextState.seekTo = 0;
           });
           playback.play();
         },
         append: (id: SongId) => set((nextState) => {
-          nextState.queue.push(id);
+          nextState.queue.push({
+            songId: id,
+            renderKey: uuidv4() as Uuid,
+          });
         }),
         remove: (index: number) => {
           const state = get();

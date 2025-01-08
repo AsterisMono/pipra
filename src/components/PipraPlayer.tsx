@@ -43,7 +43,8 @@ export function PipraPlayer() {
    * The effects are ordered.
    * Do not change the order of these unless you know what you're doing!
    */
-  const currentSongId = queue[queueIndex];
+  // FIXME: 0108
+  const currentSongId = queue[queueIndex]?.songId;
   useEffect(() => {
     if (currentSongId) {
       console.log('[Effect 1] Loading song', currentSongId);

@@ -117,10 +117,9 @@ export default function DebugPage() {
       <div>
         <H2>Queue</H2>
         <ul className={`my-6 ml-6 list-disc [&>li]:mt-2 ${geistMono.className}`}>
-          {queue.map((songId, index) => (
-            // eslint-disable-next-line react/no-array-index-key
-            <li key={`${songId}-${index}`} className="flex flex-row items-center gap-2">
-              {songId}
+          {queue.map((queueItem, index) => (
+            <li key={queueItem.renderKey} className="flex flex-row items-center gap-2">
+              {queueItem.songId}
               <Button variant="outline" size="icon" onClick={() => remove(index)}>
                 <Trash2Icon className="w-4 h-4" />
               </Button>

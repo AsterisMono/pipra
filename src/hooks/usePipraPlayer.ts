@@ -22,7 +22,8 @@ export function usePlaybackState() {
 
 export function useNowPlayingSong() {
   const { queue, queueIndex, playState } = useContext(PlaybackStateContext);
-  const nowPlayingSongId = queue[queueIndex];
+  // FIXME: 0108
+  const nowPlayingSongId = queue[queueIndex]?.songId;
   const isPlaying = playState !== 'stopped';
   const { data: nowPlaying } = trpc.musicRegistry.getSong.useQuery(
     isPlaying ? { id: nowPlayingSongId } : skipToken,
