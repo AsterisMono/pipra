@@ -1,4 +1,4 @@
-import { cn } from '~pipra/lib/utils'
+import { cn } from '~pipra/lib/utils';
 
 export function Library({
   className,
@@ -9,5 +9,5 @@ export function Library({
     <div className={cn(className)}>
       Library
     </div>
-  )
+  );
 }

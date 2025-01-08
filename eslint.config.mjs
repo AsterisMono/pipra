@@ -8,8 +8,9 @@ export default antfu({
     'tailwind.config.ts',
   ],
 }, {
-  files: ['**/*.ts'],
+  files: ['**/*.ts', '**/*.tsx'],
   rules: {
     'style/semi': ['error', 'always'],
+    'react/no-forward-ref': 'off',
   },
 })

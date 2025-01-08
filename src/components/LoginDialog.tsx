@@ -1,25 +1,25 @@
-import { zodResolver } from '@hookform/resolvers/zod'
-import { Label } from '@radix-ui/react-label'
-import { useForm } from 'react-hook-form'
-import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
-import { LoadingButton } from '~pipra/components/LoadingButton'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '~pipra/components/ui/dialog'
-import { Form, FormControl, FormField, FormItem, FormMessage } from '~pipra/components/ui/form'
-import { Input } from '~pipra/components/ui/input'
-import { useAccessToken, useIsAuthenticated, useLogin } from '~pipra/hooks/loginHooks'
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Label } from '@radix-ui/react-label';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+import { LoadingButton } from '~pipra/components/LoadingButton';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '~pipra/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '~pipra/components/ui/form';
+import { Input } from '~pipra/components/ui/input';
+import { useAccessToken, useIsAuthenticated, useLogin } from '~pipra/hooks/loginHooks';
 
 const loginFormSchema = z.object({
   username: z.string(),
   password: z.string(),
-})
+});
 
 export const LoginDialog: React.FC = () => {
-  const { t } = useTranslation()
+  const { t } = useTranslation();
 
-  const accessToken = useAccessToken()
-  const isAuthenticated = useIsAuthenticated()
-  const { login, isLoggingIn } = useLogin()
+  const accessToken = useAccessToken();
+  const isAuthenticated = useIsAuthenticated();
+  const { login, isLoggingIn } = useLogin();
 
   const form = useForm<z.infer<typeof loginFormSchema>>({
     resolver: zodResolver(loginFormSchema),
@@ -27,9 +27,9 @@ export const LoginDialog: React.FC = () => {
       username: '',
       password: '',
     },
-  })
+  });
   function onSubmit({ username, password }: z.infer<typeof loginFormSchema>) {
-    login(username, password)
+    login(username, password);
   }
 
   return (
@@ -84,5 +84,5 @@ export const LoginDialog: React.FC = () => {
         </Form>
       </DialogContent>
     </Dialog>
-  )
-}
+  );
+};

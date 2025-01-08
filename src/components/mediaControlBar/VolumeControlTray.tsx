@@ -1,12 +1,12 @@
-import { ListMusic, Volume2, VolumeX } from 'lucide-react'
-import { Slider } from '~pipra/components/ui/slider'
-import { Toggle } from '~pipra/components/ui/toggle'
-import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer'
-import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState'
+import { ListMusic, Volume2, VolumeX } from 'lucide-react';
+import { Slider } from '~pipra/components/ui/slider';
+import { Toggle } from '~pipra/components/ui/toggle';
+import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer';
+import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 
 function VolumeSlider() {
-  const { volume } = usePlaybackState()
-  const { setVolume } = usePlayControls()
+  const { volume } = usePlaybackState();
+  const { setVolume } = usePlayControls();
 
   return (
     <div className="flex flex-row gap-2 w-32 items-center">
@@ -20,12 +20,12 @@ function VolumeSlider() {
         step={0.01}
       />
     </div>
-  )
+  );
 }
 
 export function VolumeControlTray() {
-  const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel)
-  const isRightPanelOpen = usePipraGlobalState(state => state.isRightPanelOpen)
+  const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel);
+  const isRightPanelOpen = usePipraGlobalState(state => state.isRightPanelOpen);
   return (
     <div className="flex flex-row items-center justify-end gap-2">
       <Toggle onClick={toggleRightPanel} pressed={isRightPanelOpen}>
@@ -33,5 +33,5 @@ export function VolumeControlTray() {
       </Toggle>
       <VolumeSlider />
     </div>
-  )
+  );
 }

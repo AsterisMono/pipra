@@ -1,34 +1,34 @@
 import type {
   UniqueIdentifier,
-} from '@dnd-kit/core'
-import type { SongId } from '~pipra/types/branded'
+} from '@dnd-kit/core';
+import type { SongId } from '~pipra/types/branded';
 import {
   closestCenter,
   DndContext,
   PointerSensor,
   useSensor,
   useSensors,
-} from '@dnd-kit/core'
+} from '@dnd-kit/core';
 import {
   restrictToVerticalAxis,
-} from '@dnd-kit/modifiers'
+} from '@dnd-kit/modifiers';
 import {
   SortableContext,
   useSortable,
   verticalListSortingStrategy,
-} from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { keepPreviousData, skipToken } from '@tanstack/react-query'
-import { Play, Trash2, X } from 'lucide-react'
-import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar'
-import { Button } from '~pipra/components/ui/button'
-import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer'
-import { trpc } from '~pipra/lib/trpc'
-import { cn } from '~pipra/lib/utils'
-import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState'
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { keepPreviousData, skipToken } from '@tanstack/react-query';
+import { Play, Trash2, X } from 'lucide-react';
+import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
+import { Button } from '~pipra/components/ui/button';
+import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer';
+import { trpc } from '~pipra/lib/trpc';
+import { cn } from '~pipra/lib/utils';
+import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 
-const getQueueItemKey = (songId: SongId, index: number) => `${index}-${songId}`
-const getIndexFromKey = (key: UniqueIdentifier) => Number.parseInt(key.toString().split('-')[0])
+const getQueueItemKey = (songId: SongId, index: number) => `${index}-${songId}`;
+const getIndexFromKey = (key: UniqueIdentifier) => Number.parseInt(key.toString().split('-')[0]);
 
 function QueueItem({ songId, index }: { songId: SongId, index: number }) {
   const {
@@ -37,17 +37,17 @@ function QueueItem({ songId, index }: { songId: SongId, index: number }) {
     setNodeRef,
     transform,
     transition,
-  } = useSortable({ id: getQueueItemKey(songId, index) })
+  } = useSortable({ id: getQueueItemKey(songId, index) });
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-  }
+  };
 
   const { data } = trpc.musicRegistry.getSong.useQuery(songId ? { id: songId } : skipToken, {
     placeholderData: keepPreviousData,
-  })
-  const { remove, replaceCurrentSong } = usePlayControls()
+  });
+  const { remove, replaceCurrentSong } = usePlayControls();
   return (
     <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group" style={style}>
       <Avatar className="h-12 w-12 flex-shrink-0 relative cursor-pointer" onClick={() => replaceCurrentSong(songId)}>
@@ -65,7 +65,7 @@ function QueueItem({ songId, index }: { songId: SongId, index: number }) {
         <Trash2 />
       </Button>
     </div>
-  )
+  );
 }
 
 export function Queue({
@@ -73,20 +73,20 @@ export function Queue({
 }: {
   className?: string
 }) {
-  const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel)
-  const { queue, queueIndex, playState } = usePlaybackState()
-  const { moveInQueue } = usePlayControls()
+  const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel);
+  const { queue, queueIndex, playState } = usePlaybackState();
+  const { moveInQueue } = usePlayControls();
 
   const sensors = useSensors(
     useSensor(PointerSensor),
-  )
+  );
 
   const queueItems = queue.map((songId, queueIndex) => ({
     songId,
     queueIndex,
     key: getQueueItemKey(songId, queueIndex),
     // Don't include the current song in the queue items
-  })).slice(queueIndex + 1)
+  })).slice(queueIndex + 1);
 
   return (
     <div className={cn('px-2 py-2 flex flex-col', className)}>
@@ -114,10 +114,10 @@ export function Queue({
           modifiers={[restrictToVerticalAxis]}
           onDragEnd={({ active, over }) => {
             if (!over || active.id === over.id)
-              return
-            const activeIndex = getIndexFromKey(active.id)
-            const overIndex = getIndexFromKey(over.id)
-            moveInQueue(activeIndex, overIndex)
+              return;
+            const activeIndex = getIndexFromKey(active.id);
+            const overIndex = getIndexFromKey(over.id);
+            moveInQueue(activeIndex, overIndex);
           }}
         >
           <SortableContext
@@ -131,5 +131,5 @@ export function Queue({
         </DndContext>
       </div>
     </div>
-  )
+  );
 }

@@ -1,23 +1,23 @@
-import { useEffect, useState } from 'react'
-import { Slider } from '~pipra/components/ui/slider'
-import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer'
-import { geistMono } from '~pipra/lib/fonts'
-import { formatMmSs } from '~pipra/lib/utils'
+import { useEffect, useState } from 'react';
+import { Slider } from '~pipra/components/ui/slider';
+import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer';
+import { geistMono } from '~pipra/lib/fonts';
+import { formatMmSs } from '~pipra/lib/utils';
 
 export function AudioSeeker() {
-  const { seek } = usePlayControls()
-  const { elapsed, duration, playState } = usePlaybackState()
+  const { seek } = usePlayControls();
+  const { elapsed, duration, playState } = usePlaybackState();
 
-  const [value, setValue] = useState(0)
-  const [isDragging, setIsDragging] = useState(false)
+  const [value, setValue] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const isStopped = playState === 'stopped'
+  const isStopped = playState === 'stopped';
 
   useEffect(() => {
     if (!isDragging) {
-      setValue(elapsed)
+      setValue(elapsed);
     }
-  }, [isDragging, elapsed])
+  }, [isDragging, elapsed]);
 
   return (
     <div className="flex flex-row items-center justify-center gap-2">
@@ -41,10 +41,10 @@ export function AudioSeeker() {
                * FIXME: onValueCommit wont fire when user click on the slider
                */
               onValueChange={([draggedValue]) => {
-                setValue(draggedValue)
+                setValue(draggedValue);
               }}
               onValueCommit={([draggedValue]) => {
-                seek(draggedValue)
+                seek(draggedValue);
               }}
               max={duration}
               step={0.1}
@@ -55,5 +55,5 @@ export function AudioSeeker() {
         {isStopped ? '--:--' : formatMmSs(duration)}
       </div>
     </div>
-  )
+  );
 }

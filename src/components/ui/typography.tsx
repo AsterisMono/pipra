@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { cn } from '~pipra/lib/utils'
+import type { ReactNode } from 'react';
+import { cn } from '~pipra/lib/utils';
 
 interface TypographyProps {
   children?: ReactNode
@@ -11,7 +11,7 @@ export function P({ children, className }: TypographyProps) {
     <p className={cn('leading-7 [&:not(:first-child)]:mt-6', className)}>
       {children}
     </p>
-  )
+  );
 }
 
 export function H1({ children, className }: TypographyProps) {
@@ -24,7 +24,7 @@ export function H1({ children, className }: TypographyProps) {
     >
       {children}
     </h1>
-  )
+  );
 }
 
 export function H2({ children, className }: TypographyProps) {
@@ -37,7 +37,7 @@ export function H2({ children, className }: TypographyProps) {
     >
       {children}
     </h2>
-  )
+  );
 }
 
 export function H3({ children, className }: TypographyProps) {
@@ -50,5 +50,5 @@ export function H3({ children, className }: TypographyProps) {
     >
       {children}
     </h3>
-  )
+  );
 }

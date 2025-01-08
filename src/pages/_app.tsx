@@ -1,51 +1,51 @@
 /* eslint-disable react-refresh/only-export-components */
-import type { AppProps, AppType } from 'next/app'
-import { ThemeProvider } from 'next-themes'
-import { Geist } from 'next/font/google'
-import { useEffect } from 'react'
-import { LoginDialog } from '~pipra/components/LoginDialog'
-import { MediaControlBar } from '~pipra/components/mediaControlBar'
-import { NavBar } from '~pipra/components/navBar'
-import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector'
-import { PipraPlayer } from '~pipra/components/PipraPlayer'
-import { Library } from '~pipra/components/sidePanels/library'
-import { Queue } from '~pipra/components/sidePanels/queue'
-import { ScrollArea } from '~pipra/components/ui/scroll-area'
-import { Toaster } from '~pipra/components/ui/sonner'
-import { useInitializeClientInfo } from '~pipra/hooks/loginHooks'
-import { PlaybackActionsContext, PlaybackStateContext } from '~pipra/hooks/usePipraPlayer'
-import { trpc } from '~pipra/lib/trpc'
-import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState'
-import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState'
-import '~pipra/lib/i18n'
-import '~pipra/styles/globals.css'
+import type { AppProps, AppType } from 'next/app';
+import { ThemeProvider } from 'next-themes';
+import { Geist } from 'next/font/google';
+import { useEffect } from 'react';
+import { LoginDialog } from '~pipra/components/LoginDialog';
+import { MediaControlBar } from '~pipra/components/mediaControlBar';
+import { NavBar } from '~pipra/components/navBar';
+import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector';
+import { PipraPlayer } from '~pipra/components/PipraPlayer';
+import { Library } from '~pipra/components/sidePanels/library';
+import { Queue } from '~pipra/components/sidePanels/queue';
+import { ScrollArea } from '~pipra/components/ui/scroll-area';
+import { Toaster } from '~pipra/components/ui/sonner';
+import { useInitializeClientInfo } from '~pipra/hooks/loginHooks';
+import { PlaybackActionsContext, PlaybackStateContext } from '~pipra/hooks/usePipraPlayer';
+import { trpc } from '~pipra/lib/trpc';
+import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState';
+import '~pipra/lib/i18n';
+import '~pipra/styles/globals.css';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
   subsets: ['latin'],
-})
+});
 
 const App: AppType = ({ Component, pageProps }: AppProps) => {
-  const initializeClientInfo = useInitializeClientInfo()
+  const initializeClientInfo = useInitializeClientInfo();
 
   useEffect(() => {
-    initializeClientInfo()
+    initializeClientInfo();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, []);
 
-  const isRightPanelOpen = usePipraGlobalState(state => state.isRightPanelOpen)
+  const isRightPanelOpen = usePipraGlobalState(state => state.isRightPanelOpen);
 
   /**
    * Performance is very, very bad.
    * This causes the whole app to re-render every second.
    * TODO: Fix this.
    */
-  const playbackStateStore = useLocalPlaybackStateStore()
+  const playbackStateStore = useLocalPlaybackStateStore();
 
   return (
     <ThemeProvider defaultTheme="dark" attribute="class">
-      <PlaybackStateContext.Provider value={playbackStateStore}>
-        <PlaybackActionsContext.Provider value={playbackStateStore}>
+      <PlaybackStateContext value={playbackStateStore}>
+        <PlaybackActionsContext value={playbackStateStore}>
           <main className={geistSans.className}>
             <LoginDialog />
             <PipraNetworkConnector />
@@ -80,10 +80,10 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
               <MediaControlBar className="col-span-full" />
             </div>
           </main>
-        </PlaybackActionsContext.Provider>
-      </PlaybackStateContext.Provider>
+        </PlaybackActionsContext>
+      </PlaybackStateContext>
     </ThemeProvider>
-  )
-}
+  );
+};
 
-export default trpc.withTRPC(App)
+export default trpc.withTRPC(App);

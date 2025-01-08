@@ -1,10 +1,10 @@
-import { ListEnd, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react'
-import { Button } from '~pipra/components/ui/button'
-import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer'
+import { ListEnd, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
+import { Button } from '~pipra/components/ui/button';
+import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer';
 
 export function PlayControlButton() {
-  const { togglePlayPause, next, prev, toggleRepeat, shuffleQueue } = usePlayControls()
-  const { playState, queueIndex, repeat } = usePlaybackState()
+  const { togglePlayPause, next, prev, toggleRepeat, shuffleQueue } = usePlayControls();
+  const { playState, queueIndex, repeat } = usePlaybackState();
 
   return (
     <div className="flex flex-row items-center justify-center gap-2">
@@ -32,5 +32,5 @@ export function PlayControlButton() {
         }
       </Button>
     </div>
-  )
+  );
 }

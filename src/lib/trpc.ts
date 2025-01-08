@@ -4,6 +4,7 @@ import type { PipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 import type { AppRouter } from '~pipra/server/routers/_app';
 import {
   httpBatchLink,
+  loggerLink,
   retryLink,
   splitLink,
   unstable_httpSubscriptionLink,
@@ -42,12 +43,12 @@ export const trpc = createTRPCNext<AppRouter>({
   config() {
     return {
       links: [
-        // loggerLink({
-        //   enabled: opts =>
-        //     (process.env.NODE_ENV === 'development'
-        //       && typeof window !== 'undefined')
-        //     || (opts.direction === 'down' && opts.result instanceof Error),
-        // }),
+        loggerLink({
+          enabled: opts =>
+            (process.env.NODE_ENV === 'development'
+              && typeof window !== 'undefined')
+            || (opts.direction === 'down' && opts.result instanceof Error),
+        }),
         splitLink({
           condition: op => op.type === 'subscription',
           true: [

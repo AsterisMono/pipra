@@ -1,9 +1,9 @@
 /* eslint-disable no-console */
-import { isNil } from 'lodash-es'
-import { useEffect } from 'react'
-import { useShallow } from 'zustand/react/shallow'
-import { useHowlerPlayer } from '~pipra/hooks/useHowlerPlayer'
-import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState'
+import { isNil } from 'lodash-es';
+import { useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { useHowlerPlayer } from '~pipra/hooks/useHowlerPlayer';
+import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState';
 
 export function PipraPlayer() {
   const {
@@ -18,7 +18,7 @@ export function PipraPlayer() {
     isReady: audioPlayerIsReady,
     setVolume: setAudioPlayerVolume,
     getPosition: getAudioPlayerPosition,
-  } = useHowlerPlayer()
+  } = useHowlerPlayer();
   const {
     queue,
     queueIndex,
@@ -37,28 +37,28 @@ export function PipraPlayer() {
     reportSeekFullfilled: state.reportSeekFullfilled,
     volume: state.volume,
     playState: state.playState,
-  })))
+  })));
 
   /**
    * The effects are ordered.
    * Do not change the order of these unless you know what you're doing!
    */
-  const currentSongId = queue[queueIndex]
+  const currentSongId = queue[queueIndex];
   useEffect(() => {
     if (currentSongId) {
-      console.log('[Effect 1] Loading song', currentSongId)
-      load(currentSongId)
+      console.log('[Effect 1] Loading song', currentSongId);
+      load(currentSongId);
     }
-    return unload
-  }, [load, unload, currentSongId])
+    return unload;
+  }, [load, unload, currentSongId]);
 
   useEffect(() => {
     if (audioPlayerIsReady && !isNil(seekTo)) {
-      console.log('[Effect 2] Seeked to: ', seekTo)
-      seek(seekTo)
-      reportSeekFullfilled()
+      console.log('[Effect 2] Seeked to: ', seekTo);
+      seek(seekTo);
+      reportSeekFullfilled();
     }
-  }, [audioPlayerIsReady, seek, seekTo, reportSeekFullfilled])
+  }, [audioPlayerIsReady, seek, seekTo, reportSeekFullfilled]);
 
   /**
    * The set-volume effect needs to fire before the player starts playing
@@ -66,47 +66,47 @@ export function PipraPlayer() {
    */
   useEffect(() => {
     if (audioPlayerIsReady) {
-      console.log('[Effect 3] Setting audio player volume to: ', volume)
-      setAudioPlayerVolume(volume)
+      console.log('[Effect 3] Setting audio player volume to: ', volume);
+      setAudioPlayerVolume(volume);
     }
-  }, [audioPlayerIsReady, volume, setAudioPlayerVolume])
+  }, [audioPlayerIsReady, volume, setAudioPlayerVolume]);
 
   useEffect(() => {
     if (audioPlayerIsReady) {
       if (playState === 'playing' && !audioPlayerIsPlaying) {
-        console.log('[Effect 4] Playing')
-        play()
+        console.log('[Effect 4] Playing');
+        play();
       }
       else if (playState === 'paused' && audioPlayerIsPlaying) {
-        console.log('[Effect 4] Pausing')
-        pause()
+        console.log('[Effect 4] Pausing');
+        pause();
       }
       else if (playState === 'stopped' && audioPlayerIsPlaying) {
-        console.log('[Effect 4] Stopping')
-        stop()
+        console.log('[Effect 4] Stopping');
+        stop();
       }
     }
-  }, [pause, play, stop, playState, audioPlayerIsReady, audioPlayerIsPlaying])
+  }, [pause, play, stop, playState, audioPlayerIsReady, audioPlayerIsPlaying]);
 
   useEffect(() => {
     if (audioPlayerIsReady && duration) {
-      console.log('[Effect 5] Duration reported: ', duration)
-      reportDuration(duration)
+      console.log('[Effect 5] Duration reported: ', duration);
+      reportDuration(duration);
     }
-  }, [duration, reportDuration, audioPlayerIsReady])
+  }, [duration, reportDuration, audioPlayerIsReady]);
 
   useEffect(() => {
     if (audioPlayerIsReady && audioPlayerIsPlaying) {
-      console.log('[Effect 6] Starting elapsed time reporting')
-      reportElapsed(getAudioPlayerPosition())
+      console.log('[Effect 6] Starting elapsed time reporting');
+      reportElapsed(getAudioPlayerPosition());
       const timer = setInterval(() => {
-        const position = getAudioPlayerPosition()
-        console.log('[Effect 6] Elapsed time reported: ', position)
-        reportElapsed(position)
-      }, 1000)
-      return () => clearInterval(timer)
+        const position = getAudioPlayerPosition();
+        console.log('[Effect 6] Elapsed time reported: ', position);
+        reportElapsed(position);
+      }, 1000);
+      return () => clearInterval(timer);
     }
-  }, [getAudioPlayerPosition, reportElapsed, audioPlayerIsReady, audioPlayerIsPlaying])
+  }, [getAudioPlayerPosition, reportElapsed, audioPlayerIsReady, audioPlayerIsPlaying]);
 
-  return <></>
+  return <></>;
 }

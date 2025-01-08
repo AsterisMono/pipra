@@ -1,7 +1,7 @@
-import * as SliderPrimitive from '@radix-ui/react-slider'
-import * as React from 'react'
+import * as SliderPrimitive from '@radix-ui/react-slider';
+import * as React from 'react';
 
-import { cn } from '~pipra/lib/utils'
+import { cn } from '~pipra/lib/utils';
 
 const Slider = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
@@ -9,7 +9,7 @@ const Slider = React.forwardRef<
     onThumbDrag?: (isDragging: boolean) => void
   }
 >(({ className, onThumbDrag, ...props }, ref) => {
-        const [isMouseOver, setIsMouseOver] = React.useState(false)
+        const [isMouseOver, setIsMouseOver] = React.useState(false);
         return (
           <SliderPrimitive.Root
             ref={ref}
@@ -33,9 +33,9 @@ const Slider = React.forwardRef<
               onPointerUp={() => onThumbDrag?.(false)}
             />
           </SliderPrimitive.Root>
-        )
+        );
       },
-      )
-Slider.displayName = SliderPrimitive.Root.displayName
+      );
+Slider.displayName = SliderPrimitive.Root.displayName;
 
-export { Slider }
+export { Slider };

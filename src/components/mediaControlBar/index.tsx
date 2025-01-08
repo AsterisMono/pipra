@@ -1,8 +1,8 @@
-import { AudioSeeker } from '~pipra/components/mediaControlBar/AudioSeeker'
-import { ContentInfo } from '~pipra/components/mediaControlBar/ContentInfo'
-import { PlayControlButton } from '~pipra/components/mediaControlBar/PlayControlButton'
-import { VolumeControlTray } from '~pipra/components/mediaControlBar/VolumeControlTray'
-import { cn } from '~pipra/lib/utils'
+import { AudioSeeker } from '~pipra/components/mediaControlBar/AudioSeeker';
+import { ContentInfo } from '~pipra/components/mediaControlBar/ContentInfo';
+import { PlayControlButton } from '~pipra/components/mediaControlBar/PlayControlButton';
+import { VolumeControlTray } from '~pipra/components/mediaControlBar/VolumeControlTray';
+import { cn } from '~pipra/lib/utils';
 
 export function MediaControlBar({ className }: { className?: string }) {
   return (
@@ -18,5 +18,5 @@ export function MediaControlBar({ className }: { className?: string }) {
         <VolumeControlTray />
       </div>
     </div>
-  )
+  );
 }
