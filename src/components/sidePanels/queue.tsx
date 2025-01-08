@@ -23,7 +23,7 @@ import { memo, Suspense } from 'react';
 import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
 import { Button } from '~pipra/components/ui/button';
 import { Skeleton } from '~pipra/components/ui/skeleton';
-import { usePlaybackState, usePlayControls } from '~pipra/hooks/usePipraPlayer';
+import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
@@ -43,7 +43,8 @@ const QueueItem = memo(({ songId, index, renderKey }: { songId: SongId, index: n
   };
 
   const [data] = trpc.musicRegistry.getSong.useSuspenseQuery({ id: songId });
-  const { remove, replaceCurrentSong } = usePlayControls();
+  const remove = usePlaybackState(state => state.remove);
+  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
 
   return (
     <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group hover:z-10" style={style}>
@@ -83,8 +84,10 @@ export function Queue({
   className?: string
 }) {
   const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel);
-  const { queue, queueIndex, playState } = usePlaybackState();
-  const { moveInQueue } = usePlayControls();
+  const queue = usePlaybackState(state => state.queue);
+  const queueIndex = usePlaybackState(state => state.queueIndex);
+  const playState = usePlaybackState(state => state.playState);
+  const moveInQueue = usePlaybackState(state => state.moveInQueue);
 
   const sensors = useSensors(
     useSensor(PointerSensor),

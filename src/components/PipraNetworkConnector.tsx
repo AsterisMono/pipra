@@ -6,10 +6,10 @@ import { toast } from 'sonner';
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants';
 import { useClientInfo, useIsAuthenticated } from '~pipra/hooks/loginHooks';
 import { useSetPipraNetworkStatus } from '~pipra/hooks/pipraNetwork';
+import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { useOutgoingMessageState } from '~pipra/lib/zustandStores/outgoingMessageState';
-import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState';
 
 export type PipraNetworkStatus = 'inactive' | 'connecting' | 'active' | 'error';
 
@@ -28,8 +28,8 @@ export const PipraNetworkConnector: React.FC = () => {
   const shouldConnect = isAuthenticated && !isNil(clientId);
   const input = useMemo(() => shouldConnect ? { clientId, clientName } : skipToken, [clientId, clientName, shouldConnect]);
 
-  const replaceCurrentSong = useLocalPlaybackStateStore(state => state.replaceCurrentSong);
-  const setNewState = useLocalPlaybackStateStore(state => state.setNewState);
+  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
+  const setNewState = usePlaybackState(state => state.setNewState);
 
   const { mutate: sendMessageToClient } = trpc.pipraNetwork.sendMessageToClient.useMutation();
   const { ack } = useOutgoingMessageState();

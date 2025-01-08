@@ -1,4 +1,4 @@
-import type { PlaybackState } from '~pipra/lib/zustandStores/playbackState';
+import type { PlaybackState } from '~pipra/lib/zustandStores/playbackState/schema';
 import type { ClientId, EventId, SongId } from '~pipra/types/branded';
 import { z } from 'zod';
 import { isUuid } from '~pipra/types/branded';

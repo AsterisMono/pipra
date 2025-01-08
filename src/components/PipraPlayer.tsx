@@ -1,9 +1,9 @@
 /* eslint-disable no-console */
 import { isNil } from 'lodash-es';
 import { useEffect } from 'react';
-import { useShallow } from 'zustand/react/shallow';
 import { useHowlerPlayer } from '~pipra/hooks/useHowlerPlayer';
-import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState';
+import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
+import { nowPlayingSelector } from '~pipra/lib/zustandStores/playbackState/selectors';
 
 export function PipraPlayer() {
   const {
@@ -19,32 +19,20 @@ export function PipraPlayer() {
     setVolume: setAudioPlayerVolume,
     getPosition: getAudioPlayerPosition,
   } = useHowlerPlayer();
-  const {
-    queue,
-    queueIndex,
-    reportDuration,
-    reportElapsed,
-    seekTo,
-    reportSeekFullfilled,
-    volume,
-    playState,
-  } = useLocalPlaybackStateStore(useShallow(state => ({
-    queue: state.queue,
-    queueIndex: state.queueIndex,
-    reportDuration: state.reportDuration,
-    reportElapsed: state.reportElapsed,
-    seekTo: state.seekTo,
-    reportSeekFullfilled: state.reportSeekFullfilled,
-    volume: state.volume,
-    playState: state.playState,
-  })));
+
+  const playState = usePlaybackState(state => state.playState);
+  const reportDuration = usePlaybackState(state => state.reportDuration);
+  const reportElapsed = usePlaybackState(state => state.reportElapsed);
+  const seekTo = usePlaybackState(state => state.seekTo);
+  const reportSeekFullfilled = usePlaybackState(state => state.reportSeekFullfilled);
+  const volume = usePlaybackState(state => state.volume);
+  const nowPlayingSong = usePlaybackState(nowPlayingSelector);
 
   /**
    * The effects are ordered.
    * Do not change the order of these unless you know what you're doing!
    */
-  // FIXME: 0108
-  const currentSongId = queue[queueIndex]?.songId;
+  const currentSongId = nowPlayingSong?.songId;
   useEffect(() => {
     if (currentSongId) {
       console.log('[Effect 1] Loading song', currentSongId);

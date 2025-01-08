@@ -10,10 +10,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra
 import { H1, H2, P } from '~pipra/components/ui/typography';
 import { useLogout } from '~pipra/hooks/loginHooks';
 import { usePipraNetworkStatus } from '~pipra/hooks/pipraNetwork';
+import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
-import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState';
+import { wholeStateSelector } from '~pipra/lib/zustandStores/playbackState/selectors';
 import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export default function DebugPage() {
@@ -26,8 +27,13 @@ export default function DebugPage() {
   const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation();
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 
-  const playbackState = useLocalPlaybackStateStore();
-  const { queue, queueIndex, replaceCurrentSong, append, remove, setNewState } = playbackState;
+  const queue = usePlaybackState(state => state.queue);
+  const queueIndex = usePlaybackState(state => state.queueIndex);
+  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
+  const append = usePlaybackState(state => state.append);
+  const remove = usePlaybackState(state => state.remove);
+  const setNewState = usePlaybackState(state => state.setNewState);
+  const playbackState = usePlaybackState(wholeStateSelector);
 
   const thisClientId = usePipraSessionState(state => state.clientId);
 

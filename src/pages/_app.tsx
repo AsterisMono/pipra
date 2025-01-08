@@ -8,15 +8,14 @@ import { MediaControlBar } from '~pipra/components/mediaControlBar';
 import { NavBar } from '~pipra/components/navBar';
 import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector';
 import { PipraPlayer } from '~pipra/components/PipraPlayer';
+import PlaybackStoreProvider from '~pipra/components/PlaybackStoreProvider';
 import { Library } from '~pipra/components/sidePanels/library';
 import { Queue } from '~pipra/components/sidePanels/queue';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { Toaster } from '~pipra/components/ui/sonner';
 import { useInitializeClientInfo } from '~pipra/hooks/loginHooks';
-import { PlaybackActionsContext, PlaybackStateContext } from '~pipra/hooks/usePipraPlayer';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
-import { useLocalPlaybackStateStore } from '~pipra/lib/zustandStores/playbackState';
 import '~pipra/lib/i18n';
 import '~pipra/styles/globals.css';
 
@@ -35,53 +34,44 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
 
   const isRightPanelOpen = usePipraGlobalState(state => state.isRightPanelOpen);
 
-  /**
-   * Performance is very, very bad.
-   * This causes the whole app to re-render every second.
-   * TODO: Fix this.
-   */
-  const playbackStateStore = useLocalPlaybackStateStore();
-
   return (
     <ThemeProvider defaultTheme="dark" attribute="class">
-      <PlaybackStateContext value={playbackStateStore}>
-        <PlaybackActionsContext value={playbackStateStore}>
-          <main className={geistSans.className}>
-            <LoginDialog />
-            <PipraNetworkConnector />
-            <PipraPlayer />
-            <Toaster
-              position="top-right"
-              toastOptions={{
-                style: {
-                  top: '48px',
-                },
-              }}
-            />
-            <div
-              className="grid h-screen w-screen gap-2 p-2"
-              style={{
-                gridTemplateColumns: 'auto 1fr auto',
-                gridTemplateRows: '48px 1fr 72px',
-              }}
-            >
-              <NavBar className="col-span-full" />
-              <ScrollArea className="bg-[#121212] rounded-lg col-start-1 col-span-1 xl:w-[420px] lg:w-[280px]">
-                <Library />
+      <LoginDialog />
+      <PipraNetworkConnector />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            top: '48px',
+          },
+        }}
+      />
+      <PlaybackStoreProvider clientId="local">
+        <PipraPlayer />
+        <main className={geistSans.className}>
+          <div
+            className="grid h-screen w-screen gap-2 p-2"
+            style={{
+              gridTemplateColumns: 'auto 1fr auto',
+              gridTemplateRows: '48px 1fr 72px',
+            }}
+          >
+            <NavBar className="col-span-full" />
+            <ScrollArea className="bg-[#121212] rounded-lg col-start-1 col-span-1 xl:w-[420px] lg:w-[280px]">
+              <Library />
+            </ScrollArea>
+            <ScrollArea className="bg-[#121212] rounded-lg col-start-2">
+              <Component {...pageProps} />
+            </ScrollArea>
+            {isRightPanelOpen && (
+              <ScrollArea className="bg-[#121212] rounded-lg col-start-3 col-span-1 xl:w-[420px] lg:w-[280px]">
+                <Queue />
               </ScrollArea>
-              <ScrollArea className="bg-[#121212] rounded-lg col-start-2">
-                <Component {...pageProps} />
-              </ScrollArea>
-              {isRightPanelOpen && (
-                <ScrollArea className="bg-[#121212] rounded-lg col-start-3 col-span-1 xl:w-[420px] lg:w-[280px]">
-                  <Queue />
-                </ScrollArea>
-              )}
-              <MediaControlBar className="col-span-full" />
-            </div>
-          </main>
-        </PlaybackActionsContext>
-      </PlaybackStateContext>
+            )}
+            <MediaControlBar className="col-span-full" />
+          </div>
+        </main>
+      </PlaybackStoreProvider>
     </ThemeProvider>
   );
 };

@@ -1,0 +1,67 @@
+import { z } from 'zod';
+import { isUuid, type SongId, type Uuid } from '~pipra/types/branded';
+
+const NowPlayingStateSchema = z.object({
+  playState: z.enum(['playing', 'paused', 'stopped']),
+  queue: z.array(z.object({
+    songId: z.custom<SongId>(isUuid),
+    renderKey: z.custom<Uuid>(isUuid),
+  })),
+  queueIndex: z.number(),
+  repeat: z.enum(['none', 'all', 'one']),
+});
+
+export type NowPlayingState = z.infer<typeof NowPlayingStateSchema>;
+const AudioProgressStateSchema = z.object({
+  elapsed: z.number(),
+  duration: z.number(),
+  seekTo: z.number().optional(),
+});
+
+export type AudioProgressState = z.infer<typeof AudioProgressStateSchema>;
+const VolumeStateSchema = z.object({
+  volume: z.number().min(0).max(1),
+});
+
+export type VolumeState = z.infer<typeof VolumeStateSchema>;
+
+export const PlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema).and(VolumeStateSchema);
+
+export type PlaybackState = z.infer<typeof PlaybackStateSchema>;
+
+export interface PlayControlActions {
+  play: () => void
+  pause: () => void
+  stop: () => void
+  togglePlayPause: () => void
+  seek: (seekTo: number) => void
+  next: () => void
+  prev: () => void
+  toggleRepeat: () => void
+  shuffleQueue: () => void
+}
+
+export interface QueueActions {
+  jump: (index: number) => void
+  moveInQueue: (from: number, to: number) => void
+  replaceQueue: (newQueue: SongId[], resetIndex?: number) => void
+  replaceCurrentSong: (songId: SongId) => void
+  append: (songId: SongId) => void
+  remove: (index: number) => void
+}
+
+export interface VolumeActions {
+  setVolume: (volume: number) => void
+}
+
+export interface InternalActions {
+  detachElapsed: () => void
+  reportDuration: (duration: number) => void
+  reportElapsed: (elapsed: number) => void
+  reportSeekFullfilled: () => void
+  setNewState: (newState: PlaybackState) => void
+}
+
+export type PlaybackActions = PlayControlActions & QueueActions & VolumeActions;
+
+export type PlaybackStore = PlaybackState & PlaybackActions & InternalActions;
