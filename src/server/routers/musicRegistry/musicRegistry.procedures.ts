@@ -45,7 +45,7 @@ export const getSong = protectedProcedure
 export const querySongs = protectedProcedure
   .input(z.object({
     query: z.custom<
-      Pick<Prisma.SongFindManyArgs, 'where' | 'include' | 'orderBy' | 'select'>
+      Pick<Prisma.SongFindManyArgs, 'where' | 'orderBy' | 'select'>
     >().nullish(),
     limit: z.number().min(1).max(100).default(10),
     cursor: z.custom<SongId>(isUuid).nullish(),
@@ -59,6 +59,10 @@ export const querySongs = protectedProcedure
     const songs = await prisma.song.findMany({
       take: limit + 1,
       cursor: cursor ? { id: cursor } : undefined,
+      include: {
+        artists: true,
+        album: true,
+      },
       ...input.query,
     }).then(songs => songs.map(song => SongOutputSchema.parse(song)));
 

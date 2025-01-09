@@ -19,9 +19,8 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { isNil } from 'lodash-es';
-import { Play, Trash2, X } from 'lucide-react';
-import { memo } from 'react';
-import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
+import { Trash2, X } from 'lucide-react';
+import { Song } from '~pipra/components/Song';
 import { Button } from '~pipra/components/ui/button';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
@@ -41,7 +40,7 @@ function QueueItemSkeleton() {
   );
 }
 
-export const QueueItem = memo(({ songId, index, renderKey }: { songId: SongId, index: number, renderKey: UniqueIdentifier }) => {
+export function QueueItem({ songId, index, renderKey }: { songId: SongId, index: number, renderKey: UniqueIdentifier }) {
   const {
     attributes,
     listeners,
@@ -51,35 +50,26 @@ export const QueueItem = memo(({ songId, index, renderKey }: { songId: SongId, i
   } = useSortable({ id: renderKey });
 
   const style = {
-    transform: CSS.Transform.toString(transform),
+    // https://github.com/clauderic/dnd-kit/issues/817
+    transform: CSS.Translate.toString(transform),
     transition,
   };
 
   const { data, isLoading } = trpc.musicRegistry.getSong.useQuery({ id: songId });
+
   const remove = usePlaybackState(state => state.remove);
-  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
 
   return (isLoading || isNil(data))
     ? <QueueItemSkeleton />
     : (
-        <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group hover:z-10" style={style}>
-          <Avatar className="h-12 w-12 flex-shrink-0 relative cursor-pointer" onClick={() => replaceCurrentSong(songId)}>
-            <SongCoverImage songId={data.id} />
-            <AvatarFallback>{data.title.charAt(0)}</AvatarFallback>
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center">
-              <Play className="w-6 h-6 text-white" />
-            </div>
-          </Avatar>
-          <div className="flex-1 min-w-0 flex flex-col" ref={setNodeRef} {...attributes} {...listeners}>
-            <div className="text-base truncate">{data.title}</div>
-            <div className="text-sm text-muted-foreground truncate">{data.artists.map(artist => artist.name).join(', ')}</div>
-          </div>
-          <Button variant="ghost" size="icon" className="flex-shrink-0 ml-auto opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
+        <div className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container" style={style}>
+          <Song song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
+          <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
             <Trash2 />
           </Button>
         </div>
       );
-}, (prevProps, nextProps) => prevProps.songId === nextProps.songId);
+}
 
 export function Queue({
   className,
@@ -134,8 +124,8 @@ export function Queue({
             items={queueItems.map(item => item.renderKey)}
             strategy={verticalListSortingStrategy}
           >
-            {queueItems.map(({ songId, renderKey }) => (
-              <QueueItem key={renderKey} songId={songId} index={queueIndex} renderKey={renderKey} />
+            {queueItems.map(({ songId, renderKey }, index) => (
+              <QueueItem key={renderKey} songId={songId} index={index} renderKey={renderKey} />
             )).slice(playState === 'stopped' ? queueIndex : queueIndex + 1)}
           </SortableContext>
         </DndContext>
