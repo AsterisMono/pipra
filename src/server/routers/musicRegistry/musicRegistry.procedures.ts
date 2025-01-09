@@ -47,11 +47,14 @@ export const querySongs = protectedProcedure
     query: z.custom<
       Pick<Prisma.SongFindManyArgs, 'where' | 'orderBy' | 'select'>
     >().nullish(),
-    limit: z.number().min(1).max(100).default(10),
+    // TODO: Figure out how to remove this limit
+    limit: z.number().min(1).max(1000).default(10),
     cursor: z.custom<SongId>(isUuid).nullish(),
   }))
   .output(z.object({
     items: z.array(SongOutputSchema),
+    totalCount: z.number(),
+    totalLength: z.number(),
     nextCursor: z.custom<SongId>(isUuid).nullish(),
   }))
   .query(async ({ input }) => {
@@ -66,6 +69,18 @@ export const querySongs = protectedProcedure
       ...input.query,
     }).then(songs => songs.map(song => SongOutputSchema.parse(song)));
 
+    const total = await prisma.song.aggregate({
+      _sum: {
+        length: true,
+      },
+      _count: {
+        id: true,
+      },
+      where: {
+        ...input.query?.where,
+      },
+    });
+
     let nextCursor: typeof cursor;
     if (songs.length > limit) {
       const nextItem = songs.pop();
@@ -75,6 +90,8 @@ export const querySongs = protectedProcedure
     return {
       items: songs,
       nextCursor,
+      totalCount: total._count.id,
+      totalLength: total._sum.length!,
     };
   });
 

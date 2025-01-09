@@ -110,11 +110,16 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
       }
       nextState.queue.splice(to, 0, nextState.queue.splice(from, 1)[0]);
     }),
-    replaceQueue: (newQueue: SongId[], resetIndex?: number) => set((nextState) => {
-      nextState.queue = newQueue.map(songId => ({ songId, renderKey: uuidv4() as Uuid }));
-      if (resetIndex)
-        nextState.queueIndex = resetIndex;
-    }),
+    replaceQueue: (newQueue: SongId[], resetIndex?: number) => {
+      const state = get();
+      set((nextState) => {
+        nextState.queue = newQueue.map(songId => ({ songId, renderKey: uuidv4() as Uuid }));
+        nextState.queueIndex = resetIndex ?? 0;
+        nextState.elapsed = 0;
+        nextState.seekTo = 0;
+      });
+      state.play();
+    },
     replaceCurrentSong: (id: SongId) => {
       const playback = get();
       set((nextState) => {

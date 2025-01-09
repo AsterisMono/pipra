@@ -1,8 +1,10 @@
 import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
-import { useEffect } from 'react';
+import { Play } from 'lucide-react';
+import { useCallback, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Song } from '~pipra/components/Song';
 import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
+import { Button } from '~pipra/components/ui/button';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '~pipra/components/ui/table';
 import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
@@ -62,6 +64,8 @@ export default function SongsPage() {
 
   const { ref, inView } = useInView();
 
+  const replaceQueue = usePlaybackState(state => state.replaceQueue);
+
   useEffect(() => {
     if (inView) {
       fetchNextPage();
@@ -78,6 +82,20 @@ export default function SongsPage() {
     </Avatar>
   );
 
+  const utils = trpc.useUtils();
+
+  const playAll = useCallback(async () => {
+    const ids = await utils.musicRegistry.querySongs.fetch({
+      query: {
+        orderBy: {
+          createdAt: 'desc',
+        },
+      },
+      limit: 1000,
+    });
+    replaceQueue(ids.items.map(song => song.id));
+  }, [utils.musicRegistry.querySongs, replaceQueue]);
+
   return (
     <div className="pb-8">
       {/* Header */}
@@ -89,9 +107,24 @@ export default function SongsPage() {
               : [0, 1, 2, 3].map(i => songCover(i))
             : <Skeleton className="h-48 w-48 rounded-sm" />}
         </div>
-        <div className="flex flex-col justify-end gap-1">
+        <div className="flex flex-col justify-end gap-2 mb-2">
           <div className="text-6xl font-bold">All Songs</div>
-          <div className="text-sm text-muted-foreground mb-4">31 Items • 1 hr 32 min</div>
+          <div className="flex flex-row gap-4 items-center">
+            <Button variant="default" className="rounded-full w-8 h-8" onClick={playAll}>
+              <Play size={16} />
+            </Button>
+            {data
+              ? (
+                  <div className="text-sm text-muted-foreground tracking-wide">
+                    {data.pages[0].totalCount}
+                    {' '}
+                    Items •
+                    {' '}
+                    {formatMmSs(data.pages[0].totalLength)}
+                  </div>
+                )
+              : <Skeleton className="h-4 w-16" />}
+          </div>
         </div>
       </div>
 
