@@ -22,10 +22,6 @@ export default function DebugPage() {
       orderBy: {
         createdAt: 'desc',
       },
-      include: {
-        artists: true,
-        album: true,
-      },
     },
     limit: 10,
   }, {
