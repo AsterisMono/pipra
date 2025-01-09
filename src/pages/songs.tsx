@@ -23,7 +23,7 @@ export default function SongsPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex flex-row gap-4 px-6 py-6">
+      <div className="flex flex-row gap-4 px-6 pt-6 pb-4">
         <Avatar className="h-48 w-48 rounded-md">
           <AvatarImage src="http://localhost:3000/api/song/34e49652-fac2-41c9-8bf0-2433e4e43415/coverImage" />
           <AvatarFallback>CN</AvatarFallback>
