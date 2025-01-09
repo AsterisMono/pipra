@@ -95,7 +95,11 @@ export function useHtml5Player({ next }: { next: () => void }) {
 
   useEffect(() => {
     const audio = audioRef.current;
-    const bufferedListener = () => setBuffered(audio!.buffered.end(audio!.buffered.length - 1));
+    const bufferedListener = () => {
+      if (audio!.buffered.length > 0) {
+        setBuffered(audio!.buffered.end(audio!.buffered.length - 1));
+      }
+    };
     audio!.addEventListener('progress', bufferedListener);
     return () => {
       audio!.removeEventListener('progress', bufferedListener);
