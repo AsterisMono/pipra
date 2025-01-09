@@ -15,6 +15,8 @@ export function PipraPlayer() {
   const nowPlayingSong = useLocalPlaybackState(nowPlayingSelector);
   const next = useLocalPlaybackState(state => state.next);
   const reportBuffered = useLocalPlaybackState(state => state.reportBuffered);
+  const reportIsWaiting = useLocalPlaybackState(state => state.reportIsWaiting);
+  const reportIsErrored = useLocalPlaybackState(state => state.reportIsErrored);
 
   const {
     load,
@@ -29,6 +31,8 @@ export function PipraPlayer() {
     isReady: audioPlayerIsReady,
     setVolume: setAudioPlayerVolume,
     getPosition: getAudioPlayerPosition,
+    isWaiting,
+    isErrored,
   } = useHtml5Player({ next });
 
   /**
@@ -106,6 +110,20 @@ export function PipraPlayer() {
       reportBuffered(buffered);
     }
   }, [buffered, reportBuffered, audioPlayerIsReady]);
+
+  useEffect(() => {
+    if (audioPlayerIsReady) {
+      console.log('[Effect 8] Is waiting reported: ', isWaiting);
+      reportIsWaiting(isWaiting);
+    }
+  }, [isWaiting, reportIsWaiting, audioPlayerIsReady]);
+
+  useEffect(() => {
+    if (audioPlayerIsReady) {
+      console.log('[Effect 9] Is errored reported: ', isErrored);
+      reportIsErrored(isErrored);
+    }
+  }, [isErrored, reportIsErrored, audioPlayerIsReady]);
 
   return <></>;
 }

@@ -1,4 +1,5 @@
 import type { StateCreator } from 'zustand';
+import type { PlaybackStore, SerializablePlaybackState } from '~pipra/lib/zustandStores/playbackState/schema';
 import type { ClientId, SongId, Uuid } from '~pipra/types/branded';
 import shuffle from 'lodash-es/shuffle';
 import { createContext } from 'react';
@@ -7,14 +8,14 @@ import { v4 as uuidv4 } from 'uuid';
 import { createStore } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
-import { DontPersist, type PlaybackState, type PlaybackStore } from '~pipra/lib/zustandStores/playbackState/schema';
+import { SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 
 /**
  * Create store dynamically and store it in some context.
  *
  * https://tkdodo.eu/blog/zustand-and-react-context
  */
-const ehpemeralPlaybackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', never]]>
+const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', never]]>
   = immer<PlaybackStore>((set, get) => ({
     queue: [],
     queueIndex: 0,
@@ -30,6 +31,8 @@ const ehpemeralPlaybackStateCreator: StateCreator<PlaybackStore, [], [['zustand/
      */
     elapsed: 0,
     buffered: 0,
+    isWaiting: false,
+    isErrored: false,
     seekTo: undefined,
     /**
      * On app load/state override, we have only the 'elapsed' state
@@ -186,18 +189,33 @@ const ehpemeralPlaybackStateCreator: StateCreator<PlaybackStore, [], [['zustand/
     reportBuffered: (buffered: number) => set((nextState) => {
       nextState.buffered = buffered;
     }),
-    setNewState: (newState: PlaybackState) => {
+    reportIsWaiting: (isWaiting: boolean) => set((nextState) => {
+      nextState.isWaiting = isWaiting;
+    }),
+    reportIsErrored: (isErrored: boolean) => set((nextState) => {
+      nextState.isErrored = isErrored;
+    }),
+    setNewState: (newState: SerializablePlaybackState) => {
+      const result = SerializablePlaybackStateSchema.safeParse(newState);
+      if (!result.success) {
+        // TODO: Log error
+        throw new Error('Invalid state');
+      }
       const state = get();
       set((nextState) => {
         Object.assign(nextState, newState);
       });
       state.detachElapsed();
     },
+    getSerializableState: () => {
+      const state = get();
+      return SerializablePlaybackStateSchema.parse(state);
+    },
   }));
 
 export function createPlaybackStore(isLocal: boolean) {
   return isLocal
-    ? createStore(persist(ehpemeralPlaybackStateCreator, {
+    ? createStore(persist(playbackStateCreator, {
         name: 'pipra-playback',
         onRehydrateStorage: (state) => {
         /**
@@ -211,11 +229,9 @@ export function createPlaybackStore(isLocal: boolean) {
             state.pause();
           };
         },
-        partialize: state => Object.fromEntries(
-          Object.entries(state).filter(([key]) => !DontPersist.includes(key as keyof PlaybackState)),
-        ),
+        partialize: state => SerializablePlaybackStateSchema.parse(state),
       }))
-    : createStore(ehpemeralPlaybackStateCreator);
+    : createStore(playbackStateCreator);
 }
 
 export const PlaybackStoreContext = createContext(createPlaybackStore(true));

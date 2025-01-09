@@ -1,6 +1,6 @@
 import type { SongId } from '~pipra/types/branded';
 import { AirplayIcon, Play, PlayIcon, PlusIcon, Share, Trash2Icon } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/po
 import { Textarea } from '~pipra/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip';
 import { H1, H2, P } from '~pipra/components/ui/typography';
-import { getLocalPlaybackStore, usePlaybackState } from '~pipra/hooks/usePlaybackState';
+import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
@@ -31,11 +31,11 @@ export default function DebugPage() {
   const append = usePlaybackState(state => state.append);
   const remove = usePlaybackState(state => state.remove);
   const setNewState = usePlaybackState(state => state.setNewState);
-  const getLocalPlaybackState = useCallback(() => getLocalPlaybackStore().getState(), []);
+  const getSerializableState = usePlaybackState(state => state.getSerializableState);
 
   const thisClientId = usePipraSessionState(state => state.clientId);
 
-  const [state, setState] = useState<string>(JSON.stringify(getLocalPlaybackState()));
+  const [state, setState] = useState<string>(JSON.stringify(getSerializableState()));
 
   const send = useSendMessageToClient();
   const logout = usePipraGlobalState(state => state.logout);
@@ -86,7 +86,7 @@ export default function DebugPage() {
                       size="icon"
                       onClick={() => send(
                         client.clientId,
-                        { type: 'overrideClientPlaybackState', state: getLocalPlaybackState() },
+                        { type: 'overrideClientPlaybackState', state: getSerializableState() },
                         (ackedClientId) => {
                           toast.success(`State replicated at ${ackedClientId}`);
                         },
@@ -114,7 +114,7 @@ export default function DebugPage() {
         <Textarea className={`mb-4 ${geistMono.className}`} placeholder="Enter a new state..." value={state} onChange={e => setState(e.target.value)} />
         <div className="flex flex-row gap-2">
           <Button onClick={() => setNewState(JSON.parse(state))}>Apply State</Button>
-          <Button onClick={() => setState(JSON.stringify(getLocalPlaybackState()))}>Load current state</Button>
+          <Button onClick={() => setState(JSON.stringify(getSerializableState()))}>Load current state</Button>
         </div>
       </div>
 

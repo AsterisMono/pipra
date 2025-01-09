@@ -12,6 +12,8 @@ export function useHtml5Player({ next }: { next: () => void }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [buffered, setBuffered] = useState(0);
+  const [isWaiting, setIsWaiting] = useState(false);
+  const [isErrored, setIsErrored] = useState(false);
 
   useEffect(() => {
     audioRef.current = new Audio();
@@ -23,9 +25,13 @@ export function useHtml5Player({ next }: { next: () => void }) {
   }, [next]);
 
   const load = useCallback((songId: SongId) => {
-    setIsReady(false);
     setDuration(null);
     setIsPlaying(false);
+    setIsReady(false);
+    setBuffered(0);
+    setIsWaiting(false);
+    setIsErrored(false);
+
     audioRef.current!.src = getSongSource(songId);
   }, []);
 
@@ -106,6 +112,27 @@ export function useHtml5Player({ next }: { next: () => void }) {
     };
   }, []);
 
+  useEffect(() => {
+    const audio = audioRef.current;
+    const errorListener = () => setIsErrored(true);
+    audio!.addEventListener('error', errorListener);
+    return () => {
+      audio!.removeEventListener('error', errorListener);
+    };
+  }, []);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    const waitingListener = () => setIsWaiting(true);
+    const playingListener = () => setIsWaiting(false);
+    audio!.addEventListener('waiting', waitingListener);
+    audio!.addEventListener('playing', playingListener);
+    return () => {
+      audio!.removeEventListener('waiting', waitingListener);
+      audio!.removeEventListener('playing', playingListener);
+    };
+  }, []);
+
   return {
     load,
     unload,
@@ -119,5 +146,7 @@ export function useHtml5Player({ next }: { next: () => void }) {
     isReady,
     setVolume,
     getPosition,
+    isWaiting,
+    isErrored,
   };
 }
