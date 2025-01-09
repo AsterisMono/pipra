@@ -2,15 +2,17 @@ import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegist
 import { useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Song } from '~pipra/components/Song';
-import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar';
+import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '~pipra/components/ui/table';
+import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { trpc } from '~pipra/lib/trpc';
 import { formatMmSs } from '~pipra/lib/utils';
 
 function SongTableItem({ song, index }: { song: SongOutput, index: number }) {
+  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
   return (
-    <TableRow>
+    <TableRow onDoubleClick={() => replaceCurrentSong(song.id)}>
       <TableCell className="font-medium text-muted-foreground text-center">{index + 1}</TableCell>
       <TableCell>
         <Song song={song} />
@@ -66,14 +68,27 @@ export default function SongsPage() {
     }
   }, [inView, fetchNextPage]);
 
+  const songCover = (i: number) => (
+    <Avatar
+      key={data?.pages[0].items[i]?.id}
+      className="h-full w-full rounded-none"
+    >
+      <SongCoverImage songId={data?.pages[0].items[i]?.id} />
+      <AvatarFallback className="rounded-none">{data?.pages[0].items[i]?.title.charAt(0)}</AvatarFallback>
+    </Avatar>
+  );
+
   return (
     <div className="pb-8">
       {/* Header */}
       <div className="flex flex-row gap-4 px-6 pt-6 pb-4">
-        <Avatar className="h-48 w-48 rounded-md">
-          <AvatarImage src="http://localhost:3000/api/song/34e49652-fac2-41c9-8bf0-2433e4e43415/coverImage" />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
+        <div className="grid grid-cols-2 grid-rows-2 h-48 w-48 rounded-sm overflow-hidden">
+          {data
+            ? data?.pages[0].items.length < 4
+              ? songCover(0)
+              : [0, 1, 2, 3].map(i => songCover(i))
+            : <Skeleton className="h-48 w-48 rounded-sm" />}
+        </div>
         <div className="flex flex-col justify-end gap-1">
           <div className="text-6xl font-bold">All Songs</div>
           <div className="text-sm text-muted-foreground mb-4">31 Items • 1 hr 32 min</div>
@@ -97,7 +112,7 @@ export default function SongsPage() {
             ))}
             {hasNextPage && <SongTableItemSkeleton ref={ref} />}
           </TableBody>
-          {!hasNextPage && <TableCaption>Pipra • Made with ♥ </TableCaption>}
+          {!hasNextPage && <TableCaption className="tracking-wider">Pipra • Made with ♥ </TableCaption>}
         </Table>
       </div>
     </div>
