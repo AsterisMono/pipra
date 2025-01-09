@@ -111,7 +111,7 @@ export default function SongsPage() {
           <div className="text-6xl font-bold">All Songs</div>
           <div className="flex flex-row gap-4 items-center">
             <Button variant="default" className="rounded-full w-8 h-8" onClick={playAll}>
-              <Play size={16} />
+              <Play size={16} fill="black" />
             </Button>
             {data
               ? (
