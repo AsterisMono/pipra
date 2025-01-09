@@ -20,6 +20,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { isNil } from 'lodash-es';
 import { Trash2, X } from 'lucide-react';
+import { useCallback, useRef } from 'react';
 import { Song } from '~pipra/components/Song';
 import { Button } from '~pipra/components/ui/button';
 import { Skeleton } from '~pipra/components/ui/skeleton';
@@ -40,7 +41,7 @@ function QueueItemSkeleton() {
   );
 }
 
-export function QueueItem({ songId, index, renderKey }: { songId: SongId, index: number, renderKey: UniqueIdentifier }) {
+export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: SongId, index: number, renderKey: UniqueIdentifier, scrollToTop?: () => void }) {
   const {
     attributes,
     listeners,
@@ -63,7 +64,14 @@ export function QueueItem({ songId, index, renderKey }: { songId: SongId, index:
   return (isLoading || isNil(data))
     ? <QueueItemSkeleton />
     : (
-        <div className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container" style={style} onDoubleClick={() => jump(index)}>
+        <div
+          className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container"
+          style={style}
+          onDoubleClick={() => {
+            jump(index);
+            scrollToTop?.();
+          }}
+        >
           <Song song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
           <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
             <Trash2 />
@@ -89,8 +97,11 @@ export function Queue({
 
   const queueItems = queue;
 
+  const headerRef = useRef<HTMLDivElement>(null);
+  const scrollToTop = useCallback(() => headerRef.current?.scrollIntoView(), [headerRef]);
+
   return (
-    <div className={cn('px-2 py-2 flex flex-col', className)}>
+    <div className={cn('px-2 py-2 flex flex-col', className)} ref={headerRef}>
       <div className="h-12 px-2 flex flex-row items-center justify-between text-lg font-semibold">
         Queue
         <Button variant="ghost" size="icon" onClick={toggleRightPanel}>
@@ -126,7 +137,7 @@ export function Queue({
             strategy={verticalListSortingStrategy}
           >
             {queueItems.map(({ songId, renderKey }, index) => (
-              <QueueItem key={renderKey} songId={songId} index={index} renderKey={renderKey} />
+              <QueueItem key={renderKey} songId={songId} index={index} renderKey={renderKey} scrollToTop={scrollToTop} />
             )).slice(playState === 'stopped' ? queueIndex : queueIndex + 1)}
           </SortableContext>
         </DndContext>
