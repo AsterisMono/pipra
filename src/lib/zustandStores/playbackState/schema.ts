@@ -10,23 +10,31 @@ const NowPlayingStateSchema = z.object({
   queueIndex: z.number(),
   repeat: z.enum(['none', 'all', 'one']),
 });
-
 export type NowPlayingState = z.infer<typeof NowPlayingStateSchema>;
+
 const AudioProgressStateSchema = z.object({
   elapsed: z.number(),
   duration: z.number(),
   seekTo: z.number().optional(),
 });
-
 export type AudioProgressState = z.infer<typeof AudioProgressStateSchema>;
+
+const AudioEphemeralStateSchema = z.object({
+  buffered: z.number(),
+  isWaiting: z.boolean(),
+  isErrored: z.boolean(),
+});
+export type AudioEphemeralState = z.infer<typeof AudioEphemeralStateSchema>;
+
 const VolumeStateSchema = z.object({
   volume: z.number().min(0).max(1),
 });
-
 export type VolumeState = z.infer<typeof VolumeStateSchema>;
 
-export const PlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema).and(VolumeStateSchema);
+export const SerializablePlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema).and(VolumeStateSchema);
+export type SerializablePlaybackState = z.infer<typeof SerializablePlaybackStateSchema>;
 
+export const PlaybackStateSchema = SerializablePlaybackStateSchema.and(AudioEphemeralStateSchema);
 export type PlaybackState = z.infer<typeof PlaybackStateSchema>;
 
 export interface PlayControlActions {
@@ -58,8 +66,12 @@ export interface InternalActions {
   detachElapsed: () => void
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
+  reportBuffered: (buffered: number) => void
   reportSeekFullfilled: () => void
-  setNewState: (newState: PlaybackState) => void
+  reportIsWaiting: (isWaiting: boolean) => void
+  reportIsErrored: (isErrored: boolean) => void
+  setNewState: (newState: SerializablePlaybackState) => void
+  getSerializableState: () => SerializablePlaybackState
 }
 
 export type PlaybackActions = PlayControlActions & QueueActions & VolumeActions;

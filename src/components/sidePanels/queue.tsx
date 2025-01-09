@@ -135,7 +135,7 @@ export function Queue({
               <Suspense key={renderKey} fallback={<QueueItemSkeleton />}>
                 <QueueItem key={renderKey} songId={songId} index={queueIndex} renderKey={renderKey} />
               </Suspense>
-            )).slice(queueIndex + 1)}
+            )).slice(playState === 'stopped' ? queueIndex : queueIndex + 1)}
           </SortableContext>
         </DndContext>
       </div>

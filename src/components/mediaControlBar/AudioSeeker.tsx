@@ -9,9 +9,14 @@ export function AudioSeeker() {
   const playState = usePlaybackState(state => state.playState);
   const elapsed = usePlaybackState(state => state.elapsed);
   const duration = usePlaybackState(state => state.duration);
+  const buffered = usePlaybackState(state => state.buffered);
+  const isWaiting = usePlaybackState(state => state.isWaiting);
+  const isErrored = usePlaybackState(state => state.isErrored);
 
   const [value, setValue] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+
+  const bufferedPercentage = buffered / duration * 100;
 
   const isStopped = playState === 'stopped';
 
@@ -50,7 +55,10 @@ export function AudioSeeker() {
               }}
               max={duration}
               step={0.1}
+              bufferedPercentage={bufferedPercentage}
               onThumbDrag={setIsDragging}
+              isWaiting={isWaiting}
+              isErrored={isErrored}
             />
           )}
       <div className={`text-xs text-muted-foreground ${geistMono.className} min-w-max`}>

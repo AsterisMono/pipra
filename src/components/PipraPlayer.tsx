@@ -14,6 +14,9 @@ export function PipraPlayer() {
   const volume = useLocalPlaybackState(state => state.volume);
   const nowPlayingSong = useLocalPlaybackState(nowPlayingSelector);
   const next = useLocalPlaybackState(state => state.next);
+  const reportBuffered = useLocalPlaybackState(state => state.reportBuffered);
+  const reportIsWaiting = useLocalPlaybackState(state => state.reportIsWaiting);
+  const reportIsErrored = useLocalPlaybackState(state => state.reportIsErrored);
 
   const {
     load,
@@ -21,13 +24,12 @@ export function PipraPlayer() {
     play,
     pause,
     stop,
-    duration,
     seek,
     isPlaying: audioPlayerIsPlaying,
     isReady: audioPlayerIsReady,
     setVolume: setAudioPlayerVolume,
     getPosition: getAudioPlayerPosition,
-  } = useHtml5Player({ next });
+  } = useHtml5Player({ next, reportDuration, reportBuffered, reportIsWaiting, reportIsErrored });
 
   /**
    * The effects are ordered.
@@ -79,19 +81,12 @@ export function PipraPlayer() {
   }, [pause, play, stop, playState, audioPlayerIsReady, audioPlayerIsPlaying]);
 
   useEffect(() => {
-    if (audioPlayerIsReady && duration) {
-      console.log('[Effect 5] Duration reported: ', duration);
-      reportDuration(duration);
-    }
-  }, [duration, reportDuration, audioPlayerIsReady]);
-
-  useEffect(() => {
     if (audioPlayerIsReady && audioPlayerIsPlaying) {
-      console.log('[Effect 6] Starting elapsed time reporting');
+      console.log('[Effect 5] Starting elapsed time reporting');
       reportElapsed(getAudioPlayerPosition());
       const timer = setInterval(() => {
         const position = getAudioPlayerPosition();
-        console.log('[Effect 6] Elapsed time reported: ', position);
+        console.log('[Effect 5] Elapsed time reported: ', position);
         reportElapsed(position);
       }, 1000);
       return () => clearInterval(timer);
