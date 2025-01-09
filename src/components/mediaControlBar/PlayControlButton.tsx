@@ -20,7 +20,7 @@ export function PlayControlButton() {
       <Button variant="ghost" size="icon" onClick={prev} disabled={queueIndex === 0}>
         <SkipBack size={18} fill="white" />
       </Button>
-      <Button className="h-8 w-12" onClick={togglePlayPause}>
+      <Button className="h-8 w-8 rounded-full" onClick={togglePlayPause}>
         {playState === 'playing'
           ? <Pause color="black" size={32} fill="black" />
           : <Play color="black" size={32} fill="black" />}
