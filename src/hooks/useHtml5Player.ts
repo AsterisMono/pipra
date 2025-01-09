@@ -35,7 +35,7 @@ export function useHtml5Player({ next, reportDuration, reportBuffered, reportIsW
     setIsPlaying(false);
     setIsReady(false);
     reportBuffered(0);
-    reportIsWaiting(false);
+    reportIsWaiting(true);
     reportIsErrored(false);
 
     audioRef.current!.src = getSongSource(songId);
