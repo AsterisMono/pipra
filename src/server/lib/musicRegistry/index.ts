@@ -3,7 +3,6 @@ import type { AlbumMetadata, ArtistMetadata, GenericMusicProviderOption, MusicMe
 import type { ProviderClassId, ProviderId, ProviderToken, SongId, Uuid } from '~pipra/types/branded';
 import { groupBy, isNil, max } from 'lodash-es';
 import { LOCAL_PROVIDER_CLASS, UNKNOWN_ARTIST_NAME } from '~pipra/constants';
-import { logger } from '~pipra/server/lib/logger';
 import { LocalMusicProvider } from '~pipra/server/lib/musicProvider/localMusicProvider';
 import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
 import prisma from '~pipra/server/lib/prisma';
@@ -219,7 +218,6 @@ export async function syncRegistry() {
     }
   }));
 
-  logger.info(`Syncing registry, final operations: ${JSON.stringify(finalOperations, null, 2)}`);
   await prisma.$transaction(async (tx) => {
     for (const op of finalOperations) {
       if (op.type === 'remove') {
