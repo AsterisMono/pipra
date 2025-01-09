@@ -14,6 +14,8 @@ export function AudioSeeker() {
   const [value, setValue] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
+  const bufferedPercentage = buffered / duration * 100;
+
   const isStopped = playState === 'stopped';
 
   useEffect(() => {
@@ -51,6 +53,7 @@ export function AudioSeeker() {
               }}
               max={duration}
               step={0.1}
+              bufferedPercentage={bufferedPercentage}
               onThumbDrag={setIsDragging}
             />
           )}
