@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import type { AlbumId, ArtistId, ProviderId, ProviderToken, SongId } from '~pipra/types/branded';
 import { TRPCError } from '@trpc/server';
 import { isNil, isString } from 'lodash-es';
@@ -43,6 +44,9 @@ export const getSong = protectedProcedure
 
 export const querySongs = protectedProcedure
   .input(z.object({
+    query: z.custom<
+      Pick<Prisma.SongFindManyArgs, 'where' | 'include' | 'orderBy' | 'select'>
+    >().nullish(),
     limit: z.number().min(1).max(100).default(10),
     cursor: z.custom<SongId>(isUuid).nullish(),
   }))
@@ -55,13 +59,7 @@ export const querySongs = protectedProcedure
     const songs = await prisma.song.findMany({
       take: limit + 1,
       cursor: cursor ? { id: cursor } : undefined,
-      orderBy: {
-        createdAt: 'desc',
-      },
-      include: {
-        artists: true,
-        album: true,
-      },
+      ...input.query,
     }).then(songs => songs.map(song => SongOutputSchema.parse(song)));
 
     let nextCursor: typeof cursor;

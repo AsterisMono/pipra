@@ -17,7 +17,18 @@ import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery();
-  const { data: songs, fetchNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({ limit: 10 }, {
+  const { data: songs, fetchNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({
+    query: {
+      orderBy: {
+        createdAt: 'desc',
+      },
+      include: {
+        artists: true,
+        album: true,
+      },
+    },
+    limit: 10,
+  }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
   const { data: activeClients, refetch } = trpc.user.getActiveClient.useQuery();
