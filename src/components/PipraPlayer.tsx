@@ -24,16 +24,12 @@ export function PipraPlayer() {
     play,
     pause,
     stop,
-    duration,
-    buffered,
     seek,
     isPlaying: audioPlayerIsPlaying,
     isReady: audioPlayerIsReady,
     setVolume: setAudioPlayerVolume,
     getPosition: getAudioPlayerPosition,
-    isWaiting,
-    isErrored,
-  } = useHtml5Player({ next });
+  } = useHtml5Player({ next, reportDuration, reportBuffered, reportIsWaiting, reportIsErrored });
 
   /**
    * The effects are ordered.
@@ -85,45 +81,17 @@ export function PipraPlayer() {
   }, [pause, play, stop, playState, audioPlayerIsReady, audioPlayerIsPlaying]);
 
   useEffect(() => {
-    if (audioPlayerIsReady && duration) {
-      console.log('[Effect 5] Duration reported: ', duration);
-      reportDuration(duration);
-    }
-  }, [duration, reportDuration, audioPlayerIsReady]);
-
-  useEffect(() => {
     if (audioPlayerIsReady && audioPlayerIsPlaying) {
-      console.log('[Effect 6] Starting elapsed time reporting');
+      console.log('[Effect 5] Starting elapsed time reporting');
       reportElapsed(getAudioPlayerPosition());
       const timer = setInterval(() => {
         const position = getAudioPlayerPosition();
-        console.log('[Effect 6] Elapsed time reported: ', position);
+        console.log('[Effect 5] Elapsed time reported: ', position);
         reportElapsed(position);
       }, 1000);
       return () => clearInterval(timer);
     }
   }, [getAudioPlayerPosition, reportElapsed, audioPlayerIsReady, audioPlayerIsPlaying]);
-
-  useEffect(() => {
-    if (audioPlayerIsReady) {
-      console.log('[Effect 7] Buffered reported: ', buffered);
-      reportBuffered(buffered);
-    }
-  }, [buffered, reportBuffered, audioPlayerIsReady]);
-
-  useEffect(() => {
-    if (audioPlayerIsReady) {
-      console.log('[Effect 8] Is waiting reported: ', isWaiting);
-      reportIsWaiting(isWaiting);
-    }
-  }, [isWaiting, reportIsWaiting, audioPlayerIsReady]);
-
-  useEffect(() => {
-    if (audioPlayerIsReady) {
-      console.log('[Effect 9] Is errored reported: ', isErrored);
-      reportIsErrored(isErrored);
-    }
-  }, [isErrored, reportIsErrored, audioPlayerIsReady]);
 
   return <></>;
 }
