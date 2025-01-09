@@ -98,11 +98,15 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
       nextState.seekTo = seekTo;
       nextState.elapsed = seekTo;
     }),
-    jump: (index: number) => set((nextState) => {
-      nextState.queueIndex = index;
-      nextState.elapsed = 0;
-      nextState.seekTo = 0;
-    }),
+    jump: (index: number) => {
+      const playback = get();
+      set((nextState) => {
+        nextState.queueIndex = index;
+        nextState.elapsed = 0;
+        nextState.seekTo = 0;
+      });
+      playback.play();
+    },
     moveInQueue: (from: number, to: number) => set((nextState) => {
       if (from <= nextState.queueIndex || to <= nextState.queueIndex) {
         // Don't move the current song and the songs before it (history)

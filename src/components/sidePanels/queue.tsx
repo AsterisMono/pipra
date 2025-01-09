@@ -58,12 +58,12 @@ export function QueueItem({ songId, index, renderKey }: { songId: SongId, index:
   const { data, isLoading } = trpc.musicRegistry.getSong.useQuery({ id: songId });
 
   const remove = usePlaybackState(state => state.remove);
-  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
+  const jump = usePlaybackState(state => state.jump);
 
   return (isLoading || isNil(data))
     ? <QueueItemSkeleton />
     : (
-        <div className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container" style={style} onDoubleClick={() => replaceCurrentSong(songId)}>
+        <div className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container" style={style} onDoubleClick={() => jump(index)}>
           <Song song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
           <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
             <Trash2 />
