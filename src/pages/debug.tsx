@@ -91,16 +91,18 @@ export default function DebugPage() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => send(
-                        client.clientId,
-                        { type: 'overrideClientPlaybackState', state: getSerializableState() },
-                        (ackedClientId) => {
-                          toast.success(`State replicated at ${ackedClientId}`);
-                        },
-                        () => {
+                      onClick={async () => {
+                        const result = await send(
+                          client.clientId,
+                          { type: 'overrideClientPlaybackState', state: getSerializableState() },
+                        );
+                        if (result.ok) {
+                          toast.success(`State replicated at ${client.clientId}`);
+                        }
+                        else {
                           toast.error('State replication timed out');
-                        },
-                      )}
+                        }
+                      }}
                     >
                       <Share />
                     </Button>
@@ -181,16 +183,18 @@ export default function DebugPage() {
                       <Button
                         key={client.clientId}
                         variant="outline"
-                        onClick={() => send(
-                          client.clientId,
-                          { type: 'playOnClient', songId: song.id as SongId },
-                          (ackedClientId) => {
-                            toast.success(`Played on ${ackedClientId}`);
-                          },
-                          () => {
+                        onClick={async () => {
+                          const result = await send(
+                            client.clientId,
+                            { type: 'playOnClient', songId: song.id as SongId },
+                          );
+                          if (result.ok) {
+                            toast.success(`Played on ${client.clientId}`);
+                          }
+                          else {
                             toast.error('Play on client timed out');
-                          },
-                        )}
+                          }
+                        }}
                       >
                         {client.clientId === thisClientId ? `${client.clientName} (Self)` : client.clientName}
                       </Button>

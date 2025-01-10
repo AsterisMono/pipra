@@ -79,7 +79,7 @@ function SongTableItem({ song, index }: { song: SongOutput, index: number }) {
           <TableCell className="text-right text-muted-foreground">{formatMmSs(song.length)}</TableCell>
         </TableRow>
       </ContextMenuTrigger>
-      <SongContextMenu />
+      <SongContextMenu song={song} />
     </ContextMenu>
   );
 }

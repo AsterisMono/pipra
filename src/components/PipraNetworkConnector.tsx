@@ -47,7 +47,7 @@ export const PipraNetworkConnector: React.FC = () => {
        */
       const { payload } = data;
       if (payload.type === 'ack') {
-        ack(payload.ackEventId);
+        ack(payload.ackEventId, payload);
       }
       else if (payload.type === 'playOnClient') {
         replaceCurrentSong(payload.songId);
