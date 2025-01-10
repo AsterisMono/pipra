@@ -43,8 +43,8 @@ function SongsHeader({ coverSongs, totalCount, totalLength, onPlayAll }: SongsHe
       <div className="flex flex-col justify-end gap-2 mb-2">
         <div className="text-6xl font-bold">All Songs</div>
         <div className="flex flex-row gap-4 items-center">
-          <Button variant="default" className="rounded-full w-8 h-8" onClick={onPlayAll}>
-            <Play size={16} fill="black" />
+          <Button variant="default" className="rounded-full w-10 h-10" onClick={onPlayAll}>
+            <Play fill="black" />
           </Button>
           {totalCount > 0
             ? (
