@@ -109,20 +109,7 @@ function SongTableItemSkeleton({ ref }: { ref?: React.Ref<HTMLTableRowElement> }
   );
 }
 
-interface SongsCaptionFooterProps {
-  totalCount: number
-  totalLength: number
-}
-
-function SongsCaptionFooterSkeleton() {
-  return (
-    <TableCaption className="tracking-wider">
-      <Skeleton className="h-4 w-48" />
-    </TableCaption>
-  );
-}
-
-function SongsCaptionFooter({ totalCount, totalLength }: SongsCaptionFooterProps) {
+function SongsCaptionFooter({ totalCount, totalLength }: { totalCount: number, totalLength: number }) {
   return (
     <TableCaption className="tracking-wider">
       All Songs •
@@ -132,6 +119,14 @@ function SongsCaptionFooter({ totalCount, totalLength }: SongsCaptionFooterProps
       Items •
       {' '}
       {formatMmSs(totalLength)}
+    </TableCaption>
+  );
+}
+
+function SongsCaptionFooterSkeleton() {
+  return (
+    <TableCaption className="tracking-wider">
+      <Skeleton className="h-4 w-48" />
     </TableCaption>
   );
 }
