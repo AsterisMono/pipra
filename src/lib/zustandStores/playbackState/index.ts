@@ -45,6 +45,7 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
     }),
     play: () => set((state) => {
       if (state.queue.length === 0) {
+        toast.error('No songs in queue!');
         return;
       }
       state.playState = 'playing';
@@ -144,26 +145,30 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
     }),
     remove: (index: number) => {
       const state = get();
-      set((newState) => {
-        newState.queue.splice(index, 1);
-
-        // Adjust queueIndex after removal
-        if (index < state.queueIndex) {
-          newState.queueIndex = state.queueIndex - 1;
+      if (state.queueIndex === index) {
+        set((nextState) => {
+          nextState.queue.splice(index, 1);
+        });
+        /**
+         * If we're removing the current playing song:
+         * if we don't have more songs, move index to the prev song and stop
+         */
+        if (state.queueIndex === state.queue.length - 1) {
+          set((nextState) => {
+            nextState.queueIndex = Math.max(0, nextState.queueIndex - 1);
+          });
+          state.stop();
+          /**
+           * Or else we have more songs, we should play the next song
+           * This is already taken care of because the index is not changed
+           */
+          // else { ... }
         }
-        else if (index === state.queueIndex) {
-          // When deleting the current playing song, reset elapsed to 0
-          newState.elapsed = 0;
-          newState.seekTo = undefined;
-          if (index >= newState.queue.length) {
-            // If we removed the last item and it was playing, move to the new last item
-            newState.queueIndex = Math.max(0, newState.queue.length - 1);
-          }
-        }
-        // If index > queueIndex, no adjustment needed
-      });
-      if (state.queue.length === 1) {
-        state.stop();
+      }
+      else if (index < state.queueIndex) {
+        set((nextState) => {
+          nextState.queueIndex = nextState.queueIndex - 1;
+        });
       }
     },
     promote: (index: number) => {
