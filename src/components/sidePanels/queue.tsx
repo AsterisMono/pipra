@@ -22,7 +22,9 @@ import { isNil } from 'lodash-es';
 import { Trash2, X } from 'lucide-react';
 import { useCallback, useRef } from 'react';
 import { Song } from '~pipra/components/Song';
+import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Button } from '~pipra/components/ui/button';
+import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { trpc } from '~pipra/lib/trpc';
@@ -64,19 +66,24 @@ export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: S
   return (isLoading || isNil(data))
     ? <QueueItemSkeleton />
     : (
-        <div
-          className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container"
-          style={style}
-          onDoubleClick={() => {
-            jump(index);
-            scrollToTop?.();
-          }}
-        >
-          <Song song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
-          <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
-            <Trash2 />
-          </Button>
-        </div>
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
+            <div
+              className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container"
+              style={style}
+              onDoubleClick={() => {
+                jump(index);
+                scrollToTop?.();
+              }}
+            >
+              <Song song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
+              <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
+                <Trash2 />
+              </Button>
+            </div>
+          </ContextMenuTrigger>
+          <SongContextMenu song={data} index={index} />
+        </ContextMenu>
       );
 }
 

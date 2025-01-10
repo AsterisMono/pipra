@@ -1,6 +1,7 @@
 import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
 import type { ClientId, SongId } from '~pipra/types/branded';
-import { Airplay, Check, CircleAlert, DiscAlbum, Loader, Monitor, Play, Plus, Share, UserRound } from 'lucide-react';
+import { isNil } from 'lodash-es';
+import { Airplay, Check, CircleAlert, CornerDownRight, DiscAlbum, Loader, Monitor, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -95,20 +96,38 @@ function RemotePlaySubMenu({ songId }: { songId: SongId }) {
   );
 }
 
-export function SongContextMenu({ song }: { song: SongOutput }) {
+export function SongContextMenu({ song, index }: { song: SongOutput, index?: number }) {
   const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
   const appendToQueue = usePlaybackState(state => state.append);
+  const remove = usePlaybackState(state => state.remove);
+  const promote = usePlaybackState(state => state.promote);
 
   return (
     <ContextMenuContent className="w-64">
       <ContextMenuItem onClick={() => replaceCurrentSong(song.id)}>
-        <Play size={16} fill="white" className="mr-2" />
+        <Play size={16} className="mr-2" />
         Play
       </ContextMenuItem>
-      <ContextMenuItem onClick={() => appendToQueue(song.id)}>
-        <Plus size={16} fill="white" className="mr-2" />
-        Add to Queue
-      </ContextMenuItem>
+      {/* Non-queue items */}
+      {isNil(index) && (
+        <ContextMenuItem onClick={() => appendToQueue(song.id)}>
+          <Plus size={16} fill="white" className="mr-2" />
+          Add to Queue
+        </ContextMenuItem>
+      )}
+      {/* Queue items */}
+      {!isNil(index) && (
+        <>
+          <ContextMenuItem onClick={() => remove(index)}>
+            <Trash size={16} className="mr-2" />
+            Remove from Queue
+          </ContextMenuItem>
+          <ContextMenuItem onClick={() => promote(index)}>
+            <CornerDownRight size={16} className="mr-2" />
+            Play this next
+          </ContextMenuItem>
+        </>
+      )}
       <RemotePlaySubMenu songId={song.id} />
       <ContextMenuSeparator />
       {/* TODO: Implement artist page */}

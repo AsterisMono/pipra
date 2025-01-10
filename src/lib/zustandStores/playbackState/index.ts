@@ -166,6 +166,13 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
         state.stop();
       }
     },
+    promote: (index: number) => {
+      const state = get();
+      if (index === state.queueIndex) {
+        return;
+      }
+      state.moveInQueue(index, state.queueIndex + 1);
+    },
     setVolume: (volume: number) => set((nextState) => {
       nextState.volume = volume;
     }),

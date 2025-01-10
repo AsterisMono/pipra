@@ -56,6 +56,9 @@ export interface QueueActions {
   replaceCurrentSong: (songId: SongId) => void
   append: (songId: SongId) => void
   remove: (index: number) => void
+  // Move the song given by index to the front of the queue
+  // (i.e. play this next when the current song ends)
+  promote: (index: number) => void
 }
 
 export interface VolumeActions {
