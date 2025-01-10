@@ -66,7 +66,7 @@ function SongsHeader({ coverSongs, totalCount, totalLength, onPlayAll }: SongsHe
 function SongTableItem({ song, index }: { song: SongOutput, index: number }) {
   const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
   return (
-    <TableRow onDoubleClick={() => replaceCurrentSong(song.id)}>
+    <TableRow onDoubleClick={() => replaceCurrentSong(song.id)} className="group/container">
       <TableCell className="font-medium text-muted-foreground text-center">{index + 1}</TableCell>
       <TableCell>
         <Song song={song} />
