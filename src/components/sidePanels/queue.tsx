@@ -82,7 +82,7 @@ export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: S
               </Button>
             </div>
           </ContextMenuTrigger>
-          <SongContextMenu song={data} index={index} />
+          <SongContextMenu song={data} queueIndex={index} />
         </ContextMenu>
       );
 }

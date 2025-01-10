@@ -178,6 +178,12 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
       }
       state.moveInQueue(index, state.queueIndex + 1);
     },
+    playNext: (songId: SongId) => {
+      const state = get();
+      state.append(songId);
+      // +1 because we've appended the song to the queue
+      state.promote((state.queue.length - 1) + 1);
+    },
     setVolume: (volume: number) => set((nextState) => {
       nextState.volume = volume;
     }),

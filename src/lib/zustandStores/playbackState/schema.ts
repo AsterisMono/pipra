@@ -59,6 +59,8 @@ export interface QueueActions {
   // Move the song given by index to the front of the queue
   // (i.e. play this next when the current song ends)
   promote: (index: number) => void
+  // Same as promote, but appends the song to the queue first
+  playNext: (songId: SongId) => void
 }
 
 export interface VolumeActions {

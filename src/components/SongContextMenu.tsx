@@ -96,11 +96,12 @@ function RemotePlaySubMenu({ songId }: { songId: SongId }) {
   );
 }
 
-export function SongContextMenu({ song, index }: { song: SongOutput, index?: number }) {
+export function SongContextMenu({ song, queueIndex }: { song: SongOutput, queueIndex?: number }) {
   const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
   const appendToQueue = usePlaybackState(state => state.append);
   const remove = usePlaybackState(state => state.remove);
   const promote = usePlaybackState(state => state.promote);
+  const playNext = usePlaybackState(state => state.playNext);
 
   return (
     <ContextMenuContent className="w-64">
@@ -108,26 +109,23 @@ export function SongContextMenu({ song, index }: { song: SongOutput, index?: num
         <Play size={16} className="mr-2" />
         Play
       </ContextMenuItem>
-      {/* Non-queue items */}
-      {isNil(index) && (
-        <ContextMenuItem onClick={() => appendToQueue(song.id)}>
-          <Plus size={16} fill="white" className="mr-2" />
-          Add to Queue
-        </ContextMenuItem>
-      )}
-      {/* Queue items */}
-      {!isNil(index) && (
-        <>
-          <ContextMenuItem onClick={() => remove(index)}>
-            <Trash size={16} className="mr-2" />
-            Remove from Queue
-          </ContextMenuItem>
-          <ContextMenuItem onClick={() => promote(index)}>
-            <CornerDownRight size={16} className="mr-2" />
-            Play this next
-          </ContextMenuItem>
-        </>
-      )}
+      {isNil(queueIndex)
+        ? (
+            <ContextMenuItem onClick={() => appendToQueue(song.id)}>
+              <Plus size={16} fill="white" className="mr-2" />
+              Add to Queue
+            </ContextMenuItem>
+          )
+        : (
+            <ContextMenuItem onClick={() => remove(queueIndex)}>
+              <Trash size={16} className="mr-2" />
+              Remove from Queue
+            </ContextMenuItem>
+          )}
+      <ContextMenuItem onClick={() => isNil(queueIndex) ? playNext(song.id) : promote(queueIndex)}>
+        <CornerDownRight size={16} className="mr-2" />
+        Play this next
+      </ContextMenuItem>
       <RemotePlaySubMenu songId={song.id} />
       <ContextMenuSeparator />
       {/* TODO: Implement artist page */}
