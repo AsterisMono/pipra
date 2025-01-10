@@ -128,7 +128,7 @@ export function Queue({
         <div className="font-semibold">Next Up</div>
         {/* pb-0.5: Add bottom padding to align baseline. */}
         {/* As UI designers we should trust our own very eyes instead of relying on numbers */}
-        <Button variant="solidLink" className="text-muted-foreground p-0 pb-0.5" onClick={clearUnplayed}>Clear Queue</Button>
+        <Button variant="solidLink" className="text-muted-foreground p-0 pb-0.5 pr-2" onClick={clearUnplayed}>Clear Queue</Button>
       </div>
       <div className="flex flex-col">
         <DndContext
