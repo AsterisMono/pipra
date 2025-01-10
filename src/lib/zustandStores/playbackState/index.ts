@@ -145,10 +145,10 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
     }),
     remove: (index: number) => {
       const state = get();
+      set((nextState) => {
+        nextState.queue.splice(index, 1);
+      });
       if (state.queueIndex === index) {
-        set((nextState) => {
-          nextState.queue.splice(index, 1);
-        });
         /**
          * If we're removing the current playing song:
          * if we don't have more songs, move index to the prev song and stop
