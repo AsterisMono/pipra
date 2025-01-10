@@ -145,7 +145,23 @@ export default function SongsPage() {
             ))}
             {hasNextPage && <SongTableItemSkeleton ref={ref} />}
           </TableBody>
-          {!hasNextPage && <TableCaption className="tracking-wider">Pipra • Made with ♥ </TableCaption>}
+          {!hasNextPage && data
+            ? (
+                <TableCaption className="tracking-wider">
+                  All Songs •
+                  {' '}
+                  {data.pages[0].totalCount}
+                  {' '}
+                  Items •
+                  {' '}
+                  {formatMmSs(data.pages[0].totalLength)}
+                </TableCaption>
+              )
+            : (
+                <TableCaption className="tracking-wider">
+                  <Skeleton className="h-4 w-48" />
+                </TableCaption>
+              )}
         </Table>
       </div>
     </div>
