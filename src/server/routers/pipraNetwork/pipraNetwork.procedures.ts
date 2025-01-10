@@ -7,6 +7,7 @@ import type { ProtectedProcedureCtx } from '~pipra/server/lib/trpc';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import {
+  getActiveClientsByUser,
   onClientConnect,
 } from '~pipra/server/lib/pipraNetwork/clientManager';
 import {
@@ -93,4 +94,10 @@ export const sendMessageToClient = protectedProcedure
       payload,
     });
     return { sentEventId };
+  });
+
+export const getActiveClientProcedure = protectedProcedure
+  .output(z.array(PipraClientSignatureSchema))
+  .query((opts) => {
+    return getActiveClientsByUser(opts.ctx.session.user.id);
   });

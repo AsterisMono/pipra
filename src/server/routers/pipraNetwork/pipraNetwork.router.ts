@@ -5,6 +5,7 @@ import {
 import { router } from '~pipra/server/lib/trpc';
 import {
   ensureConnection,
+  getActiveClientProcedure,
   mkEventChannelProcedure,
   sendMessageToClient,
 } from '~pipra/server/routers/pipraNetwork/pipraNetwork.procedures';
@@ -25,4 +26,5 @@ export const pipraNetworkRouter = router({
   ensureConnection,
   onSyncProgress: mkEventChannelProcedure('syncProgress'),
   sendMessageToClient,
+  getActiveClients: getActiveClientProcedure,
 });

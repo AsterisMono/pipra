@@ -3,8 +3,10 @@ import { Play } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Song } from '~pipra/components/Song';
+import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
 import { Button } from '~pipra/components/ui/button';
+import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '~pipra/components/ui/table';
 import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
@@ -66,14 +68,19 @@ function SongsHeader({ coverSongs, totalCount, totalLength, onPlayAll }: SongsHe
 function SongTableItem({ song, index }: { song: SongOutput, index: number }) {
   const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
   return (
-    <TableRow onDoubleClick={() => replaceCurrentSong(song.id)} className="group/container">
-      <TableCell className="font-medium text-muted-foreground text-center">{index + 1}</TableCell>
-      <TableCell>
-        <Song song={song} />
-      </TableCell>
-      <TableCell className="text-muted-foreground">{song.album?.title}</TableCell>
-      <TableCell className="text-right text-muted-foreground">{formatMmSs(song.length)}</TableCell>
-    </TableRow>
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <TableRow onDoubleClick={() => replaceCurrentSong(song.id)} className="group/container">
+          <TableCell className="font-medium text-muted-foreground text-center">{index + 1}</TableCell>
+          <TableCell>
+            <Song song={song} />
+          </TableCell>
+          <TableCell className="text-muted-foreground">{song.album?.title}</TableCell>
+          <TableCell className="text-right text-muted-foreground">{formatMmSs(song.length)}</TableCell>
+        </TableRow>
+      </ContextMenuTrigger>
+      <SongContextMenu />
+    </ContextMenu>
   );
 }
 
