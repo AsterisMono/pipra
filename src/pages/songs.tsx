@@ -11,6 +11,58 @@ import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { trpc } from '~pipra/lib/trpc';
 import { formatMmSs } from '~pipra/lib/utils';
 
+interface SongsHeaderProps {
+  coverSongs: SongOutput[]
+  totalCount: number
+  totalLength: number
+  onPlayAll: () => void
+}
+
+function SongsHeader({ coverSongs, totalCount, totalLength, onPlayAll }: SongsHeaderProps) {
+  const songCover = (song: SongOutput) => (
+    <Avatar
+      key={song.id}
+      className="h-full w-full rounded-none"
+    >
+      <SongCoverImage songId={song.id} />
+      <AvatarFallback className="rounded-none">{song.title.charAt(0)}</AvatarFallback>
+    </Avatar>
+  );
+
+  return (
+    <div className="flex flex-row gap-4 px-6 pt-6 pb-4">
+      <div className="grid grid-cols-2 grid-rows-2 h-48 w-48 rounded-sm overflow-hidden">
+        {coverSongs.length > 0
+          ? coverSongs.length < 4
+            ? songCover(coverSongs[0])
+            : coverSongs.slice(0, 4).map(song => songCover(song))
+          : <Skeleton className="h-48 w-48 rounded-sm" />}
+      </div>
+      <div className="flex flex-col justify-end gap-2 mb-2">
+        <div className="text-6xl font-bold">All Songs</div>
+        <div className="flex flex-row gap-4 items-center">
+          <Button variant="default" className="rounded-full w-8 h-8" onClick={onPlayAll}>
+            <Play size={16} fill="black" />
+          </Button>
+          {totalCount > 0
+            ? (
+                <div className="text-sm text-muted-foreground tracking-wide">
+                  {totalCount}
+                  {' '}
+                  Items •
+                  {' '}
+                  {formatMmSs(totalLength)}
+                </div>
+              )
+            : (
+                <Skeleton className="h-4 w-16" />
+              )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SongTableItem({ song, index }: { song: SongOutput, index: number }) {
   const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
   return (
@@ -50,6 +102,33 @@ function SongTableItemSkeleton({ ref }: { ref?: React.Ref<HTMLTableRowElement> }
   );
 }
 
+interface SongsCaptionFooterProps {
+  totalCount: number
+  totalLength: number
+}
+
+function SongsCaptionFooterSkeleton() {
+  return (
+    <TableCaption className="tracking-wider">
+      <Skeleton className="h-4 w-48" />
+    </TableCaption>
+  );
+}
+
+function SongsCaptionFooter({ totalCount, totalLength }: SongsCaptionFooterProps) {
+  return (
+    <TableCaption className="tracking-wider">
+      All Songs •
+      {' '}
+      {totalCount}
+      {' '}
+      Items •
+      {' '}
+      {formatMmSs(totalLength)}
+    </TableCaption>
+  );
+}
+
 export default function SongsPage() {
   const { data, fetchNextPage, hasNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({
     query: {
@@ -72,16 +151,6 @@ export default function SongsPage() {
     }
   }, [inView, fetchNextPage]);
 
-  const songCover = (i: number) => (
-    <Avatar
-      key={data?.pages[0].items[i]?.id}
-      className="h-full w-full rounded-none"
-    >
-      <SongCoverImage songId={data?.pages[0].items[i]?.id} />
-      <AvatarFallback className="rounded-none">{data?.pages[0].items[i]?.title.charAt(0)}</AvatarFallback>
-    </Avatar>
-  );
-
   const utils = trpc.useUtils();
 
   const playAll = useCallback(async () => {
@@ -98,37 +167,13 @@ export default function SongsPage() {
 
   return (
     <div className="pb-8">
-      {/* Header */}
-      <div className="flex flex-row gap-4 px-6 pt-6 pb-4">
-        <div className="grid grid-cols-2 grid-rows-2 h-48 w-48 rounded-sm overflow-hidden">
-          {data
-            ? data?.pages[0].items.length < 4
-              ? songCover(0)
-              : [0, 1, 2, 3].map(i => songCover(i))
-            : <Skeleton className="h-48 w-48 rounded-sm" />}
-        </div>
-        <div className="flex flex-col justify-end gap-2 mb-2">
-          <div className="text-6xl font-bold">All Songs</div>
-          <div className="flex flex-row gap-4 items-center">
-            <Button variant="default" className="rounded-full w-8 h-8" onClick={playAll}>
-              <Play size={16} fill="black" />
-            </Button>
-            {data
-              ? (
-                  <div className="text-sm text-muted-foreground tracking-wide">
-                    {data.pages[0].totalCount}
-                    {' '}
-                    Items •
-                    {' '}
-                    {formatMmSs(data.pages[0].totalLength)}
-                  </div>
-                )
-              : <Skeleton className="h-4 w-16" />}
-          </div>
-        </div>
-      </div>
+      <SongsHeader
+        coverSongs={data?.pages[0]?.items ?? []}
+        totalCount={data?.pages[0]?.totalCount ?? 0}
+        totalLength={data?.pages[0]?.totalLength ?? 0}
+        onPlayAll={playAll}
+      />
 
-      {/* Table */}
       <div className="px-6">
         <Table>
           <TableHeader>
@@ -145,23 +190,20 @@ export default function SongsPage() {
             ))}
             {hasNextPage && <SongTableItemSkeleton ref={ref} />}
           </TableBody>
-          {!hasNextPage && data
+          {!hasNextPage
             ? (
-                <TableCaption className="tracking-wider">
-                  All Songs •
-                  {' '}
-                  {data.pages[0].totalCount}
-                  {' '}
-                  Items •
-                  {' '}
-                  {formatMmSs(data.pages[0].totalLength)}
-                </TableCaption>
+                data
+                  ? (
+                      <SongsCaptionFooter
+                        totalCount={data?.pages[0]?.totalCount ?? 0}
+                        totalLength={data?.pages[0]?.totalLength ?? 0}
+                      />
+                    )
+                  : (
+                      <SongsCaptionFooterSkeleton />
+                    )
               )
-            : (
-                <TableCaption className="tracking-wider">
-                  <Skeleton className="h-4 w-48" />
-                </TableCaption>
-              )}
+            : null}
         </Table>
       </div>
     </div>
