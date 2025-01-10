@@ -97,6 +97,7 @@ export function Queue({
   const queueIndex = usePlaybackState(state => state.queueIndex);
   const playState = usePlaybackState(state => state.playState);
   const moveInQueue = usePlaybackState(state => state.moveInQueue);
+  const clearUnplayed = usePlaybackState(state => state.clearUnplayed);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -123,8 +124,11 @@ export function Queue({
           <QueueItem songId={queue[queueIndex].songId} index={queueIndex} renderKey={queue[queueIndex].renderKey} />
         </>
       )}
-      <div className="mt-4 mb-2 font-semibold px-2">
-        Next Up
+      <div className="mt-4 mb-2 px-2 flex flex-row justify-between items-center">
+        <div className="font-semibold">Next Up</div>
+        {/* pb-0.5: Add bottom padding to align baseline. */}
+        {/* As UI designers we should trust our own very eyes instead of relying on numbers */}
+        <Button variant="solidLink" className="text-muted-foreground p-0 pb-0.5" onClick={clearUnplayed}>Clear Queue</Button>
       </div>
       <div className="flex flex-col">
         <DndContext

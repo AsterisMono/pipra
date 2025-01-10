@@ -1,5 +1,5 @@
 import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
-import { Play } from 'lucide-react';
+import { ListPlus, Play } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Song } from '~pipra/components/Song';
@@ -17,10 +17,10 @@ interface SongsHeaderProps {
   coverSongs: SongOutput[]
   totalCount: number
   totalLength: number
-  onPlayAll: () => void
+  allAction: (action: 'replace' | 'append') => void
 }
 
-function SongsHeader({ coverSongs, totalCount, totalLength, onPlayAll }: SongsHeaderProps) {
+function SongsHeader({ coverSongs, totalCount, totalLength, allAction }: SongsHeaderProps) {
   const songCover = (song: SongOutput) => (
     <Avatar
       key={song.id}
@@ -42,9 +42,12 @@ function SongsHeader({ coverSongs, totalCount, totalLength, onPlayAll }: SongsHe
       </div>
       <div className="flex flex-col justify-end gap-2 mb-2">
         <div className="text-6xl font-bold">All Songs</div>
-        <div className="flex flex-row gap-4 items-center">
-          <Button variant="default" className="rounded-full w-10 h-10" onClick={onPlayAll}>
+        <div className="flex flex-row gap-2 items-center">
+          <Button variant="default" className="rounded-full w-10 h-10" onClick={() => allAction('replace')}>
             <Play fill="black" />
+          </Button>
+          <Button variant="link" className="w-10 h-10" onClick={() => allAction('append')}>
+            <ListPlus />
           </Button>
           {totalCount > 0
             ? (
@@ -146,6 +149,7 @@ export default function SongsPage() {
   const { ref, inView } = useInView();
 
   const replaceQueue = usePlaybackState(state => state.replaceQueue);
+  const appendMany = usePlaybackState(state => state.appendMany);
 
   useEffect(() => {
     if (inView) {
@@ -155,7 +159,7 @@ export default function SongsPage() {
 
   const utils = trpc.useUtils();
 
-  const playAll = useCallback(async () => {
+  const allAction = useCallback(async (action: 'replace' | 'append') => {
     const ids = await utils.musicRegistry.querySongs.fetch({
       query: {
         orderBy: {
@@ -164,8 +168,13 @@ export default function SongsPage() {
       },
       limit: 1000,
     });
-    replaceQueue(ids.items.map(song => song.id));
-  }, [utils.musicRegistry.querySongs, replaceQueue]);
+    if (action === 'replace') {
+      replaceQueue(ids.items.map(song => song.id));
+    }
+    else {
+      appendMany(ids.items.map(song => song.id));
+    }
+  }, [utils.musicRegistry.querySongs, replaceQueue, appendMany]);
 
   return (
     <div className="pb-8">
@@ -173,7 +182,7 @@ export default function SongsPage() {
         coverSongs={data?.pages[0]?.items ?? []}
         totalCount={data?.pages[0]?.totalCount ?? 0}
         totalLength={data?.pages[0]?.totalLength ?? 0}
-        onPlayAll={playAll}
+        allAction={allAction}
       />
 
       <div className="px-6">

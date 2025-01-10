@@ -108,6 +108,9 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
       });
       playback.play();
     },
+    clearUnplayed: () => set((nextState) => {
+      nextState.queue = nextState.queue.slice(0, nextState.queueIndex + 1);
+    }),
     moveInQueue: (from: number, to: number) => set((nextState) => {
       if (from <= nextState.queueIndex || to <= nextState.queueIndex) {
         // Don't move the current song and the songs before it (history)
@@ -142,6 +145,12 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
         songId: id,
         renderKey: uuidv4() as Uuid,
       });
+    }),
+    appendMany: (songIds: SongId[]) => set((nextState) => {
+      nextState.queue = nextState.queue.concat(songIds.map(id => ({
+        songId: id,
+        renderKey: uuidv4() as Uuid,
+      })));
     }),
     remove: (index: number) => {
       const state = get();
