@@ -1,5 +1,5 @@
 import type { Readable } from 'node:stream';
-import type { SUPPORTED_FILE_TYPE } from '~pipra/constants';
+import type { SUPPORTED_FILE_EXT } from '~pipra/constants';
 import type { CacheWriter, GenericMusicProviderOption, MusicMetadata } from '~pipra/server/lib/musicProvider';
 import type { AbsolutePath, ProviderClassId, ProviderId, ProviderToken } from '~pipra/types/branded';
 import fs, { createReadStream } from 'node:fs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { glob } from 'glob';
 import { LOCAL_PROVIDER_CLASS, SUPPORTED_FILE_TYPE_LIST } from '~pipra/constants';
 import { PipraMusicProvider } from '~pipra/server/lib/musicProvider';
-import { parseFileTagMetadata } from '~pipra/server/lib/musicProvider/fileTagMetadataParser';
+import { parseFileTagMetadata } from '~pipra/server/lib/musicProvider/localMusicProvider/fileTagMetadataParser';
 
 export class LocalMusicProvider extends PipraMusicProvider {
   root: string;
@@ -29,11 +29,11 @@ export class LocalMusicProvider extends PipraMusicProvider {
     return fileList as ProviderToken[];
   }
 
-  override async open(token: ProviderToken): Promise<{ stream: Readable, fileExt: SUPPORTED_FILE_TYPE }> {
+  override async open(token: ProviderToken): Promise<{ stream: Readable, fileExt: SUPPORTED_FILE_EXT }> {
     const absolutePath = this.getAbsolutePath(token);
     return {
       stream: createReadStream(absolutePath),
-      fileExt: path.extname(absolutePath) as SUPPORTED_FILE_TYPE,
+      fileExt: path.extname(absolutePath) as SUPPORTED_FILE_EXT,
     };
   }
 

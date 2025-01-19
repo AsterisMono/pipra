@@ -4,7 +4,7 @@ import type { Readable } from 'node:stream';
 import type { JsonValue } from 'type-fest';
 import type { SUPPORTED_FILE_EXT } from '~pipra/constants';
 import type { AbsolutePath, ProviderClassId, ProviderId, ProviderToken, Uuid } from '~pipra/types/branded';
-import { parseFileTagMetadata } from '~pipra/server/lib/musicProvider/fileTagMetadataParser';
+import { parseFileTagMetadata } from '~pipra/server/lib/musicProvider/localMusicProvider/fileTagMetadataParser';
 
 interface MetadataImage {
   mimeType: string

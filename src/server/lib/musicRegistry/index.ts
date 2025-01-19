@@ -2,24 +2,20 @@ import type { Album, Artist, MusicProvider, Prisma, Song } from '@prisma/client'
 import type { AlbumMetadata, ArtistMetadata, GenericMusicProviderOption, MusicMetadata, PipraMusicProvider } from '~pipra/server/lib/musicProvider';
 import type { ProviderClassId, ProviderId, ProviderToken, SongId, Uuid } from '~pipra/types/branded';
 import { groupBy, isNil, max } from 'lodash-es';
-import { LOCAL_PROVIDER_CLASS, UNKNOWN_ARTIST_NAME, YOUTUBE_PROVIDER_CLASS } from '~pipra/constants';
+import { BILIBILI_PROVIDER_CLASS, LOCAL_PROVIDER_CLASS, UNKNOWN_ARTIST_NAME, YOUTUBE_PROVIDER_CLASS } from '~pipra/constants';
 import { LocalMusicProvider } from '~pipra/server/lib/musicProvider/localMusicProvider';
-import { YoutubeMusicProvider } from '~pipra/server/lib/musicProvider/youtubeMusicProvider';
+import { createYtdlpMusicProvider } from '~pipra/server/lib/musicProvider/ytdlpMusicProvider/ytdlpMusicProvider';
 import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
 import prisma from '~pipra/server/lib/prisma';
 import { generateUUIDFromString } from '~pipra/server/utils/uuidHash';
 
 type MusicProviderConstructor = new (id: ProviderId, options: GenericMusicProviderOption) => PipraMusicProvider;
 
-const registeredProviders: Map<ProviderClassId, MusicProviderConstructor> = new Map();
-
-export function registerProviderClass(classId: ProviderClassId, providerClass: MusicProviderConstructor) {
-  registeredProviders.set(classId, providerClass);
-}
-
-// TODO: Move this somewhere in app init
-registerProviderClass(LOCAL_PROVIDER_CLASS, LocalMusicProvider);
-registerProviderClass(YOUTUBE_PROVIDER_CLASS, YoutubeMusicProvider);
+const allProviders = new Map<ProviderClassId, MusicProviderConstructor>([
+  [LOCAL_PROVIDER_CLASS, LocalMusicProvider],
+  [YOUTUBE_PROVIDER_CLASS, createYtdlpMusicProvider(videoId => `https://www.youtube.com/watch?v=${videoId}`, YOUTUBE_PROVIDER_CLASS)],
+  [BILIBILI_PROVIDER_CLASS, createYtdlpMusicProvider(videoId => `https://www.bilibili.com/video/${videoId}`, BILIBILI_PROVIDER_CLASS)],
+]);
 
 export async function writeArtist(tx: Prisma.TransactionClient, metadata: ArtistMetadata<'withStandardizedId'>): Promise<Artist> {
   const cachedAvatar
@@ -144,7 +140,7 @@ async function getStandardizedMusicMetadata(provider: PipraMusicProvider, token:
 }
 
 export function getProviderFromPrismaRecord(provider: MusicProvider): PipraMusicProvider {
-  const ProviderClass = registeredProviders.get(provider.classId as ProviderClassId);
+  const ProviderClass = allProviders.get(provider.classId as ProviderClassId);
   if (ProviderClass) {
     return new ProviderClass(provider.id as ProviderId, provider.options as GenericMusicProviderOption);
   }
