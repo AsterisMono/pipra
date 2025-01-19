@@ -51,6 +51,7 @@
                     DATABASE_URL = "postgres://${db_user}@localhost:${builtins.toString db_port}/${db_name}";
                     NODE_ENV = "development";
                   };
+                  packages = with pkgs; [ openssl ];
                   services.postgres = {
                     enable = true;
                     listen_addresses = "127.0.0.1";
@@ -58,6 +59,7 @@
                     initialScript = "CREATE USER ${db_user} SUPERUSER;";
                     initialDatabases = [{ name = db_name; }];
                   };
+                  processes.next-dev.exec = "pnpm dev";
                 }
               ];
             };
