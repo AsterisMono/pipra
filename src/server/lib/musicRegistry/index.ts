@@ -4,7 +4,7 @@ import type { ProviderClassId, ProviderId, ProviderToken, SongId, Uuid } from '~
 import { groupBy, isNil, max } from 'lodash-es';
 import { BILIBILI_PROVIDER_CLASS, LOCAL_PROVIDER_CLASS, UNKNOWN_ARTIST_NAME, YOUTUBE_PROVIDER_CLASS } from '~pipra/constants';
 import { LocalMusicProvider } from '~pipra/server/lib/musicProvider/localMusicProvider';
-import { createYtdlpMusicProvider } from '~pipra/server/lib/musicProvider/ytdlpMusicProvider/ytdlpMusicProvider';
+import { createYtdlpMusicProvider } from '~pipra/server/lib/musicProvider/ytdlpMusicProvider';
 import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
 import prisma from '~pipra/server/lib/prisma';
 import { generateUUIDFromString } from '~pipra/server/utils/uuidHash';
