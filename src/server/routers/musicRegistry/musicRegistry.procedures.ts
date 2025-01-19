@@ -91,7 +91,7 @@ export const querySongs = protectedProcedure
       items: songs,
       nextCursor,
       totalCount: total._count.id,
-      totalLength: total._sum.length!,
+      totalLength: total._sum.length ?? 0,
     };
   });
 

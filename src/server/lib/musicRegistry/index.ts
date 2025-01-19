@@ -2,8 +2,9 @@ import type { Album, Artist, MusicProvider, Prisma, Song } from '@prisma/client'
 import type { AlbumMetadata, ArtistMetadata, GenericMusicProviderOption, MusicMetadata, PipraMusicProvider } from '~pipra/server/lib/musicProvider';
 import type { ProviderClassId, ProviderId, ProviderToken, SongId, Uuid } from '~pipra/types/branded';
 import { groupBy, isNil, max } from 'lodash-es';
-import { LOCAL_PROVIDER_CLASS, UNKNOWN_ARTIST_NAME } from '~pipra/constants';
+import { LOCAL_PROVIDER_CLASS, UNKNOWN_ARTIST_NAME, YOUTUBE_PROVIDER_CLASS } from '~pipra/constants';
 import { LocalMusicProvider } from '~pipra/server/lib/musicProvider/localMusicProvider';
+import { YoutubeMusicProvider } from '~pipra/server/lib/musicProvider/youtubeMusicProvider';
 import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
 import prisma from '~pipra/server/lib/prisma';
 import { generateUUIDFromString } from '~pipra/server/utils/uuidHash';
@@ -18,6 +19,7 @@ export function registerProviderClass(classId: ProviderClassId, providerClass: M
 
 // TODO: Move this somewhere in app init
 registerProviderClass(LOCAL_PROVIDER_CLASS, LocalMusicProvider);
+registerProviderClass(YOUTUBE_PROVIDER_CLASS, YoutubeMusicProvider);
 
 export async function writeArtist(tx: Prisma.TransactionClient, metadata: ArtistMetadata<'withStandardizedId'>): Promise<Artist> {
   const cachedAvatar

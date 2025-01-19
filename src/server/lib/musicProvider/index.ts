@@ -1,7 +1,8 @@
 import type { MusicCache } from '@prisma/client';
 import type { Buffer } from 'node:buffer';
 import type { Readable } from 'node:stream';
-import type { SUPPORTED_FILE_TYPE } from '~pipra/constants';
+import type { JsonValue } from 'type-fest';
+import type { SUPPORTED_FILE_EXT } from '~pipra/constants';
 import type { AbsolutePath, ProviderClassId, ProviderId, ProviderToken, Uuid } from '~pipra/types/branded';
 import { parseFileTagMetadata } from '~pipra/server/lib/musicProvider/fileTagMetadataParser';
 
@@ -35,14 +36,14 @@ export interface AlbumMetadata<T extends 'withOriginalId' | 'withStandardizedId'
 
 export type CacheWriter = (provider: PipraMusicProvider, token: ProviderToken) => Promise<MusicCache>;
 
-export type GenericMusicProviderOption = Record<string, string | number | boolean> | null;
+export type GenericMusicProviderOption = Record<string, JsonValue> | null;
 
 export abstract class PipraMusicProvider {
   constructor(public readonly id: ProviderId, public readonly options: GenericMusicProviderOption) { }
 
   abstract classId: ProviderClassId;
   abstract listFiles(): Promise<ProviderToken[]>;
-  abstract open(token: ProviderToken): Promise<{ stream: Readable, fileExt: SUPPORTED_FILE_TYPE }>;
+  abstract open(token: ProviderToken): Promise<{ stream: Readable, fileExt: SUPPORTED_FILE_EXT }>;
   abstract shouldInvalidateCache(token: ProviderToken, lastUpdatedAt: Date): Promise<boolean>;
   async fetchMetadata(token: ProviderToken, cacheWriter: CacheWriter): Promise<MusicMetadata<'withOriginalId'>> {
     const cachedPath = await cacheWriter(this, token);
