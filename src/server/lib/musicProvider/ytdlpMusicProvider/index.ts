@@ -1,6 +1,4 @@
-import type { Readable } from 'node:stream';
-import type { SUPPORTED_FILE_EXT } from '~pipra/constants';
-import type { CacheWriter, GenericMusicProviderOption, MusicMetadata } from '~pipra/server/lib/musicProvider';
+import type { CacheWriter, GenericMusicProviderOption, MusicMetadata, MusicStreamInfo } from '~pipra/server/lib/musicProvider';
 import type { Ytdlp } from '~pipra/server/lib/musicProvider/ytdlpMusicProvider/ytdlp';
 import type { ProviderClassId, ProviderId, ProviderToken } from '~pipra/types/branded';
 import { z } from 'zod';
@@ -31,7 +29,7 @@ export function createYtdlpMusicProvider(
       return this.options.videoIds as ProviderToken[];
     }
 
-    override async open(token: ProviderToken): Promise<{ stream: Readable, fileExt: SUPPORTED_FILE_EXT }> {
+    override async open(token: ProviderToken): Promise<MusicStreamInfo> {
       return {
         stream: this.ytdlp.getStream(token),
         fileExt: '.mp3',

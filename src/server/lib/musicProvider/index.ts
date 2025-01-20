@@ -34,6 +34,11 @@ export interface AlbumMetadata<T extends 'withOriginalId' | 'withStandardizedId'
   positionInAlbum?: number
 }
 
+export interface MusicStreamInfo {
+  stream: Readable
+  fileExt: SUPPORTED_FILE_EXT
+}
+
 export type CacheWriter = (provider: PipraMusicProvider, token: ProviderToken) => Promise<MusicCache>;
 
 export type GenericMusicProviderOption = Record<string, JsonValue> | null;
@@ -43,7 +48,7 @@ export abstract class PipraMusicProvider {
 
   abstract classId: ProviderClassId;
   abstract listFiles(): Promise<ProviderToken[]>;
-  abstract open(token: ProviderToken): Promise<{ stream: Readable, fileExt: SUPPORTED_FILE_EXT }>;
+  abstract open(token: ProviderToken): Promise<MusicStreamInfo>;
   abstract shouldInvalidateCache(token: ProviderToken, lastUpdatedAt: Date): Promise<boolean>;
   async fetchMetadata(token: ProviderToken, cacheWriter: CacheWriter): Promise<MusicMetadata<'withOriginalId'>> {
     const cachedPath = await cacheWriter(this, token);
