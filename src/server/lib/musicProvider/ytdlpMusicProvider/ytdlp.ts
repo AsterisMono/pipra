@@ -60,6 +60,7 @@ export function mkYtdlp(urlTemplate: (videoId: string) => string): Ytdlp {
           data: thumbnailBuffer,
           mimeType: thumbnailMimeType,
         },
+        sourceUrl: urlTemplate(videoId),
       };
     },
   };

@@ -11,19 +11,20 @@ const SongOutputSchema = z.object({
   id: z.custom<SongId>(isUuid),
   title: z.string(),
   length: z.number(),
-  coverImagePath: z.string().nullish(),
+  coverImagePath: z.string().nullable(),
+  sourceUrl: z.string().nullable(),
   providerId: z.custom<ProviderId>(isUuid),
   providerToken: z.custom<ProviderToken>(isString),
   artists: z.array(z.object({
     id: z.custom<ArtistId>(isUuid),
     name: z.string(),
-    avatarPath: z.string().nullish(),
+    avatarPath: z.string().nullable(),
   })),
   album: z.object({
     id: z.custom<AlbumId>(isUuid),
     title: z.string(),
-    coverImagePath: z.string().nullish(),
-  }).nullish(),
+    coverImagePath: z.string().nullable(),
+  }).nullable(),
 });
 
 export type SongOutput = z.infer<typeof SongOutputSchema>;

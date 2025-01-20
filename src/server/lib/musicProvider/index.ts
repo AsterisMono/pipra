@@ -18,6 +18,7 @@ export interface MusicMetadata<T extends 'withOriginalId' | 'withStandardizedId'
   artists: ArtistMetadata<T>[]
   album?: AlbumMetadata<T>
   coverImage?: MetadataImage
+  sourceUrl?: string
 }
 
 export interface ArtistMetadata<T extends 'withOriginalId' | 'withStandardizedId'> {

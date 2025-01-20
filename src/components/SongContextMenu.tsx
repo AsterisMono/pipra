@@ -1,7 +1,7 @@
 import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
 import type { ClientId, SongId } from '~pipra/types/branded';
 import { isNil } from 'lodash-es';
-import { Airplay, Check, CircleAlert, CornerDownRight, DiscAlbum, Loader, Monitor, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
+import { Airplay, Check, CircleAlert, CornerDownRight, DiscAlbum, ExternalLink, Loader, Monitor, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -139,6 +139,12 @@ export function SongContextMenu({ song, queueIndex }: { song: SongOutput, queueI
         Go to Album
       </ContextMenuItem>
       <ContextMenuSeparator />
+      {!isNil(song.sourceUrl) && (
+        <ContextMenuItem onClick={() => window.open(song.sourceUrl!, '_blank')}>
+          <ExternalLink size={16} className="mr-2" />
+          Go to Source
+        </ContextMenuItem>
+      )}
       {/* TODO: Implement share */}
       <ContextMenuItem>
         <Share size={16} className="mr-2" />

@@ -90,6 +90,7 @@ export async function writeSong(tx: Prisma.TransactionClient, providerId: Provid
       title: metadata.title,
       length: metadata.length,
       coverImagePath: cachedCoverImagePath,
+      sourceUrl: metadata.sourceUrl,
       artists: { connect: artists },
     },
     update: {
@@ -98,6 +99,7 @@ export async function writeSong(tx: Prisma.TransactionClient, providerId: Provid
       title: metadata.title,
       length: metadata.length,
       coverImagePath: cachedCoverImagePath,
+      sourceUrl: metadata.sourceUrl,
       artists: { set: artists },
     },
   });
