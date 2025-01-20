@@ -139,10 +139,10 @@ export function SongContextMenu({ song, queueIndex }: { song: SongOutput, queueI
         Go to Album
       </ContextMenuItem>
       <ContextMenuSeparator />
-      {!isNil(song.sourceUrl) && (
+      {song.sourceUrl && (
         <ContextMenuItem onClick={() => window.open(song.sourceUrl!, '_blank')}>
           <ExternalLink size={16} className="mr-2" />
-          Go to Source
+          Go to Source...
         </ContextMenuItem>
       )}
       {/* TODO: Implement share */}
