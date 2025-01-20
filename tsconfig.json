@@ -15,9 +15,11 @@
     "resolveJsonModule": true,
     "allowJs": true,
     "strict": true,
+    "noImplicitOverride": true,
     "noEmit": true,
     "esModuleInterop": true,
     "isolatedModules": true,
+    "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "next-i18next.config.mj"],

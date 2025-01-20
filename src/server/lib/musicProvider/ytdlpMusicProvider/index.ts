@@ -16,7 +16,7 @@ export function createYtdlpMusicProvider(
   providerClassId: ProviderClassId,
 ) {
   return class YtdlpMusicProvider extends PipraMusicProvider {
-    options: z.infer<typeof YtdlpMusicProviderOptionSchema>;
+    override options: z.infer<typeof YtdlpMusicProviderOptionSchema>;
     ytdlp: Ytdlp;
 
     constructor(id: ProviderId, options: GenericMusicProviderOption) {
