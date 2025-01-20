@@ -8,7 +8,7 @@ export function Song({ song, className, ref, ...props }: { song: SongOutput, cla
   const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
 
   return (
-    <div className={cn('flex flex-row items-center gap-4 rounded-md select-none', className)}>
+    <div className={cn('flex flex-row items-center gap-4 rounded-md select-none min-w-0', className)}>
       <Avatar className="h-12 w-12 flex-shrink-0 relative cursor-pointer" onClick={() => replaceCurrentSong(song.id)}>
         <SongCoverImage songId={song.id} />
         <AvatarFallback>{song.title.charAt(0)}</AvatarFallback>
