@@ -3,7 +3,6 @@ import type {
   EventTopic,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
-import type { ProtectedProcedureCtx } from '~pipra/server/lib/trpc';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import {
@@ -22,39 +21,24 @@ export const PipraClientSignatureSchema = z.object({
   clientId: z.custom<ClientId>(isUuid),
   clientName: z.string(),
 });
-type PipraClientSignature = z.infer<typeof PipraClientSignatureSchema>;
 
-export function mkEventChannelProcedure<T extends EventTopic>(
+export function mkSimpleEventChannelProcedure<T extends EventTopic>(
   topic: T,
-  channelEventHandlers?: {
-    onSubscribed?: (
-      clientInfo: PipraClientSignature,
-      ctx: ProtectedProcedureCtx
-    ) => void
-    onClosed?: (
-      clientInfo: PipraClientSignature,
-      ctx: ProtectedProcedureCtx
-    ) => void
-  },
 ): SubscriptionProcedure<{
-    input: PipraClientSignature
+    input: void
     output: AsyncIterable<EventData[T], void, unknown>
   }> {
   return protectedProcedure
-    .input(PipraClientSignatureSchema)
     .subscription(async function* (opts) {
-      const clientId = opts.input.clientId;
-      try {
-        channelEventHandlers?.onSubscribed?.(opts.input, opts.ctx);
-        for await (const event of subscribe(clientId, topic, opts.signal)) {
-          yield (event as [EventData[T]])[0];
-        }
+      const clientId = opts.ctx.clientId;
+      if (!clientId) {
+        throw new Error('ClientID not found in request context');
       }
-      finally {
-        channelEventHandlers?.onClosed?.(opts.input, opts.ctx);
+      for await (const event of subscribe(clientId, topic, opts.signal)) {
+        yield (event as unknown as [EventData[T]])[0];
       }
     }) as SubscriptionProcedure<{
-    input: PipraClientSignature
+    input: void
     output: AsyncIterable<EventData[T], void, unknown>
   }>;
 }
@@ -86,11 +70,11 @@ export const sendMessageToClient = protectedProcedure
   .output(z.object({
     sentEventId: z.custom<EventId>(isUuid),
   }))
-  .mutation(({ input: { toClientId, payload }, ctx: { client } }) => {
+  .mutation(({ input: { toClientId, payload }, ctx: { clientId: fromClientId } }) => {
     const sentEventId = uuidv4() as EventId;
     sendEvent(toClientId, 'general', {
       id: sentEventId,
-      fromClient: client?.clientId,
+      fromClient: fromClientId,
       payload,
     });
     return { sentEventId };

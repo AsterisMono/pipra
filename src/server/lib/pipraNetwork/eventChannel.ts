@@ -40,7 +40,7 @@ export function subscribe(
   abortSignal?: AbortSignal,
 ): AsyncIterable<EventData[typeof topic]> {
   const eventEmitter = getEventEmitter(clientId);
-  return on(eventEmitter, topic, { signal: abortSignal });
+  return on(eventEmitter, topic, { signal: abortSignal }) as AsyncIterable<EventData[typeof topic]>;
 }
 
 export function closeEventChannel(clientId: ClientId) {

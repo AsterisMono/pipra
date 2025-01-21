@@ -11,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra
 import { H1, H2, P } from '~pipra/components/ui/typography';
 import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
+import { useSyncMusicRegistry } from '~pipra/hooks/useSyncMusicRegistry';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
@@ -30,7 +31,6 @@ export default function DebugPage() {
   });
   const { data: activeClients, refetch } = trpc.pipraNetwork.getActiveClients.useQuery();
   const status = usePipraGlobalState(state => state.pipraNetworkStatus);
-  const { mutate: syncRegistry, isPending: isSyncing } = trpc.musicRegistry.syncRegistry.useMutation();
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 
   const queue = usePlaybackState(state => state.queue);
@@ -47,6 +47,7 @@ export default function DebugPage() {
 
   const send = useSendMessageToClient();
   const logout = usePipraGlobalState(state => state.logout);
+  const { sync, isSyncing } = useSyncMusicRegistry();
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -72,7 +73,7 @@ export default function DebugPage() {
       <div className="flex flex-row gap-4">
         <Button onClick={logout}>Logout</Button>
         <Button onClick={() => refetch()}>Refresh Clients</Button>
-        <LoadingButton onClick={() => syncRegistry()} isLoading={isSyncing}>Start Music Sync</LoadingButton>
+        <LoadingButton onClick={() => sync()} isLoading={isSyncing}>Start Music Sync</LoadingButton>
         <Button onClick={() => purgeCache()}>Purge Cache</Button>
       </div>
 

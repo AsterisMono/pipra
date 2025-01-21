@@ -21,7 +21,8 @@ interface Context {
       displayName: string
     }
   } | undefined
-  client: PipraClient | undefined
+  clientId: ClientId
+  activeClientInstance: PipraClient | undefined
 }
 
 async function getAuthSession(req: NextApiRequest) {
@@ -58,7 +59,8 @@ export async function createContext({
 }: CreateNextContextOptions): Promise<Context> {
   return {
     session: await getAuthSession(req),
-    client: getActiveClientById(getClientId(req)),
+    clientId: getClientId(req),
+    activeClientInstance: getActiveClientById(getClientId(req)),
   };
 }
 
