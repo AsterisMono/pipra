@@ -1,5 +1,6 @@
 import type { SongId } from '~pipra/types/branded';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 function getSongSource(songId: SongId) {
   return `/api/song/${songId}/stream`;
@@ -55,7 +56,18 @@ export function useHtml5Player({ next, reportDuration, reportBuffered, reportIsW
   }, [load, unload, currentSongId]);
 
   const play = useCallback(() => {
-    audioRef.current!.play().catch(() => reportIsErrored(true));
+    audioRef.current!.play().catch((error) => {
+      if (error.name === 'AbortError') {
+        /**
+         * This happens when the player jumps to a new song.
+         * We don't want to report an error in this case.
+         */
+        return;
+      }
+      toast.error(`Failed to play audio: ${error.message}`);
+      console.error(error);
+      reportIsErrored(true);
+    });
   }, [reportIsErrored]);
 
   const pause = useCallback(() => {
@@ -129,7 +141,11 @@ export function useHtml5Player({ next, reportDuration, reportBuffered, reportIsW
 
   useEffect(() => {
     const audio = audioRef.current;
-    const errorListener = () => reportIsErrored(true);
+    const errorListener = (error: { message: string }) => {
+      toast.error(`HTML5 Player error: ${error.message}`);
+      console.error(error);
+      reportIsErrored(true);
+    };
     audio!.addEventListener('error', errorListener);
     return () => {
       audio!.removeEventListener('error', errorListener);
