@@ -1,4 +1,3 @@
-import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import {
   onClientConnect,
   onClientDisconnect,
@@ -8,7 +7,7 @@ import { protectedProcedure, router } from '~pipra/server/lib/trpc';
 import {
   ensureConnection,
   getActiveClientProcedure,
-  mkSimpleEventChannelProcedure,
+  mkEventChannelProcedure,
   PipraClientSignatureSchema,
   sendMessageToClient,
 } from '~pipra/server/routers/pipraNetwork/pipraNetwork.procedures';
@@ -27,16 +26,13 @@ export const pipraNetworkRouter = router({
           clientName: opts.input.clientName,
           userId: opts.ctx.session.user.id,
         });
-        for await (const event of subscribe(clientId, 'general', opts.signal)) {
-          // Scary type assertion
-          yield (event as unknown as [EventData['general']])[0];
-        }
+        yield * subscribe(clientId, 'general', opts.signal);
       }
       finally {
         onClientDisconnect(clientId);
       }
     }),
-  onSyncProgressEvent: mkSimpleEventChannelProcedure('syncProgress'),
+  onSyncProgressEvent: mkEventChannelProcedure('syncProgress'),
   ensureConnection,
   sendMessageToClient,
   getActiveClients: getActiveClientProcedure,

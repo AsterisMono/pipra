@@ -34,13 +34,17 @@ export function broadcastEvent(
   }
 }
 
-export function subscribe(
+export function subscribe<T extends EventTopic>(
   clientId: ClientId,
-  topic: EventTopic,
+  topic: T,
   abortSignal?: AbortSignal,
-): AsyncIterable<EventData[typeof topic]> {
+): AsyncIterable<EventData[T]> {
   const eventEmitter = getEventEmitter(clientId);
-  return on(eventEmitter, topic, { signal: abortSignal }) as AsyncIterable<EventData[typeof topic]>;
+  return (async function* () {
+    for await (const event of on(eventEmitter, topic, { signal: abortSignal })) {
+      yield event[0];
+    }
+  }());
 }
 
 export function closeEventChannel(clientId: ClientId) {

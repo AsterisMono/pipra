@@ -51,6 +51,7 @@ async function getAuthSession(req: NextApiRequest) {
 }
 
 function getClientId(req: NextApiRequest) {
+  // TODO: dont assume that clientId is always present
   return req.headers[CLIENT_ID_HEADER] as ClientId;
 }
 

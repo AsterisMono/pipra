@@ -22,7 +22,7 @@ export const PipraClientSignatureSchema = z.object({
   clientName: z.string(),
 });
 
-export function mkSimpleEventChannelProcedure<T extends EventTopic>(
+export function mkEventChannelProcedure<T extends EventTopic>(
   topic: T,
 ): SubscriptionProcedure<{
     input: void
@@ -34,9 +34,7 @@ export function mkSimpleEventChannelProcedure<T extends EventTopic>(
       if (!clientId) {
         throw new Error('ClientID not found in request context');
       }
-      for await (const event of subscribe(clientId, topic, opts.signal)) {
-        yield (event as unknown as [EventData[T]])[0];
-      }
+      yield * subscribe(clientId, topic, opts.signal);
     }) as SubscriptionProcedure<{
     input: void
     output: AsyncIterable<EventData[T], void, unknown>
