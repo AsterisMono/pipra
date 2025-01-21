@@ -2,6 +2,7 @@ import type { SongId } from '~pipra/types/branded';
 import { AirplayIcon, Play, PlayIcon, PlusIcon, Share, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { LoadingButton } from '~pipra/components/LoadingButton';
 import { Badge } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover';
@@ -29,7 +30,7 @@ export default function DebugPage() {
   });
   const { data: activeClients, refetch } = trpc.pipraNetwork.getActiveClients.useQuery();
   const status = usePipraGlobalState(state => state.pipraNetworkStatus);
-  const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation();
+  const { mutate: syncRegistry, isPending: isSyncing } = trpc.musicRegistry.syncRegistry.useMutation();
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 
   const queue = usePlaybackState(state => state.queue);
@@ -71,7 +72,7 @@ export default function DebugPage() {
       <div className="flex flex-row gap-4">
         <Button onClick={logout}>Logout</Button>
         <Button onClick={() => refetch()}>Refresh Clients</Button>
-        <Button onClick={() => syncRegistry()}>Start Music Sync</Button>
+        <LoadingButton onClick={() => syncRegistry()} isLoading={isSyncing}>Start Music Sync</LoadingButton>
         <Button onClick={() => purgeCache()}>Purge Cache</Button>
       </div>
 
