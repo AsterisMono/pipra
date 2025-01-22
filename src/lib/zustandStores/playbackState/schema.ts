@@ -2,36 +2,32 @@ import { z } from 'zod';
 import { isUuid, type SongId, type Uuid } from '~pipra/types/branded';
 
 const NowPlayingStateSchema = z.object({
-  playState: z.enum(['playing', 'paused', 'stopped']),
+  playState: z.enum(['playing', 'paused', 'stopped']).default('stopped'),
   queue: z.array(z.object({
     songId: z.custom<SongId>(isUuid),
     renderKey: z.custom<Uuid>(isUuid),
-  })),
-  queueIndex: z.number(),
-  repeat: z.enum(['none', 'all', 'one']),
+  })).default([]),
+  queueIndex: z.number().default(0),
+  repeat: z.enum(['none', 'all', 'one']).default('none'),
+  volume: z.number().min(0).max(1).default(0.5),
 });
 export type NowPlayingState = z.infer<typeof NowPlayingStateSchema>;
 
 const AudioProgressStateSchema = z.object({
-  elapsed: z.number(),
-  duration: z.number(),
-  seekTo: z.number().optional(),
+  elapsed: z.number().default(0),
+  duration: z.number().default(0),
 });
 export type AudioProgressState = z.infer<typeof AudioProgressStateSchema>;
 
 const AudioEphemeralStateSchema = z.object({
+  seekTo: z.number().optional(),
   buffered: z.number(),
   isWaiting: z.boolean(),
   isErrored: z.boolean(),
 });
 export type AudioEphemeralState = z.infer<typeof AudioEphemeralStateSchema>;
 
-const VolumeStateSchema = z.object({
-  volume: z.number().min(0).max(1),
-});
-export type VolumeState = z.infer<typeof VolumeStateSchema>;
-
-export const SerializablePlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema).and(VolumeStateSchema);
+export const SerializablePlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema);
 export type SerializablePlaybackState = z.infer<typeof SerializablePlaybackStateSchema>;
 
 export const PlaybackStateSchema = SerializablePlaybackStateSchema.and(AudioEphemeralStateSchema);

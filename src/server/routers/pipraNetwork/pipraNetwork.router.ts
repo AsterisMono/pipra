@@ -5,11 +5,14 @@ import {
 import { subscribe } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import { protectedProcedure, router } from '~pipra/server/lib/trpc';
 import {
+  deleteStateProcedure,
   ensureConnection,
   getActiveClientProcedure,
+  getStateProcedure,
   mkEventChannelProcedure,
   PipraClientSignatureSchema,
   sendMessageToClient,
+  setStateProcedure,
 } from '~pipra/server/routers/pipraNetwork/pipraNetwork.procedures';
 
 export const pipraNetworkRouter = router({
@@ -36,4 +39,7 @@ export const pipraNetworkRouter = router({
   ensureConnection,
   sendMessageToClient,
   getActiveClients: getActiveClientProcedure,
+  getState: getStateProcedure,
+  setState: setStateProcedure,
+  deleteState: deleteStateProcedure,
 });

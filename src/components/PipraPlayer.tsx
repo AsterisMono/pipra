@@ -2,21 +2,21 @@
 import { isNil } from 'lodash-es';
 import { useEffect } from 'react';
 import { useHtml5Player } from '~pipra/hooks/useHtml5Player';
-import { useLocalPlaybackState } from '~pipra/hooks/usePlaybackState';
+import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { nowPlayingSelector } from '~pipra/lib/zustandStores/playbackState/selectors';
 
 export function PipraPlayer() {
-  const playState = useLocalPlaybackState(state => state.playState);
-  const reportDuration = useLocalPlaybackState(state => state.reportDuration);
-  const reportElapsed = useLocalPlaybackState(state => state.reportElapsed);
-  const seekTo = useLocalPlaybackState(state => state.seekTo);
-  const reportSeekFullfilled = useLocalPlaybackState(state => state.reportSeekFullfilled);
-  const volume = useLocalPlaybackState(state => state.volume);
-  const nowPlayingSong = useLocalPlaybackState(nowPlayingSelector);
-  const next = useLocalPlaybackState(state => state.next);
-  const reportBuffered = useLocalPlaybackState(state => state.reportBuffered);
-  const reportIsWaiting = useLocalPlaybackState(state => state.reportIsWaiting);
-  const reportIsErrored = useLocalPlaybackState(state => state.reportIsErrored);
+  const playState = usePlaybackState(state => state.playState);
+  const reportDuration = usePlaybackState(state => state.reportDuration);
+  const reportElapsed = usePlaybackState(state => state.reportElapsed);
+  const seekTo = usePlaybackState(state => state.seekTo);
+  const reportSeekFullfilled = usePlaybackState(state => state.reportSeekFullfilled);
+  const volume = usePlaybackState(state => state.volume);
+  const nowPlayingSong = usePlaybackState(nowPlayingSelector);
+  const next = usePlaybackState(state => state.next);
+  const reportBuffered = usePlaybackState(state => state.reportBuffered);
+  const reportIsWaiting = usePlaybackState(state => state.reportIsWaiting);
+  const reportIsErrored = usePlaybackState(state => state.reportIsErrored);
 
   const {
     load,

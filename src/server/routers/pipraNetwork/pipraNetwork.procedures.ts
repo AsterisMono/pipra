@@ -5,6 +5,7 @@ import type {
 import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
   getActiveClientsByUser,
   onClientConnect,
@@ -14,6 +15,7 @@ import {
   subscribe,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import { generalEventPayloadSchema } from '~pipra/server/lib/pipraNetwork/eventSchemas';
+import { deleteState, getState, setState } from '~pipra/server/lib/pipraNetwork/state';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { type ClientId, type EventId, isUuid } from '~pipra/types/branded';
 
@@ -82,4 +84,21 @@ export const getActiveClientProcedure = protectedProcedure
   .output(z.array(PipraClientSignatureSchema))
   .query((opts) => {
     return getActiveClientsByUser(opts.ctx.session.user.id);
+  });
+
+export const getStateProcedure = protectedProcedure
+  .output(SerializablePlaybackStateSchema.nullable())
+  .query((opts) => {
+    return getState(opts.ctx.session.user.id) ?? null;
+  });
+
+export const setStateProcedure = protectedProcedure
+  .input(SerializablePlaybackStateSchema)
+  .mutation(({ input: state, ctx }) => {
+    setState(ctx.session.user.id, state);
+  });
+
+export const deleteStateProcedure = protectedProcedure
+  .mutation(({ ctx }) => {
+    deleteState(ctx.session.user.id);
   });

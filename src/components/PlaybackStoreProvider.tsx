@@ -1,11 +1,14 @@
-import type { ClientId } from '~pipra/types/branded';
-import { PlaybackStoreContext, storeMap } from '~pipra/lib/zustandStores/playbackState';
+import { useEffect } from 'react';
+import { trpc } from '~pipra/lib/trpc';
+import { createPlaybackStore, PlaybackStoreContext } from '~pipra/lib/zustandStores/playbackState';
 
-export default function PlaybackStoreProvider({ children, clientId }: { children: React.ReactNode, clientId: 'local' | ClientId }) {
-  const store = storeMap.get(clientId);
-  if (!store) {
-    throw new Error(`No playback store found for clientId: ${clientId}`);
-  }
+export default function PlaybackStoreProvider({ children }: { children: React.ReactNode }) {
+  const trpcClient = trpc.useUtils().client;
+  const store = createPlaybackStore(trpcClient);
+  useEffect(() => {
+    console.warn('Playback store has been recreated');
+  }, [store]);
+
   return (
     <PlaybackStoreContext value={store}>
       {children}

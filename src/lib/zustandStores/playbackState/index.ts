@@ -1,6 +1,7 @@
 import type { StateCreator } from 'zustand';
 import type { PlaybackStore, SerializablePlaybackState } from '~pipra/lib/zustandStores/playbackState/schema';
-import type { ClientId, SongId, Uuid } from '~pipra/types/branded';
+import type { SongId, Uuid } from '~pipra/types/branded';
+import type { TrpcClient } from '~pipra/types/trpcClientTypes';
 import shuffle from 'lodash-es/shuffle';
 import { createContext } from 'react';
 import { toast } from 'sonner';
@@ -8,6 +9,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { createStore } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
+import { getServerPersistedStorage } from '~pipra/lib/zustandStores/playbackState/persistEngine';
 import { SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 
 /**
@@ -249,29 +251,24 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
     },
   }));
 
-export function createPlaybackStore(isLocal: boolean) {
-  return isLocal
-    ? createStore(persist(playbackStateCreator, {
-        name: 'pipra-playback',
-        onRehydrateStorage: (state) => {
-        /**
-         * On state load:
-         * - If we have a persisted state, move "elapsed" to "seekTo"
-         *   So the player can automatically resume from where it left off
-         * - If The state loaded is 'playing', set it to paused
-         */
-          return () => {
-            state.detachElapsed();
-            state.pause();
-          };
-        },
-        partialize: state => SerializablePlaybackStateSchema.parse(state),
-      }))
-    : createStore(playbackStateCreator);
+export function createPlaybackStore(trpcClient: TrpcClient) {
+  return createStore(persist(playbackStateCreator, {
+    // Name is not used.
+    name: 'pipra-playback',
+    storage: getServerPersistedStorage(trpcClient),
+    onRehydrateStorage: (state) => {
+      /**
+       * On state load:
+       * - If we have a persisted state, move "elapsed" to "seekTo"
+       *   So the player can automatically resume from where it left off
+       * - If The state loaded is 'playing', set it to paused
+       */
+      return () => {
+        state.detachElapsed();
+        state.pause();
+      };
+    },
+  }));
 }
 
-export const PlaybackStoreContext = createContext(createPlaybackStore(true));
-
-export const storeMap = new Map<ClientId | 'local', ReturnType<typeof createPlaybackStore>>([
-  ['local', createPlaybackStore(true)],
-]);
+export const PlaybackStoreContext = createContext(createStore(playbackStateCreator));
