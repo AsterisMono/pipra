@@ -1,5 +1,7 @@
+import type { Receipt } from '~pipra/lib/zustandStores/outgoingMessageState';
 import type { GeneralEventPayload } from '~pipra/server/lib/pipraNetwork/eventSchemas';
-import type { ClientId, EventId } from '~pipra/types/branded';
+import type { ClientId } from '~pipra/types/branded';
+import { createErr, createOk, type Result } from 'option-t/plain_result';
 import { useCallback } from 'react';
 import { trpc } from '~pipra/lib/trpc';
 import { useOutgoingMessageState } from '~pipra/lib/zustandStores/outgoingMessageState';
@@ -11,9 +13,7 @@ export function useSendMessageToClient() {
   const send = useCallback(async (
     clientId: ClientId,
     payload: GeneralEventPayload,
-    onAck: (ackFromClient: ClientId, ackedEventId: EventId) => void,
-    onError: (e: Error) => void,
-  ) => {
+  ): Promise<Result<Receipt, 'timeout' | Error>> => {
     try {
       const { sentEventId } = await mutateAsync({
         toClientId: clientId,
@@ -22,21 +22,33 @@ export function useSendMessageToClient() {
       register(sentEventId);
 
       let timer: NodeJS.Timeout;
-      const unsub = useOutgoingMessageState.subscribe((state) => {
-        if (state.messages.has(sentEventId) && state.messages.get(sentEventId) === 'acked') {
-          onAck(clientId, sentEventId);
-          unsub();
-          clearTimeout(timer);
-        }
+      let unsub: () => void;
+      const ackPromise = new Promise<Receipt>((resolve) => {
+        unsub = useOutgoingMessageState.subscribe((state) => {
+          const receipt = state.messages.get(sentEventId);
+          if (receipt) {
+            unsub();
+            clearTimeout(timer);
+            resolve(receipt);
+          }
+        });
       });
 
-      timer = setTimeout(() => {
-        unsub();
-        onError(new Error('Timeout'));
-      }, 5000);
+      const timerPromise = new Promise<null>((resolve) => {
+        timer = setTimeout(() => {
+          unsub();
+          resolve(null);
+        }, 5000);
+      });
+
+      const result = await Promise.race([ackPromise, timerPromise]);
+      if (result === null) {
+        return createErr('timeout');
+      }
+      return createOk(result);
     }
     catch (e) {
-      onError(e as Error);
+      return createErr(e as Error);
     }
   }, [mutateAsync, register]);
 

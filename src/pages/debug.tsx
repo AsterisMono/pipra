@@ -2,6 +2,7 @@ import type { SongId } from '~pipra/types/branded';
 import { AirplayIcon, Play, PlayIcon, PlusIcon, Share, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { LoadingButton } from '~pipra/components/LoadingButton';
 import { Badge } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover';
@@ -10,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra
 import { H1, H2, P } from '~pipra/components/ui/typography';
 import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
+import { useSyncMusicRegistry } from '~pipra/hooks/useSyncMusicRegistry';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
@@ -17,12 +19,18 @@ import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery();
-  const { data: songs, fetchNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({ limit: 10 }, {
+  const { data: songs, fetchNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({
+    query: {
+      orderBy: {
+        createdAt: 'desc',
+      },
+    },
+    limit: 10,
+  }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
-  const { data: activeClients, refetch } = trpc.user.getActiveClient.useQuery();
+  const { data: activeClients, refetch } = trpc.pipraNetwork.getActiveClients.useQuery();
   const status = usePipraGlobalState(state => state.pipraNetworkStatus);
-  const { mutate: syncRegistry } = trpc.musicRegistry.syncRegistry.useMutation();
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 
   const queue = usePlaybackState(state => state.queue);
@@ -39,6 +47,7 @@ export default function DebugPage() {
 
   const send = useSendMessageToClient();
   const logout = usePipraGlobalState(state => state.logout);
+  const { sync, isSyncing } = useSyncMusicRegistry();
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -64,7 +73,7 @@ export default function DebugPage() {
       <div className="flex flex-row gap-4">
         <Button onClick={logout}>Logout</Button>
         <Button onClick={() => refetch()}>Refresh Clients</Button>
-        <Button onClick={() => syncRegistry()}>Start Music Sync</Button>
+        <LoadingButton onClick={() => sync()} isLoading={isSyncing}>Start Music Sync</LoadingButton>
         <Button onClick={() => purgeCache()}>Purge Cache</Button>
       </div>
 
@@ -84,16 +93,18 @@ export default function DebugPage() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => send(
-                        client.clientId,
-                        { type: 'overrideClientPlaybackState', state: getSerializableState() },
-                        (ackedClientId) => {
-                          toast.success(`State replicated at ${ackedClientId}`);
-                        },
-                        () => {
+                      onClick={async () => {
+                        const result = await send(
+                          client.clientId,
+                          { type: 'overrideClientPlaybackState', state: getSerializableState() },
+                        );
+                        if (result.ok) {
+                          toast.success(`State replicated at ${client.clientId}`);
+                        }
+                        else {
                           toast.error('State replication timed out');
-                        },
-                      )}
+                        }
+                      }}
                     >
                       <Share />
                     </Button>
@@ -174,16 +185,18 @@ export default function DebugPage() {
                       <Button
                         key={client.clientId}
                         variant="outline"
-                        onClick={() => send(
-                          client.clientId,
-                          { type: 'playOnClient', songId: song.id as SongId },
-                          (ackedClientId) => {
-                            toast.success(`Played on ${ackedClientId}`);
-                          },
-                          () => {
+                        onClick={async () => {
+                          const result = await send(
+                            client.clientId,
+                            { type: 'playOnClient', songId: song.id as SongId },
+                          );
+                          if (result.ok) {
+                            toast.success(`Played on ${client.clientId}`);
+                          }
+                          else {
                             toast.error('Play on client timed out');
-                          },
-                        )}
+                          }
+                        }}
                       >
                         {client.clientId === thisClientId ? `${client.clientName} (Self)` : client.clientName}
                       </Button>

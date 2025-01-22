@@ -45,6 +45,7 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
     }),
     play: () => set((state) => {
       if (state.queue.length === 0) {
+        toast.error('No songs in queue!');
         return;
       }
       state.playState = 'playing';
@@ -98,10 +99,17 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
       nextState.seekTo = seekTo;
       nextState.elapsed = seekTo;
     }),
-    jump: (index: number) => set((nextState) => {
-      nextState.queueIndex = index;
-      nextState.elapsed = 0;
-      nextState.seekTo = 0;
+    jump: (index: number) => {
+      const playback = get();
+      set((nextState) => {
+        nextState.queueIndex = index;
+        nextState.elapsed = 0;
+        nextState.seekTo = 0;
+      });
+      playback.play();
+    },
+    clearUnplayed: () => set((nextState) => {
+      nextState.queue = nextState.queue.slice(0, nextState.queueIndex + 1);
     }),
     moveInQueue: (from: number, to: number) => set((nextState) => {
       if (from <= nextState.queueIndex || to <= nextState.queueIndex) {
@@ -110,11 +118,16 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
       }
       nextState.queue.splice(to, 0, nextState.queue.splice(from, 1)[0]);
     }),
-    replaceQueue: (newQueue: SongId[], resetIndex?: number) => set((nextState) => {
-      nextState.queue = newQueue.map(songId => ({ songId, renderKey: uuidv4() as Uuid }));
-      if (resetIndex)
-        nextState.queueIndex = resetIndex;
-    }),
+    replaceQueue: (newQueue: SongId[], resetIndex?: number) => {
+      const state = get();
+      set((nextState) => {
+        nextState.queue = newQueue.map(songId => ({ songId, renderKey: uuidv4() as Uuid }));
+        nextState.queueIndex = resetIndex ?? 0;
+        nextState.elapsed = 0;
+        nextState.seekTo = 0;
+      });
+      state.play();
+    },
     replaceCurrentSong: (id: SongId) => {
       const playback = get();
       set((nextState) => {
@@ -133,29 +146,52 @@ const playbackStateCreator: StateCreator<PlaybackStore, [], [['zustand/immer', n
         renderKey: uuidv4() as Uuid,
       });
     }),
+    appendMany: (songIds: SongId[]) => set((nextState) => {
+      nextState.queue = nextState.queue.concat(songIds.map(id => ({
+        songId: id,
+        renderKey: uuidv4() as Uuid,
+      })));
+    }),
     remove: (index: number) => {
       const state = get();
-      set((newState) => {
-        newState.queue.splice(index, 1);
-
-        // Adjust queueIndex after removal
-        if (index < state.queueIndex) {
-          newState.queueIndex = state.queueIndex - 1;
-        }
-        else if (index === state.queueIndex) {
-          // When deleting the current playing song, reset elapsed to 0
-          newState.elapsed = 0;
-          newState.seekTo = undefined;
-          if (index >= newState.queue.length) {
-            // If we removed the last item and it was playing, move to the new last item
-            newState.queueIndex = Math.max(0, newState.queue.length - 1);
-          }
-        }
-        // If index > queueIndex, no adjustment needed
+      set((nextState) => {
+        nextState.queue.splice(index, 1);
       });
-      if (state.queue.length === 1) {
-        state.stop();
+      if (state.queueIndex === index) {
+        /**
+         * If we're removing the current playing song:
+         * if we don't have more songs, move index to the prev song and stop
+         */
+        if (state.queueIndex === state.queue.length - 1) {
+          set((nextState) => {
+            nextState.queueIndex = Math.max(0, nextState.queueIndex - 1);
+          });
+          state.stop();
+          /**
+           * Or else we have more songs, we should play the next song
+           * This is already taken care of because the index is not changed
+           */
+          // else { ... }
+        }
       }
+      else if (index < state.queueIndex) {
+        set((nextState) => {
+          nextState.queueIndex = nextState.queueIndex - 1;
+        });
+      }
+    },
+    promote: (index: number) => {
+      const state = get();
+      if (index === state.queueIndex) {
+        return;
+      }
+      state.moveInQueue(index, state.queueIndex + 1);
+    },
+    playNext: (songId: SongId) => {
+      const state = get();
+      state.append(songId);
+      // +1 because we've appended the song to the queue
+      state.promote((state.queue.length - 1) + 1);
     },
     setVolume: (volume: number) => set((nextState) => {
       nextState.volume = volume;

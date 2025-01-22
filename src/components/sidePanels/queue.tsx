@@ -18,53 +18,18 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Play, Trash2, X } from 'lucide-react';
-import { memo, Suspense } from 'react';
-import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
+import { isNil } from 'lodash-es';
+import { Trash2, X } from 'lucide-react';
+import { useCallback, useRef } from 'react';
+import { Song } from '~pipra/components/Song';
+import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Button } from '~pipra/components/ui/button';
+import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
-
-const QueueItem = memo(({ songId, index, renderKey }: { songId: SongId, index: number, renderKey: UniqueIdentifier }) => {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-  } = useSortable({ id: renderKey });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
-
-  const [data] = trpc.musicRegistry.getSong.useSuspenseQuery({ id: songId });
-  const remove = usePlaybackState(state => state.remove);
-  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
-
-  return (
-    <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2 hover:bg-muted group hover:z-10" style={style}>
-      <Avatar className="h-12 w-12 flex-shrink-0 relative cursor-pointer" onClick={() => replaceCurrentSong(songId)}>
-        <SongCoverImage songId={data.id} />
-        <AvatarFallback>{data.title.charAt(0)}</AvatarFallback>
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center">
-          <Play className="w-6 h-6 text-white" />
-        </div>
-      </Avatar>
-      <div className="flex-1 min-w-0 flex flex-col" ref={setNodeRef} {...attributes} {...listeners}>
-        <div className="text-base truncate">{data.title}</div>
-        <div className="text-sm text-muted-foreground truncate">{data.artists.map(artist => artist.name).join(', ')}</div>
-      </div>
-      <Button variant="ghost" size="icon" className="flex-shrink-0 ml-auto opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
-        <Trash2 />
-      </Button>
-    </div>
-  );
-}, (prevProps, nextProps) => prevProps.songId === nextProps.songId);
 
 function QueueItemSkeleton() {
   return (
@@ -78,6 +43,50 @@ function QueueItemSkeleton() {
   );
 }
 
+export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: SongId, index: number, renderKey: UniqueIdentifier, scrollToTop?: () => void }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({ id: renderKey });
+
+  const style = {
+    // https://github.com/clauderic/dnd-kit/issues/817
+    transform: CSS.Translate.toString(transform),
+    transition,
+  };
+
+  const { data, isLoading } = trpc.musicRegistry.getSong.useQuery({ id: songId });
+
+  const remove = usePlaybackState(state => state.remove);
+  const jump = usePlaybackState(state => state.jump);
+
+  return (isLoading || isNil(data))
+    ? <QueueItemSkeleton />
+    : (
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
+            <div
+              className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container"
+              style={style}
+              onDoubleClick={() => {
+                jump(index);
+                scrollToTop?.();
+              }}
+            >
+              <Song song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
+              <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
+                <Trash2 />
+              </Button>
+            </div>
+          </ContextMenuTrigger>
+          <SongContextMenu song={data} queueIndex={index} />
+        </ContextMenu>
+      );
+}
+
 export function Queue({
   className,
 }: {
@@ -88,6 +97,7 @@ export function Queue({
   const queueIndex = usePlaybackState(state => state.queueIndex);
   const playState = usePlaybackState(state => state.playState);
   const moveInQueue = usePlaybackState(state => state.moveInQueue);
+  const clearUnplayed = usePlaybackState(state => state.clearUnplayed);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -95,8 +105,11 @@ export function Queue({
 
   const queueItems = queue;
 
+  const headerRef = useRef<HTMLDivElement>(null);
+  const scrollToTop = useCallback(() => headerRef.current?.scrollIntoView(), [headerRef]);
+
   return (
-    <div className={cn('px-2 py-2 flex flex-col', className)}>
+    <div className={cn('px-2 py-2 flex flex-col', className)} ref={headerRef}>
       <div className="h-12 px-2 flex flex-row items-center justify-between text-lg font-semibold">
         Queue
         <Button variant="ghost" size="icon" onClick={toggleRightPanel}>
@@ -111,8 +124,11 @@ export function Queue({
           <QueueItem songId={queue[queueIndex].songId} index={queueIndex} renderKey={queue[queueIndex].renderKey} />
         </>
       )}
-      <div className="mt-4 mb-2 font-semibold px-2">
-        Next Up
+      <div className="mt-4 mb-2 px-2 flex flex-row justify-between items-center">
+        <div className="font-semibold">Next Up</div>
+        {/* pb-0.5: Add bottom padding to align baseline. */}
+        {/* As UI designers we should trust our own very eyes instead of relying on numbers */}
+        <Button variant="solidLink" className="text-muted-foreground p-0 pb-0.5 pr-2" onClick={clearUnplayed}>Clear Queue</Button>
       </div>
       <div className="flex flex-col">
         <DndContext
@@ -131,10 +147,8 @@ export function Queue({
             items={queueItems.map(item => item.renderKey)}
             strategy={verticalListSortingStrategy}
           >
-            {queueItems.map(({ songId, renderKey }) => (
-              <Suspense key={renderKey} fallback={<QueueItemSkeleton />}>
-                <QueueItem key={renderKey} songId={songId} index={queueIndex} renderKey={renderKey} />
-              </Suspense>
+            {queueItems.map(({ songId, renderKey }, index) => (
+              <QueueItem key={renderKey} songId={songId} index={index} renderKey={renderKey} scrollToTop={scrollToTop} />
             )).slice(playState === 'stopped' ? queueIndex : queueIndex + 1)}
           </SortableContext>
         </DndContext>

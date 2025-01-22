@@ -31,7 +31,12 @@ export const generalEventSchema = z.object({
 export type GeneralEvent = z.infer<typeof generalEventSchema>;
 export type GeneralEventPayload = z.infer<typeof generalEventPayloadSchema>;
 
+interface SyncProgressEvent {
+  current: number
+  total: number
+}
+
 export interface EventData {
   general: GeneralEvent
-  syncProgress: unknown
+  syncProgress: SyncProgressEvent
 }

@@ -1,10 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { TRPCError } from '@trpc/server';
 import z from 'zod';
-import { getActiveClientsByUser } from '~pipra/server/lib/pipraNetwork/clientManager';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure, publicProcedure } from '~pipra/server/lib/trpc';
-import { PipraClientSignatureSchema } from '~pipra/server/routers/pipraNetwork/pipraNetwork.procedures';
 import { comparePassword } from '~pipra/server/utils/passwordHash';
 import { UserSchema } from '~pipraPrisma/generated/zod';
 
@@ -59,10 +57,4 @@ export const userInfoProcedure = protectedProcedure
       displayName: ctx.session.user.displayName,
       role: ctx.session.user.role,
     };
-  });
-
-export const getActiveClientProcedure = protectedProcedure
-  .output(z.array(PipraClientSignatureSchema))
-  .query((opts) => {
-    return getActiveClientsByUser(opts.ctx.session.user.id);
   });

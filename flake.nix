@@ -46,11 +46,12 @@
               inherit inputs pkgs;
               modules = [
                 {
-                  enterShell = prisma.shellHook;
+                  enterShell = if pkgs.stdenv.isDarwin then "echo 'Using native prisma binary on macOS'" else prisma.shellHook;
                   env = {
                     DATABASE_URL = "postgres://${db_user}@localhost:${builtins.toString db_port}/${db_name}";
                     NODE_ENV = "development";
                   };
+                  packages = with pkgs; [ openssl yt-dlp ];
                   services.postgres = {
                     enable = true;
                     listen_addresses = "127.0.0.1";

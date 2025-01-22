@@ -40,7 +40,10 @@ export const SongCoverImage = React.forwardRef<
 >(({ className, songId, ...props }, ref) => (
   <AvatarPrimitive.Image
     ref={ref}
-    className={cn('aspect-square h-full w-full', className)}
+    className={cn(
+      'aspect-square h-full w-full object-cover object-center',
+      className,
+    )}
     src={songId ? `/api/song/${songId}/coverImage` : undefined}
     {...props}
   />

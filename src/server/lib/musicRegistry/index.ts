@@ -1,24 +1,22 @@
 import type { Album, Artist, MusicProvider, Prisma, Song } from '@prisma/client';
 import type { AlbumMetadata, ArtistMetadata, GenericMusicProviderOption, MusicMetadata, PipraMusicProvider } from '~pipra/server/lib/musicProvider';
-import type { ProviderClassId, ProviderId, ProviderToken, SongId, Uuid } from '~pipra/types/branded';
+import type { ClientId, ProviderClassId, ProviderId, ProviderToken, SongId, Uuid } from '~pipra/types/branded';
 import { groupBy, isNil, max } from 'lodash-es';
-import { LOCAL_PROVIDER_CLASS, UNKNOWN_ARTIST_NAME } from '~pipra/constants';
-import { logger } from '~pipra/server/lib/logger';
+import { BILIBILI_PROVIDER_CLASS, LOCAL_PROVIDER_CLASS, UNKNOWN_ARTIST_NAME, YOUTUBE_PROVIDER_CLASS } from '~pipra/constants';
 import { LocalMusicProvider } from '~pipra/server/lib/musicProvider/localMusicProvider';
+import { createYtdlpMusicProvider } from '~pipra/server/lib/musicProvider/ytdlpMusicProvider';
 import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
+import { sendEvent } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import prisma from '~pipra/server/lib/prisma';
 import { generateUUIDFromString } from '~pipra/server/utils/uuidHash';
 
 type MusicProviderConstructor = new (id: ProviderId, options: GenericMusicProviderOption) => PipraMusicProvider;
 
-const registeredProviders: Map<ProviderClassId, MusicProviderConstructor> = new Map();
-
-export function registerProviderClass(classId: ProviderClassId, providerClass: MusicProviderConstructor) {
-  registeredProviders.set(classId, providerClass);
-}
-
-// TODO: Move this somewhere in app init
-registerProviderClass(LOCAL_PROVIDER_CLASS, LocalMusicProvider);
+const allProviders = new Map<ProviderClassId, MusicProviderConstructor>([
+  [LOCAL_PROVIDER_CLASS, LocalMusicProvider],
+  [YOUTUBE_PROVIDER_CLASS, createYtdlpMusicProvider(videoId => `https://www.youtube.com/watch?v=${videoId}`, YOUTUBE_PROVIDER_CLASS)],
+  [BILIBILI_PROVIDER_CLASS, createYtdlpMusicProvider(videoId => `https://www.bilibili.com/video/${videoId}`, BILIBILI_PROVIDER_CLASS)],
+]);
 
 export async function writeArtist(tx: Prisma.TransactionClient, metadata: ArtistMetadata<'withStandardizedId'>): Promise<Artist> {
   const cachedAvatar
@@ -93,6 +91,7 @@ export async function writeSong(tx: Prisma.TransactionClient, providerId: Provid
       title: metadata.title,
       length: metadata.length,
       coverImagePath: cachedCoverImagePath,
+      sourceUrl: metadata.sourceUrl,
       artists: { connect: artists },
     },
     update: {
@@ -101,6 +100,7 @@ export async function writeSong(tx: Prisma.TransactionClient, providerId: Provid
       title: metadata.title,
       length: metadata.length,
       coverImagePath: cachedCoverImagePath,
+      sourceUrl: metadata.sourceUrl,
       artists: { set: artists },
     },
   });
@@ -143,14 +143,14 @@ async function getStandardizedMusicMetadata(provider: PipraMusicProvider, token:
 }
 
 export function getProviderFromPrismaRecord(provider: MusicProvider): PipraMusicProvider {
-  const ProviderClass = registeredProviders.get(provider.classId as ProviderClassId);
+  const ProviderClass = allProviders.get(provider.classId as ProviderClassId);
   if (ProviderClass) {
     return new ProviderClass(provider.id as ProviderId, provider.options as GenericMusicProviderOption);
   }
   throw new Error(`Provider class ${provider.classId} not found. Is it properly registered?`);
 }
 
-export async function syncRegistry() {
+export async function syncRegistry(callerClientId: ClientId) {
   const operations: SyncOperation[] = [];
   const providers = (await prisma.musicProvider.findMany()).map(getProviderFromPrismaRecord);
   const tokensByProviderSnapshot = (await Promise.all(
@@ -159,6 +159,11 @@ export async function syncRegistry() {
       return tokens.map(token => ({ provider, token }));
     }),
   )).flat();
+  const notifyProgress = (progress: number) => sendEvent(callerClientId, 'syncProgress', {
+    current: progress,
+    total: tokensByProviderSnapshot.length,
+  });
+  let syncedCount = 0;
 
   const currentSongs = await prisma.song.findMany();
   for (const item of currentSongs) {
@@ -168,6 +173,9 @@ export async function syncRegistry() {
   }
 
   for (const { provider, token } of tokensByProviderSnapshot) {
+    syncedCount++;
+    notifyProgress(syncedCount);
+
     const maybeExistingSong = currentSongs.find(song => song.providerToken === token && song.providerId === provider.id);
     if (!isNil(maybeExistingSong)) {
       const shouldRefetch = await provider.shouldInvalidateCache(token, maybeExistingSong.updatedAt);
@@ -219,7 +227,6 @@ export async function syncRegistry() {
     }
   }));
 
-  logger.info(`Syncing registry, final operations: ${JSON.stringify(finalOperations, null, 2)}`);
   await prisma.$transaction(async (tx) => {
     for (const op of finalOperations) {
       if (op.type === 'remove') {

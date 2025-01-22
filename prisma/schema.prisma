@@ -46,6 +46,7 @@ model Song {
   title          String
   length         Float
   coverImagePath String?
+  sourceUrl      String?
 
   artists Artist[]
 
