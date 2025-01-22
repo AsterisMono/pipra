@@ -38,9 +38,8 @@ export const getServerPersistedStorage: (trpcClient: TrpcClient) => PersistStora
   return {
     getItem,
     setItem: async (_name: string, value: StorageValue<SerializablePlaybackState>) => {
-      const shouldFlush = needsImmediateFlush(lastState, value.state);
       writeItem(value);
-      if (shouldFlush) {
+      if (needsImmediateFlush(lastState, value.state)) {
         flush();
       }
       lastState = value.state;
