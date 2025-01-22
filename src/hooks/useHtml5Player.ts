@@ -23,6 +23,9 @@ export function useHtml5Player({ next, reportDuration, reportBuffered, reportIsW
 
   useEffect(() => {
     audioRef.current = new Audio();
+  }, []);
+
+  useEffect(() => {
     audioRef.current!.addEventListener('ended', next);
 
     return () => {
