@@ -38,8 +38,9 @@
               }).fromPnpmLock
                 ./pnpm-lock.yaml;
             db_user = "postgres";
+            db_password = "postgres";
             db_name = "postgres";
-            db_port = 15432;
+            db_port = 5432;
           in
           {
             default = devenv.lib.mkShell {
@@ -48,7 +49,7 @@
                 {
                   enterShell = if pkgs.stdenv.isDarwin then "echo 'Using native prisma binary on macOS'" else prisma.shellHook;
                   env = {
-                    DATABASE_URL = "postgres://${db_user}@localhost:${builtins.toString db_port}/${db_name}";
+                    DATABASE_URL = "postgres://${db_user}:${db_password}@localhost:${builtins.toString db_port}/${db_name}";
                     NODE_ENV = "development";
                   };
                   packages = with pkgs; [ openssl yt-dlp ];
@@ -56,7 +57,7 @@
                     enable = true;
                     listen_addresses = "127.0.0.1";
                     port = db_port;
-                    initialScript = "CREATE USER ${db_user} SUPERUSER;";
+                    initialScript = "CREATE USER ${db_user} WITH PASSWORD '${db_password}';";
                     initialDatabases = [{ name = db_name; }];
                   };
                 }
