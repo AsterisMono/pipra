@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
-import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export function useLogin() {
   const loginReducer = usePipraGlobalState(state => state.login);
@@ -26,15 +25,5 @@ export function useLogin() {
   return {
     login,
     isLoggingIn: loginMutation.isPending,
-  };
-}
-
-export function useClientInfo() {
-  const clientId = usePipraSessionState(state => state.clientId);
-  const clientName = usePipraSessionState(state => state.clientName);
-
-  return {
-    clientId,
-    clientName,
   };
 }

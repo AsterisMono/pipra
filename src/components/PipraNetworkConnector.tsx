@@ -5,12 +5,12 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { createJSONStorage } from 'zustand/middleware';
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants';
-import { useClientInfo } from '~pipra/hooks/loginHooks';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { createServerPersistedStorage } from '~pipra/lib/zustandStores/playbackState/persistEngine';
+import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export type PipraNetworkStatus = 'inactive' | 'connecting' | 'active' | 'error';
 
@@ -22,7 +22,8 @@ const StatusMap: Record<'idle' | 'error' | 'connecting' | 'pending', PipraNetwor
 };
 
 export const PipraNetworkConnector: React.FC = () => {
-  const { clientId, clientName } = useClientInfo();
+  const clientId = usePipraSessionState(state => state.clientId);
+  const clientName = usePipraSessionState(state => state.clientName);
   const isAuthenticated = usePipraGlobalState(state => state.isAuthenticated);
   const pathname = usePathname();
 
