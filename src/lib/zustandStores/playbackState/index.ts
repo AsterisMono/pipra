@@ -6,7 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
-import { SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
+import { AudioEphemeralStateSchema, SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 
 export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set, get) => ({
   leadingClient: null,
@@ -204,6 +204,9 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
     const state = get();
     return SerializablePlaybackStateSchema.parse(state);
   },
+  resetEphemeralState: () => set((nextState) => {
+    Object.assign(nextState, AudioEphemeralStateSchema.parse({}));
+  }),
 })), {
   name: 'pipra-playback',
   partialize: state => SerializablePlaybackStateSchema.parse(state),

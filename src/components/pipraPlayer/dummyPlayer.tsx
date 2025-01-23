@@ -4,7 +4,12 @@ import { withDontPersistToRemote } from '~pipra/lib/zustandStores/playbackState/
 
 export function DummyPlayer() {
   const reportElapsed = usePipraPlaybackState(state => state.reportElapsed);
+  const resetEphemeralState = usePipraPlaybackState(state => state.resetEphemeralState);
   const playState = usePipraPlaybackState(state => state.playState);
+
+  useEffect(() => {
+    resetEphemeralState();
+  }, [resetEphemeralState]);
 
   useEffect(() => {
     if (playState === 'playing') {

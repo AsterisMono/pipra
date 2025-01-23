@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { type ClientId, customNullable, isUuid, type SongId, type Uuid } from '~pipra/types/branded';
 
-const NowPlayingStateSchema = z.object({
+export const NowPlayingStateSchema = z.object({
   leadingClient: z.custom<ClientId>(customNullable(isUuid)).nullable(),
   playState: z.enum(['playing', 'paused', 'stopped']).default('stopped'),
   queue: z.array(z.object({
@@ -14,16 +14,16 @@ const NowPlayingStateSchema = z.object({
 });
 export type NowPlayingState = z.infer<typeof NowPlayingStateSchema>;
 
-const AudioProgressStateSchema = z.object({
+export const AudioProgressStateSchema = z.object({
   elapsed: z.number().default(0),
   duration: z.number().default(0),
 });
 export type AudioProgressState = z.infer<typeof AudioProgressStateSchema>;
 
-const AudioEphemeralStateSchema = z.object({
-  buffered: z.number(),
-  isWaiting: z.boolean(),
-  isErrored: z.boolean(),
+export const AudioEphemeralStateSchema = z.object({
+  buffered: z.number().default(0),
+  isWaiting: z.boolean().default(false),
+  isErrored: z.boolean().default(false),
 });
 export type AudioEphemeralState = z.infer<typeof AudioEphemeralStateSchema>;
 
@@ -73,6 +73,7 @@ export interface InternalActions {
   reportIsWaiting: (isWaiting: boolean) => void
   reportIsErrored: (isErrored: boolean) => void
   getSerializableState: () => SerializablePlaybackState
+  resetEphemeralState: () => void
 }
 
 export type PlaybackActions = PlayControlActions & QueueActions & VolumeActions;
