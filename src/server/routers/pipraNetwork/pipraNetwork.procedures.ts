@@ -15,7 +15,7 @@ import {
   subscribe,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import { generalEventPayloadSchema } from '~pipra/server/lib/pipraNetwork/eventSchemas';
-import { deleteState, getState, setState } from '~pipra/server/lib/pipraNetwork/state';
+import { deleteState, getState, ServerPlaybackStateSchema, setState } from '~pipra/server/lib/pipraNetwork/state';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { type ClientId, type EventId, isUuid } from '~pipra/types/branded';
 
@@ -89,23 +89,13 @@ export const getActiveClientProcedure = protectedProcedure
 export const getStateProcedure = protectedProcedure
   .output(SerializablePlaybackStateSchema.nullable())
   .query((opts) => {
-    return getState(opts.ctx.session.user.id) ?? null;
+    return getState(opts.ctx.session.user.id)?.state ?? null;
   });
 
 export const setStateProcedure = protectedProcedure
-  .input(SerializablePlaybackStateSchema)
+  .input(ServerPlaybackStateSchema)
   .mutation(({ input: state, ctx }) => {
-    const userId = ctx.session.user.id;
-    const fromClientId = ctx.clientId;
-    setState(userId, state);
-    const clientsToNotify = getActiveClientsByUser(userId).filter(it => it.clientId !== fromClientId);
-    clientsToNotify.forEach(client => sendEvent(client.clientId, 'general', {
-      id: uuidv4() as EventId,
-      payload: {
-        type: 'overrideClientPlaybackState',
-        state,
-      },
-    }));
+    setState(ctx.clientId, ctx.session.user.id, state);
   });
 
 export const deleteStateProcedure = protectedProcedure

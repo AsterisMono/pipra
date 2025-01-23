@@ -36,8 +36,11 @@ function needsImmediateFlush(lastState: SerializablePlaybackState | null, newSta
 let lastFetched = new Date();
 
 const writeItem = throttle(
-  async (trpcClient: TrpcClient, value: StorageValue<SerializablePlaybackState>) =>
-    await trpcClient.pipraNetwork.setState.mutate(value.state),
+  async (trpcClient: TrpcClient, value: StorageValue<SerializablePlaybackState>, timestamp: number) =>
+    await trpcClient.pipraNetwork.setState.mutate({
+      timestamp,
+      state: value.state,
+    }),
   10000,
 );
 
@@ -71,7 +74,7 @@ export const createServerPersistedStorage: (trpcClient: TrpcClient) => PersistSt
     setItem: (name: string, value: StorageValue<SerializablePlaybackState>) => {
       localStorage.setItem(name, JSON.stringify(value));
       if (shouldWriteRemote) {
-        writeItem(trpcClient, value);
+        writeItem(trpcClient, value, new Date().getTime());
         if (needsImmediateFlush(lastState, value.state)) {
           flush();
         }
