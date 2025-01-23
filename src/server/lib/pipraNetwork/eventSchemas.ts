@@ -20,6 +20,9 @@ export const generalEventPayloadSchema = z.discriminatedUnion('type', [
     type: z.literal('overrideClientPlaybackState'),
     state: SerializablePlaybackStateSchema,
   }),
+  z.object({
+    type: z.literal('invalidatePlaybackState'),
+  }),
 ]);
 
 export const generalEventSchema = z.object({

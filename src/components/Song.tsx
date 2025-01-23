@@ -1,11 +1,11 @@
 import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
 import { Play } from 'lucide-react';
 import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
-import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { cn } from '~pipra/lib/utils';
 
 export function Song({ song, className, ref, ...props }: { song: SongOutput, className?: string, ref?: React.Ref<HTMLDivElement> }) {
-  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
+  const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
 
   return (
     <div className={cn('flex flex-row items-center gap-4 rounded-md select-none min-w-0', className)}>

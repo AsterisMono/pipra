@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { isUuid, type SongId, type Uuid } from '~pipra/types/branded';
+import { type ClientId, customNullable, isUuid, type SongId, type Uuid } from '~pipra/types/branded';
 
 const NowPlayingStateSchema = z.object({
+  leadingClient: z.custom<ClientId>(customNullable(isUuid)).nullable(),
   playState: z.enum(['playing', 'paused', 'stopped']).default('stopped'),
   queue: z.array(z.object({
     songId: z.custom<SongId>(isUuid),

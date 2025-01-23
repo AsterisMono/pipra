@@ -1,10 +1,10 @@
 import { keepPreviousData, skipToken } from '@tanstack/react-query';
-import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { trpc } from '~pipra/lib/trpc';
 import { nowPlayingSelector } from '~pipra/lib/zustandStores/playbackState/selectors';
 
 export function useNowPlayingSong() {
-  const song = usePlaybackState(nowPlayingSelector);
+  const song = usePipraPlaybackState(nowPlayingSelector);
   const { data: nowPlaying } = trpc.musicRegistry.getSong.useQuery(
     song ? { id: song?.songId } : skipToken,
     {

@@ -3,8 +3,14 @@ import { validate as validateUuid } from 'uuid';
 
 export type Uuid = Tagged<string, 'generalUuid'>;
 
+type CustomValidator<T> = (value: T) => boolean;
+
 export function isUuid(value: string) {
   return validateUuid(value);
+}
+
+export function customNullable<T>(validator: CustomValidator<T>) {
+  return (value: T | null) => value === null || validator(value);
 }
 
 export type UserId = Tagged<Uuid, 'UserId'>;

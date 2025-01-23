@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/po
 import { Textarea } from '~pipra/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip';
 import { H1, H2, P } from '~pipra/components/ui/typography';
-import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
 import { useSyncMusicRegistry } from '~pipra/hooks/useSyncMusicRegistry';
 import { geistMono } from '~pipra/lib/fonts';
@@ -33,13 +33,13 @@ export default function DebugPage() {
   const status = usePipraGlobalState(state => state.pipraNetworkStatus);
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 
-  const queue = usePlaybackState(state => state.queue);
-  const queueIndex = usePlaybackState(state => state.queueIndex);
-  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
-  const append = usePlaybackState(state => state.append);
-  const remove = usePlaybackState(state => state.remove);
-  const setNewState = usePlaybackState(state => state.setNewState);
-  const getSerializableState = usePlaybackState(state => state.getSerializableState);
+  const queue = usePipraPlaybackState(state => state.queue);
+  const queueIndex = usePipraPlaybackState(state => state.queueIndex);
+  const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
+  const append = usePipraPlaybackState(state => state.append);
+  const remove = usePipraPlaybackState(state => state.remove);
+  const setNewState = usePipraPlaybackState(state => state.setNewState);
+  const getSerializableState = usePipraPlaybackState(state => state.getSerializableState);
 
   const thisClientId = usePipraSessionState(state => state.clientId);
 

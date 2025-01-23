@@ -8,13 +8,13 @@ import { MediaControlBar } from '~pipra/components/mediaControlBar';
 import { NavBar } from '~pipra/components/navBar';
 import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector';
 import { PipraPlayer } from '~pipra/components/PipraPlayer';
-import PlaybackStoreProvider from '~pipra/components/PlaybackStoreProvider';
 import { Library } from '~pipra/components/sidePanels/library';
 import { Queue } from '~pipra/components/sidePanels/queue';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { Toaster } from '~pipra/components/ui/sonner';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 import '~pipra/lib/i18n';
 import '~pipra/styles/globals.css';
@@ -33,6 +33,10 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
   }, []);
 
   const isRightPanelOpen = usePipraGlobalState(state => state.isRightPanelOpen);
+  const clientId = usePipraSessionState(state => state.clientId);
+  const leadingClient = usePipraPlaybackState(state => state.leadingClient);
+
+  const isLeadingClient = leadingClient === clientId;
 
   return (
     <ThemeProvider defaultTheme="dark" attribute="class">
@@ -46,32 +50,30 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
           },
         }}
       />
-      <PlaybackStoreProvider>
-        <PipraPlayer />
-        <main className={geistSans.className}>
-          <div
-            className="grid h-screen w-screen gap-2 p-2"
-            style={{
-              gridTemplateColumns: 'auto 1fr auto',
-              gridTemplateRows: '48px 1fr 72px',
-            }}
-          >
-            <NavBar className="col-span-full" />
-            <ScrollArea className="bg-[#121212] rounded-lg col-start-1 col-span-1 xl:w-[420px] lg:w-[280px]">
-              <Library />
+      {isLeadingClient && <PipraPlayer />}
+      <main className={geistSans.className}>
+        <div
+          className="grid h-screen w-screen gap-2 p-2"
+          style={{
+            gridTemplateColumns: 'auto 1fr auto',
+            gridTemplateRows: '48px 1fr 72px',
+          }}
+        >
+          <NavBar className="col-span-full" />
+          <ScrollArea className="bg-[#121212] rounded-lg col-start-1 col-span-1 xl:w-[420px] lg:w-[280px]">
+            <Library />
+          </ScrollArea>
+          <ScrollArea className="bg-[#121212] rounded-lg col-start-2">
+            <Component {...pageProps} />
+          </ScrollArea>
+          {isRightPanelOpen && (
+            <ScrollArea className="bg-[#121212] rounded-lg col-start-3 col-span-1 xl:w-[420px] lg:w-[280px]">
+              <Queue />
             </ScrollArea>
-            <ScrollArea className="bg-[#121212] rounded-lg col-start-2">
-              <Component {...pageProps} />
-            </ScrollArea>
-            {isRightPanelOpen && (
-              <ScrollArea className="bg-[#121212] rounded-lg col-start-3 col-span-1 xl:w-[420px] lg:w-[280px]">
-                <Queue />
-              </ScrollArea>
-            )}
-            <MediaControlBar className="col-span-full" />
-          </div>
-        </main>
-      </PlaybackStoreProvider>
+          )}
+          <MediaControlBar className="col-span-full" />
+        </div>
+      </main>
     </ThemeProvider>
   );
 };

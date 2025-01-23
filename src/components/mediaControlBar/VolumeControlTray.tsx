@@ -1,12 +1,12 @@
 import { ListMusic, Volume2, VolumeX } from 'lucide-react';
 import { Slider } from '~pipra/components/ui/slider';
 import { Toggle } from '~pipra/components/ui/toggle';
-import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 
 function VolumeSlider() {
-  const volume = usePlaybackState(state => state.volume);
-  const setVolume = usePlaybackState(state => state.setVolume);
+  const volume = usePipraPlaybackState(state => state.volume);
+  const setVolume = usePipraPlaybackState(state => state.setVolume);
 
   return (
     <div className="flex flex-row gap-2 w-32 items-center">

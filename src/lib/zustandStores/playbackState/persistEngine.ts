@@ -29,9 +29,11 @@ export const getServerPersistedStorage: (trpcClient: TrpcClient) => PersistStora
     };
   };
 
-  const writeItem = throttle(async (value: StorageValue<SerializablePlaybackState>) => {
-    await trpcClient.pipraNetwork.setState.mutate(value.state);
-  }, 10000);
+  const writeItem = throttle(
+    async (value: StorageValue<SerializablePlaybackState>) =>
+      await trpcClient.pipraNetwork.setState.mutate(value.state),
+    10000,
+  );
 
   const flush = writeItem.flush;
 

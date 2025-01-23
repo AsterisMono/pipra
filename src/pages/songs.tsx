@@ -9,7 +9,7 @@ import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '~pipra/components/ui/table';
-import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { trpc } from '~pipra/lib/trpc';
 import { formatMmSs } from '~pipra/lib/utils';
 
@@ -69,7 +69,7 @@ function SongsHeader({ coverSongs, totalCount, totalLength, allAction }: SongsHe
 }
 
 function SongTableItem({ song, index }: { song: SongOutput, index: number }) {
-  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
+  const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
@@ -148,8 +148,8 @@ export default function SongsPage() {
 
   const { ref, inView } = useInView();
 
-  const replaceQueue = usePlaybackState(state => state.replaceQueue);
-  const appendMany = usePlaybackState(state => state.appendMany);
+  const replaceQueue = usePipraPlaybackState(state => state.replaceQueue);
+  const appendMany = usePipraPlaybackState(state => state.appendMany);
 
   useEffect(() => {
     if (inView) {

@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Slider } from '~pipra/components/ui/slider';
-import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { geistMono } from '~pipra/lib/fonts';
 import { formatMmSs } from '~pipra/lib/utils';
 
 export function AudioSeeker() {
-  const seek = usePlaybackState(state => state.seek);
-  const playState = usePlaybackState(state => state.playState);
-  const elapsed = usePlaybackState(state => state.elapsed);
-  const duration = usePlaybackState(state => state.duration);
-  const buffered = usePlaybackState(state => state.buffered);
-  const isWaiting = usePlaybackState(state => state.isWaiting);
-  const isErrored = usePlaybackState(state => state.isErrored);
+  const seek = usePipraPlaybackState(state => state.seek);
+  const playState = usePipraPlaybackState(state => state.playState);
+  const elapsed = usePipraPlaybackState(state => state.elapsed);
+  const duration = usePipraPlaybackState(state => state.duration);
+  const buffered = usePipraPlaybackState(state => state.buffered);
+  const isWaiting = usePipraPlaybackState(state => state.isWaiting);
+  const isErrored = usePipraPlaybackState(state => state.isErrored);
 
   const [value, setValue] = useState(0);
   const [isDragging, setIsDragging] = useState(false);

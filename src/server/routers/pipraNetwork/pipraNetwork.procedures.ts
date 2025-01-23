@@ -95,7 +95,17 @@ export const getStateProcedure = protectedProcedure
 export const setStateProcedure = protectedProcedure
   .input(SerializablePlaybackStateSchema)
   .mutation(({ input: state, ctx }) => {
-    setState(ctx.session.user.id, state);
+    const userId = ctx.session.user.id;
+    const fromClientId = ctx.clientId;
+    setState(userId, state);
+    const clientsToNotify = getActiveClientsByUser(userId).filter(it => it.clientId !== fromClientId);
+    clientsToNotify.forEach(client => sendEvent(client.clientId, 'general', {
+      id: uuidv4() as EventId,
+      payload: {
+        type: 'overrideClientPlaybackState',
+        state,
+      },
+    }));
   });
 
 export const deleteStateProcedure = protectedProcedure

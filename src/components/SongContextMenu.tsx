@@ -5,15 +5,15 @@ import { Airplay, Check, CircleAlert, CornerDownRight, DiscAlbum, ExternalLink, 
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import {
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
+    ContextMenuContent,
+    ContextMenuItem,
+    ContextMenuSeparator,
+    ContextMenuSub,
+    ContextMenuSubContent,
+    ContextMenuSubTrigger,
 } from '~pipra/components/ui/context-menu';
 import { Skeleton } from '~pipra/components/ui/skeleton';
-import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
@@ -97,11 +97,11 @@ function RemotePlaySubMenu({ songId }: { songId: SongId }) {
 }
 
 export function SongContextMenu({ song, queueIndex }: { song: SongOutput, queueIndex?: number }) {
-  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
-  const appendToQueue = usePlaybackState(state => state.append);
-  const remove = usePlaybackState(state => state.remove);
-  const promote = usePlaybackState(state => state.promote);
-  const playNext = usePlaybackState(state => state.playNext);
+  const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
+  const appendToQueue = usePipraPlaybackState(state => state.append);
+  const remove = usePipraPlaybackState(state => state.remove);
+  const promote = usePipraPlaybackState(state => state.promote);
+  const playNext = usePipraPlaybackState(state => state.playNext);
 
   return (
     <ContextMenuContent className="w-64">
