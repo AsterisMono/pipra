@@ -1,5 +1,5 @@
 import type { SongId } from '~pipra/types/branded';
-import { AirplayIcon, Play, PlayIcon, PlusIcon, Share, Trash2Icon } from 'lucide-react';
+import { AirplayIcon, MonitorSpeaker, Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { LoadingButton } from '~pipra/components/LoadingButton';
@@ -40,6 +40,8 @@ export default function DebugPage() {
   const remove = usePipraPlaybackState(state => state.remove);
   const syncStateFromRemote = usePipraPlaybackState(state => state.syncStateFromRemote);
   const getSerializableState = usePipraPlaybackState(state => state.getSerializableState);
+  const leadingClient = usePipraPlaybackState(state => state.leadingClient);
+  const setLeadingClient = usePipraPlaybackState(state => state.setLeadingClient);
 
   const thisClientId = usePipraSessionState(state => state.clientId);
 
@@ -93,28 +95,19 @@ export default function DebugPage() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={async () => {
-                        const result = await send(
-                          client.clientId,
-                          { type: 'overrideClientPlaybackState', state: getSerializableState() },
-                        );
-                        if (result.ok) {
-                          toast.success(`State replicated at ${client.clientId}`);
-                        }
-                        else {
-                          toast.error('State replication timed out');
-                        }
-                      }}
+                      onClick={
+                        () => setLeadingClient(client.clientId)
+                      }
+                      disabled={client.clientId === leadingClient}
                     >
-                      <Share />
+                      <MonitorSpeaker />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>Replicate State</p>
+                    <p>Set leader</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
-
             </li>
           ))}
         </ul>

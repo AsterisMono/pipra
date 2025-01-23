@@ -1,5 +1,5 @@
 import type { PlaybackStore, SerializablePlaybackState } from '~pipra/lib/zustandStores/playbackState/schema';
-import type { SongId, Uuid } from '~pipra/types/branded';
+import type { ClientId, SongId, Uuid } from '~pipra/types/branded';
 import shuffle from 'lodash-es/shuffle';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
@@ -183,6 +183,9 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       ...shuffledRemaining,
     ];
   }),
+  setLeadingClient: (clientId: ClientId) => set((nextState) => {
+    nextState.leadingClient = clientId;
+  }),
   reportDuration: (duration: number) => set((nextState) => {
     nextState.duration = duration;
   }),
@@ -217,13 +220,4 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
 })), {
   name: 'pipra-playback',
   partialize: state => SerializablePlaybackStateSchema.parse(state),
-  onRehydrateStorage: (state) => {
-    /**
-     * On state load:
-     * - If The state loaded is 'playing', set it to paused
-     */
-    return () => {
-      state.pause();
-    };
-  },
 }));

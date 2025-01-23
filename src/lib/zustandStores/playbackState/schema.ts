@@ -43,6 +43,7 @@ export interface PlayControlActions {
   prev: () => void
   toggleRepeat: () => void
   shuffleQueue: () => void
+  setLeadingClient: (clientId: ClientId) => void
 }
 
 export interface QueueActions {

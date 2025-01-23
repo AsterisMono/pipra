@@ -7,7 +7,8 @@ import { LoginDialog } from '~pipra/components/LoginDialog';
 import { MediaControlBar } from '~pipra/components/mediaControlBar';
 import { NavBar } from '~pipra/components/navBar';
 import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector';
-import { PipraPlayer } from '~pipra/components/PipraPlayer';
+import { PipraPlayer } from '~pipra/components/pipraPlayer';
+import { DummyPlayer } from '~pipra/components/pipraPlayer/dummyPlayer';
 import { Library } from '~pipra/components/sidePanels/library';
 import { Queue } from '~pipra/components/sidePanels/queue';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
@@ -50,7 +51,7 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
           },
         }}
       />
-      <PipraPlayer />
+      {isLeadingClient ? <PipraPlayer /> : <DummyPlayer />}
       <main className={geistSans.className}>
         <div
           className="grid h-screen w-screen gap-2 p-2"

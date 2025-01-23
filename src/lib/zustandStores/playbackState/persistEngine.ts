@@ -29,7 +29,9 @@ function needsImmediateFlush(lastState: SerializablePlaybackState | null, newSta
   const filter = (state: SerializablePlaybackState) => Object.entries(state).filter(([key]) => !['elapsed'].includes(key));
   const lastStateFiltered = filter(lastState);
   const newStateFiltered = filter(newState);
-  return !isEqual(lastStateFiltered, newStateFiltered) || Math.abs(newState.elapsed - lastState.elapsed) > ELAPSED_TIME_REGISTER_DELTA;
+
+  const shouldFlushElapsed = Math.abs(newState.elapsed - lastState.elapsed) > ELAPSED_TIME_REGISTER_DELTA;
+  return !isEqual(lastStateFiltered, newStateFiltered) || shouldFlushElapsed;
 }
 let lastFetched = new Date();
 
