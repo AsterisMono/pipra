@@ -17,26 +17,10 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
   repeat: 'none',
   playState: 'stopped',
   duration: 0,
-  /**
-   * 'elapsed' is the position reported periodically by the audio engine (readonly)
-   * By setting 'seekTo', we tell the audio engine to seek to that position
-   * After the seek is complete, the effect will report that the seek is fullfilled
-   * and set 'seekTo' to undefined.
-   */
   elapsed: 0,
   buffered: 0,
   isWaiting: false,
   isErrored: false,
-  seekTo: undefined,
-  /**
-   * On app load/state override, we have only the 'elapsed' state
-   * (from last session or remote provided session state)
-   * So after loading the song, we need to point the audio engine
-   * to where it should begin playing from
-   */
-  detachElapsed: () => set((state) => {
-    state.seekTo = state.elapsed;
-  }),
   play: () => set((state) => {
     if (state.queue.length === 0) {
       toast.error('No songs in queue!');
@@ -52,7 +36,6 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
   stop: () => set((nextState) => {
     nextState.playState = 'stopped';
     nextState.elapsed = 0;
-    nextState.seekTo = undefined;
   }),
   togglePlayPause: () => {
     const playback = get();
@@ -72,7 +55,6 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       set((nextState) => {
         nextState.queueIndex = (nextState.queueIndex + 1) % nextState.queue.length;
         nextState.elapsed = 0;
-        nextState.seekTo = 0;
       });
       playback.play();
     }
@@ -85,12 +67,10 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
     set((nextState) => {
       nextState.queueIndex = nextState.queueIndex - 1;
       nextState.elapsed = 0;
-      nextState.seekTo = 0;
     });
     playback.play();
   },
   seek: (seekTo: number) => set((nextState) => {
-    nextState.seekTo = seekTo;
     nextState.elapsed = seekTo;
   }),
   jump: (index: number) => {
@@ -98,7 +78,6 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
     set((nextState) => {
       nextState.queueIndex = index;
       nextState.elapsed = 0;
-      nextState.seekTo = 0;
     });
     playback.play();
   },
@@ -118,7 +97,6 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       nextState.queue = newQueue.map(songId => ({ songId, renderKey: uuidv4() as Uuid }));
       nextState.queueIndex = resetIndex ?? 0;
       nextState.elapsed = 0;
-      nextState.seekTo = 0;
     });
     state.play();
   },
@@ -130,7 +108,6 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
         renderKey: uuidv4() as Uuid,
       };
       nextState.elapsed = 0;
-      nextState.seekTo = 0;
     });
     playback.play();
   },
@@ -212,9 +189,6 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
   reportElapsed: (elapsed: number) => set((nextState) => {
     nextState.elapsed = elapsed;
   }),
-  reportSeekFullfilled: () => set((nextState) => {
-    nextState.seekTo = undefined;
-  }),
   reportBuffered: (buffered: number) => set((nextState) => {
     nextState.buffered = buffered;
   }),
@@ -230,13 +204,10 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       // TODO: Log error
       throw new Error('Invalid state');
     }
-    const state = get();
-
     withDontPersistToRemote(() => {
       set((nextState) => {
         Object.assign(nextState, newState);
       });
-      state.detachElapsed();
     });
   },
   getSerializableState: () => {
@@ -249,12 +220,9 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
   onRehydrateStorage: (state) => {
     /**
      * On state load:
-     * - If we have a persisted state, move "elapsed" to "seekTo"
-     *   So the player can automatically resume from where it left off
      * - If The state loaded is 'playing', set it to paused
      */
     return () => {
-      state.detachElapsed();
       state.pause();
     };
   },

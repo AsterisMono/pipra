@@ -21,7 +21,6 @@ const AudioProgressStateSchema = z.object({
 export type AudioProgressState = z.infer<typeof AudioProgressStateSchema>;
 
 const AudioEphemeralStateSchema = z.object({
-  seekTo: z.number().optional(),
   buffered: z.number(),
   isWaiting: z.boolean(),
   isErrored: z.boolean(),
@@ -67,11 +66,9 @@ export interface VolumeActions {
 }
 
 export interface InternalActions {
-  detachElapsed: () => void
   reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
   reportBuffered: (buffered: number) => void
-  reportSeekFullfilled: () => void
   reportIsWaiting: (isWaiting: boolean) => void
   reportIsErrored: (isErrored: boolean) => void
   syncStateFromRemote: (newState: SerializablePlaybackState) => void

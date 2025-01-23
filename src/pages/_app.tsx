@@ -50,7 +50,7 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
           },
         }}
       />
-      {isLeadingClient && <PipraPlayer />}
+      <PipraPlayer />
       <main className={geistSans.className}>
         <div
           className="grid h-screen w-screen gap-2 p-2"

@@ -1,5 +1,4 @@
 /* eslint-disable no-console */
-import { isNil } from 'lodash-es';
 import { useEffect } from 'react';
 import { useHtml5Player } from '~pipra/hooks/useHtml5Player';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
@@ -7,10 +6,9 @@ import { nowPlayingSelector } from '~pipra/lib/zustandStores/playbackState/selec
 
 export function PipraPlayer() {
   const playState = usePipraPlaybackState(state => state.playState);
+  const elapsed = usePipraPlaybackState(state => state.elapsed);
   const reportDuration = usePipraPlaybackState(state => state.reportDuration);
   const reportElapsed = usePipraPlaybackState(state => state.reportElapsed);
-  const seekTo = usePipraPlaybackState(state => state.seekTo);
-  const reportSeekFullfilled = usePipraPlaybackState(state => state.reportSeekFullfilled);
   const volume = usePipraPlaybackState(state => state.volume);
   const nowPlayingSong = usePipraPlaybackState(nowPlayingSelector);
   const next = usePipraPlaybackState(state => state.next);
@@ -45,12 +43,11 @@ export function PipraPlayer() {
   }, [load, unload, currentSongId]);
 
   useEffect(() => {
-    if (audioPlayerIsReady && !isNil(seekTo)) {
-      console.log('[Effect 2] Seeked to: ', seekTo);
-      seek(seekTo);
-      reportSeekFullfilled();
+    if (audioPlayerIsReady && Math.abs(getAudioPlayerPosition() - elapsed) > 1) {
+      console.log('[Effect 2] Seeked to: ', elapsed);
+      seek(elapsed);
     }
-  }, [audioPlayerIsReady, seek, seekTo, reportSeekFullfilled]);
+  }, [audioPlayerIsReady, seek, getAudioPlayerPosition, elapsed]);
 
   /**
    * The set-volume effect needs to fire before the player starts playing
