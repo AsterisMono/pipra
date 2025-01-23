@@ -1,6 +1,8 @@
 import { ListEnd, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '~pipra/components/ui/button';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
+
 export function PlayControlButton() {
   const playState = usePipraPlaybackState(state => state.playState);
   const queueIndex = usePipraPlaybackState(state => state.queueIndex);
@@ -13,7 +15,14 @@ export function PlayControlButton() {
 
   return (
     <div className="flex flex-row items-center justify-center gap-2">
-      <Button variant="ghost" size="icon" onClick={shuffleQueue}>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => {
+          shuffleQueue();
+          toast.success('Queue shuffled!');
+        }}
+      >
         <Shuffle size={18} />
       </Button>
       <Button variant="ghost" size="icon" onClick={prev} disabled={queueIndex === 0}>

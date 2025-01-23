@@ -204,7 +204,6 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       ...nextState.queue.slice(0, nextState.queueIndex + 1),
       ...shuffledRemaining,
     ];
-    toast.success('Queue shuffled!');
   }),
   reportDuration: (duration: number) => set((nextState) => {
     nextState.duration = duration;
