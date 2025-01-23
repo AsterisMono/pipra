@@ -1,9 +1,7 @@
+import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
 import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
-import { useNowPlayingSong } from '~pipra/hooks/pipraPlayerHooks';
 
-export function ContentInfo() {
-  const nowPlaying = useNowPlayingSong();
-
+export function ContentInfo({ nowPlaying }: { nowPlaying: SongOutput | null }) {
   return nowPlaying
     ? (
         <div className="flex flex-row items-center gap-4">

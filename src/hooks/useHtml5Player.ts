@@ -8,13 +8,12 @@ function getSongSource(songId: SongId) {
 
 interface UseHtml5PlayerProps {
   next: () => void
-  reportDuration: (duration: number) => void
   reportBuffered: (buffered: number) => void
   reportIsWaiting: (isWaiting: boolean) => void
   reportIsErrored: (isErrored: boolean) => void
 }
 
-export function useHtml5Player({ next, reportDuration, reportBuffered, reportIsWaiting, reportIsErrored }: UseHtml5PlayerProps) {
+export function useHtml5Player({ next, reportBuffered, reportIsWaiting, reportIsErrored }: UseHtml5PlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const currentSongId = useRef<SongId | null>(null);
 
@@ -93,17 +92,6 @@ export function useHtml5Player({ next, reportDuration, reportBuffered, reportIsW
   const getPosition = useCallback(() => {
     return audioRef.current!.currentTime;
   }, []);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    const durationListener = () => {
-      reportDuration(audio!.duration);
-    };
-    audio!.addEventListener('durationchange', durationListener);
-    return () => {
-      audio!.removeEventListener('durationchange', durationListener);
-    };
-  }, [reportDuration]);
 
   useEffect(() => {
     const audio = audioRef.current;

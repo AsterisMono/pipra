@@ -15,7 +15,6 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
   volume: 0.5,
   repeat: 'none',
   playState: 'stopped',
-  duration: 0,
   elapsed: 0,
   buffered: 0,
   isWaiting: false,
@@ -184,9 +183,6 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
   }),
   setLeadingClient: (clientId: ClientId) => set((nextState) => {
     nextState.leadingClient = clientId;
-  }),
-  reportDuration: (duration: number) => set((nextState) => {
-    nextState.duration = duration;
   }),
   reportElapsed: (elapsed: number) => set((nextState) => {
     nextState.elapsed = elapsed;

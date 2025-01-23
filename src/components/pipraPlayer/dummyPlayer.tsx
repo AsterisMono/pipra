@@ -1,4 +1,6 @@
+import { isNil } from 'lodash-es';
 import { useEffect } from 'react';
+import { useNowPlayingSong } from '~pipra/hooks/pipraPlayerHooks';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { withDontPersistToRemote } from '~pipra/lib/zustandStores/playbackState/persistEngine';
 
@@ -6,17 +8,18 @@ export function DummyPlayer() {
   const reportElapsed = usePipraPlaybackState(state => state.reportElapsed);
   const resetEphemeralState = usePipraPlaybackState(state => state.resetEphemeralState);
   const playState = usePipraPlaybackState(state => state.playState);
+  const nowPlaying = useNowPlayingSong();
 
   useEffect(() => {
     resetEphemeralState();
   }, [resetEphemeralState]);
 
   useEffect(() => {
-    if (playState === 'playing') {
+    if (playState === 'playing' && !isNil(nowPlaying)) {
       const timer = setInterval(() => {
-        const { elapsed, duration } = usePipraPlaybackState.getState();
+        const { elapsed } = usePipraPlaybackState.getState();
         const nextElapsed = elapsed + 1;
-        if (nextElapsed > duration) {
+        if (nextElapsed > nowPlaying.length) {
           return;
         };
         withDontPersistToRemote(() => {
@@ -25,7 +28,7 @@ export function DummyPlayer() {
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [playState, reportElapsed]);
+  }, [nowPlaying, playState, reportElapsed]);
 
   return <></>;
 }

@@ -16,7 +16,6 @@ export type NowPlayingState = z.infer<typeof NowPlayingStateSchema>;
 
 export const AudioProgressStateSchema = z.object({
   elapsed: z.number().default(0),
-  duration: z.number().default(0),
 });
 export type AudioProgressState = z.infer<typeof AudioProgressStateSchema>;
 
@@ -67,7 +66,6 @@ export interface VolumeActions {
 }
 
 export interface InternalActions {
-  reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
   reportBuffered: (buffered: number) => void
   reportIsWaiting: (isWaiting: boolean) => void

@@ -20,8 +20,8 @@ export function withDontPersistToRemote(operation: () => void) {
 }
 
 /**
- * Volume and elapsed may change very rapidly.
- * We throttle these state changes, and immediately flush if other state changes.
+ * 'Elapsed' may change once per second on the leading client.
+ * We throttle these changes, and immediately flush if state other than elapsed changes.
  */
 function needsImmediateFlush(lastState: SerializablePlaybackState | null, newState: SerializablePlaybackState) {
   if (isNil(lastState)) {
@@ -32,6 +32,10 @@ function needsImmediateFlush(lastState: SerializablePlaybackState | null, newSta
   const lastStateFiltered = filter(lastState);
   const newStateFiltered = filter(newState);
 
+  /**
+   * Exception: if the new elapsed time deviates too much from last state,
+   * we know the user performed a seek, and thus we need to flush the update immediately.
+   */
   const shouldFlushElapsed = Math.abs(newState.elapsed - lastState.elapsed) > ELAPSED_TIME_REGISTER_DELTA;
   return !isEqual(lastStateFiltered, newStateFiltered) || shouldFlushElapsed;
 }

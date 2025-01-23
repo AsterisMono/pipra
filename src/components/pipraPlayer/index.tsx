@@ -8,7 +8,6 @@ import { nowPlayingSelector } from '~pipra/lib/zustandStores/playbackState/selec
 export function PipraPlayer() {
   const playState = usePipraPlaybackState(state => state.playState);
   const elapsed = usePipraPlaybackState(state => state.elapsed);
-  const reportDuration = usePipraPlaybackState(state => state.reportDuration);
   const reportElapsed = usePipraPlaybackState(state => state.reportElapsed);
   const volume = usePipraPlaybackState(state => state.volume);
   const nowPlayingSong = usePipraPlaybackState(nowPlayingSelector);
@@ -28,7 +27,7 @@ export function PipraPlayer() {
     isReady: audioPlayerIsReady,
     setVolume: setAudioPlayerVolume,
     getPosition: getAudioPlayerPosition,
-  } = useHtml5Player({ next, reportDuration, reportBuffered, reportIsWaiting, reportIsErrored });
+  } = useHtml5Player({ next, reportBuffered, reportIsWaiting, reportIsErrored });
 
   /**
    * The effects are ordered.
