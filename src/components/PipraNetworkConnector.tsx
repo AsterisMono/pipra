@@ -1,8 +1,9 @@
 import { skipToken } from '@tanstack/react-query';
 import { isNil } from 'lodash-es';
 import { usePathname } from 'next/navigation';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
+import { createJSONStorage } from 'zustand/middleware';
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants';
 import { useClientInfo } from '~pipra/hooks/loginHooks';
 import { geistMono } from '~pipra/lib/fonts';
@@ -10,6 +11,7 @@ import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { useOutgoingMessageState } from '~pipra/lib/zustandStores/outgoingMessageState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
+import { createServerPersistedStorage } from '~pipra/lib/zustandStores/playbackState/persistEngine';
 
 export type PipraNetworkStatus = 'inactive' | 'connecting' | 'active' | 'error';
 
@@ -63,21 +65,41 @@ export const PipraNetworkConnector: React.FC = () => {
       }
     },
   });
-  const { mutate: ensureConnection } = trpc.pipraNetwork.ensureConnection.useMutation();
+  const { mutate: ensureConnectionMutate } = trpc.pipraNetwork.ensureConnection.useMutation();
   const setStatus = usePipraGlobalState(state => state.setPipraNetworkStatus);
+  const pipraNetworkStatus: PipraNetworkStatus = input === skipToken ? 'inactive' : StatusMap[status];
+  const trpcClient = trpc.useUtils().client;
+
+  const ensureConnection = useCallback(
+    () => clientId && ensureConnectionMutate({ clientId, clientName }),
+    [clientId, clientName, ensureConnectionMutate],
+  );
 
   useEffect(() => {
-    const pipraNetworkStatus: PipraNetworkStatus = input === skipToken ? 'inactive' : StatusMap[status];
     setStatus(pipraNetworkStatus);
-
-    if (StatusMap[status] === 'active' && !isNil(clientId)) {
-      const confirmationTimer = setTimeout(() => {
-        ensureConnection({ clientId, clientName });
-      }, CLIENT_DISCONNECT_GRACE_PERIOD_MS);
+    if (pipraNetworkStatus === 'active') {
+      const confirmationTimer = setTimeout(ensureConnection, CLIENT_DISCONNECT_GRACE_PERIOD_MS);
       return () => {
         clearTimeout(confirmationTimer);
       };
     }
-  }, [clientId, clientName, input, ensureConnection, setStatus, status]);
+  }, [ensureConnection, pipraNetworkStatus, setStatus]);
+
+  useEffect(() => {
+    const persist = usePipraPlaybackState.persist;
+    if (pipraNetworkStatus === 'active') {
+      // eslint-disable-next-line no-console
+      console.log('PipraNetwork is available, switching to remote state storage');
+      persist.setOptions({
+        storage: createServerPersistedStorage(trpcClient),
+      });
+    }
+    else {
+      console.warn('PipraNetwork is offline, switching to local state storage');
+      persist.setOptions({
+        storage: createJSONStorage(() => localStorage),
+      });
+    }
+  }, [trpcClient, pipraNetworkStatus]);
   return <></>;
 };

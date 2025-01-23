@@ -9,12 +9,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/po
 import { Textarea } from '~pipra/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip';
 import { H1, H2, P } from '~pipra/components/ui/typography';
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
 import { useSyncMusicRegistry } from '~pipra/hooks/useSyncMusicRegistry';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export default function DebugPage() {

@@ -18,29 +18,44 @@ function needsImmediateFlush(lastState: SerializablePlaybackState | null, newSta
   const newStateFiltered = filter(newState);
   return !isEqual(lastStateFiltered, newStateFiltered);
 }
+let lastFetched = new Date();
 
-export const getServerPersistedStorage: (trpcClient: TrpcClient) => PersistStorage<SerializablePlaybackState> = (trpcClient) => {
-  const getItem = async (_name: string) => {
-    const state = await trpcClient.pipraNetwork.getState.query() ?? SerializablePlaybackStateSchema.parse({});
-    return {
-      state,
-      // TODO: server-side migration
-      version: 0,
-    };
+const writeItem = throttle(
+  async (trpcClient: TrpcClient, value: StorageValue<SerializablePlaybackState>) =>
+    await trpcClient.pipraNetwork.setState.mutate(value.state),
+  10000,
+);
+
+export const createServerPersistedStorage: (trpcClient: TrpcClient) => PersistStorage<SerializablePlaybackState> = (trpcClient) => {
+  const getItem = async (name: string) => {
+    const cache = localStorage.getItem(name);
+
+    const shouldFetch = !cache || new Date().getTime() - lastFetched.getTime() > 1000;
+    if (shouldFetch) {
+      lastFetched = new Date();
+      const remoteState = await trpcClient.pipraNetwork.getState.query();
+      localStorage.setItem(name, JSON.stringify(remoteState));
+      return {
+        state: remoteState ?? SerializablePlaybackStateSchema.parse({}),
+        version: 0,
+      };
+    }
+    else {
+      return {
+        state: JSON.parse(cache),
+        // TODO: server-side migration
+        version: 0,
+      };
+    }
   };
-
-  const writeItem = throttle(
-    async (value: StorageValue<SerializablePlaybackState>) =>
-      await trpcClient.pipraNetwork.setState.mutate(value.state),
-    10000,
-  );
 
   const flush = writeItem.flush;
 
   return {
     getItem,
-    setItem: async (_name: string, value: StorageValue<SerializablePlaybackState>) => {
-      writeItem(value);
+    setItem: (name: string, value: StorageValue<SerializablePlaybackState>) => {
+      localStorage.setItem(name, JSON.stringify(value));
+      writeItem(trpcClient, value);
       if (needsImmediateFlush(lastState, value.state)) {
         flush();
       }
