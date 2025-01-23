@@ -5,7 +5,7 @@ import { formatMmSs } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export function AudioSeeker() {
-  const reportElapsed = usePipraPlaybackState(state => state.reportElapsed);
+  const seek = usePipraPlaybackState(state => state.seek);
   const playState = usePipraPlaybackState(state => state.playState);
   const elapsed = usePipraPlaybackState(state => state.elapsed);
   const duration = usePipraPlaybackState(state => state.duration);
@@ -51,7 +51,7 @@ export function AudioSeeker() {
                 setValue(draggedValue);
               }}
               onValueCommit={([draggedValue]) => {
-                reportElapsed(draggedValue);
+                seek(draggedValue);
               }}
               max={duration}
               step={0.1}
