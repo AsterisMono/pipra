@@ -38,7 +38,6 @@ export default function DebugPage() {
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
   const append = usePipraPlaybackState(state => state.append);
   const remove = usePipraPlaybackState(state => state.remove);
-  const syncStateFromRemote = usePipraPlaybackState(state => state.syncStateFromRemote);
   const getSerializableState = usePipraPlaybackState(state => state.getSerializableState);
   const leadingClient = usePipraPlaybackState(state => state.leadingClient);
   const setLeadingClient = usePipraPlaybackState(state => state.setLeadingClient);
@@ -117,7 +116,6 @@ export default function DebugPage() {
         <H2>Playback State</H2>
         <Textarea className={`mb-4 ${geistMono.className}`} placeholder="Enter a new state..." value={state} onChange={e => setState(e.target.value)} />
         <div className="flex flex-row gap-2">
-          <Button onClick={() => syncStateFromRemote(JSON.parse(state))}>Apply State</Button>
           <Button onClick={() => setState(JSON.stringify(getSerializableState()))}>Load current state</Button>
         </div>
       </div>

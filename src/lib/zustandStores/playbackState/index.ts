@@ -1,4 +1,4 @@
-import type { PlaybackStore, SerializablePlaybackState } from '~pipra/lib/zustandStores/playbackState/schema';
+import type { PlaybackStore } from '~pipra/lib/zustandStores/playbackState/schema';
 import type { ClientId, SongId, Uuid } from '~pipra/types/branded';
 import shuffle from 'lodash-es/shuffle';
 import { toast } from 'sonner';
@@ -6,7 +6,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
-import { withDontPersistToRemote } from '~pipra/lib/zustandStores/playbackState/persistEngine';
 import { SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 
 export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set, get) => ({
@@ -201,18 +200,6 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
   reportIsErrored: (isErrored: boolean) => set((nextState) => {
     nextState.isErrored = isErrored;
   }),
-  syncStateFromRemote: (newState: SerializablePlaybackState) => {
-    const result = SerializablePlaybackStateSchema.safeParse(newState);
-    if (!result.success) {
-      // TODO: Log error
-      throw new Error('Invalid state');
-    }
-    withDontPersistToRemote(() => {
-      set((nextState) => {
-        Object.assign(nextState, newState);
-      });
-    });
-  },
   getSerializableState: () => {
     const state = get();
     return SerializablePlaybackStateSchema.parse(state);

@@ -8,8 +8,10 @@ let lastState: SerializablePlaybackState | null = null;
 let shouldWriteRemote: boolean = true;
 
 /**
- * When overriding local state / receiving state changes from remote server,
- * we don't want this state replacement to trigger another update across the network.
+ * When animating elapsed time with a dummy player,
+ * we don't want the fake elapsed state to trigger updates across the network.
+ *
+ * See: dummyPlayer.tsx
  */
 export function withDontPersistToRemote(operation: () => void) {
   shouldWriteRemote = false;

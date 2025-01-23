@@ -72,7 +72,6 @@ export interface InternalActions {
   reportBuffered: (buffered: number) => void
   reportIsWaiting: (isWaiting: boolean) => void
   reportIsErrored: (isErrored: boolean) => void
-  syncStateFromRemote: (newState: SerializablePlaybackState) => void
   getSerializableState: () => SerializablePlaybackState
 }
 
