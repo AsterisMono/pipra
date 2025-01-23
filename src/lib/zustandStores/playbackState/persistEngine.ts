@@ -1,6 +1,7 @@
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
 import type { TrpcClient } from '~pipra/types/trpcClientTypes';
 import { isEqual, isNil, throttle } from 'lodash-es';
+import { ELAPSED_TIME_REGISTER_DELTA } from '~pipra/constants';
 import { type SerializablePlaybackState, SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 
 let lastState: SerializablePlaybackState | null = null;
@@ -24,10 +25,11 @@ function needsImmediateFlush(lastState: SerializablePlaybackState | null, newSta
   if (isNil(lastState)) {
     return true;
   }
+
   const filter = (state: SerializablePlaybackState) => Object.entries(state).filter(([key]) => !['elapsed'].includes(key));
   const lastStateFiltered = filter(lastState);
   const newStateFiltered = filter(newState);
-  return !isEqual(lastStateFiltered, newStateFiltered);
+  return !isEqual(lastStateFiltered, newStateFiltered) || newState.elapsed - lastState.elapsed > ELAPSED_TIME_REGISTER_DELTA;
 }
 let lastFetched = new Date();
 
@@ -71,8 +73,8 @@ export const createServerPersistedStorage: (trpcClient: TrpcClient) => PersistSt
         if (needsImmediateFlush(lastState, value.state)) {
           flush();
         }
-        lastState = value.state;
       }
+      lastState = value.state;
     },
     removeItem: async (_name: string): Promise<void> => {
       await trpcClient.pipraNetwork.deleteState.mutate();

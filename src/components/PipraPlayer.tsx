@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 import { useEffect } from 'react';
+import { ELAPSED_TIME_REGISTER_DELTA } from '~pipra/constants';
 import { useHtml5Player } from '~pipra/hooks/useHtml5Player';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { nowPlayingSelector } from '~pipra/lib/zustandStores/playbackState/selectors';
@@ -43,7 +44,7 @@ export function PipraPlayer() {
   }, [load, unload, currentSongId]);
 
   useEffect(() => {
-    if (audioPlayerIsReady && Math.abs(getAudioPlayerPosition() - elapsed) > 1) {
+    if (audioPlayerIsReady && Math.abs(getAudioPlayerPosition() - elapsed) > ELAPSED_TIME_REGISTER_DELTA) {
       console.log('[Effect 2] Seeked to: ', elapsed);
       seek(elapsed);
     }
