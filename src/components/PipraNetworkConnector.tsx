@@ -9,7 +9,6 @@ import { useClientInfo } from '~pipra/hooks/loginHooks';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
-import { useOutgoingMessageState } from '~pipra/lib/zustandStores/outgoingMessageState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { createServerPersistedStorage } from '~pipra/lib/zustandStores/playbackState/persistEngine';
 
@@ -32,9 +31,6 @@ export const PipraNetworkConnector: React.FC = () => {
 
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
 
-  const { mutate: sendMessageToClient } = trpc.pipraNetwork.sendMessageToClient.useMutation();
-  const { ack } = useOutgoingMessageState();
-
   const { status } = trpc.pipraNetwork.onGeneralEvent.useSubscription(input, {
     onData: (data) => {
       if (pathname === '/debug') {
@@ -46,21 +42,11 @@ export const PipraNetworkConnector: React.FC = () => {
        * Message handler
        * This will be massive!
        */
-      const { payload } = data;
-      if (payload.type === 'ack') {
-        ack(payload.ackEventId, payload);
+      if (data.type === 'playOnClient') {
+        replaceCurrentSong(data.songId);
       }
-      else if (payload.type === 'playOnClient') {
-        replaceCurrentSong(payload.songId);
-      }
-      else if (payload.type === 'invalidatePlaybackState') {
+      else if (data.type === 'invalidatePlaybackState') {
         usePipraPlaybackState.persist.rehydrate();
-      }
-      /**
-       * Send a receipt
-       */
-      if (data.fromClient && payload.type !== 'ack') {
-        sendMessageToClient({ toClientId: data.fromClient, payload: { type: 'ack', ackEventId: data.id } });
       }
     },
   });

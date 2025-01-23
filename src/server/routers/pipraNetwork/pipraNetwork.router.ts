@@ -11,7 +11,6 @@ import {
   getStateProcedure,
   mkEventChannelProcedure,
   PipraClientSignatureSchema,
-  sendMessageToClient,
   setStateProcedure,
 } from '~pipra/server/routers/pipraNetwork/pipraNetwork.procedures';
 
@@ -37,7 +36,6 @@ export const pipraNetworkRouter = router({
     }),
   onSyncProgressEvent: mkEventChannelProcedure('syncProgress'),
   ensureConnection,
-  sendMessageToClient,
   getActiveClients: getActiveClientProcedure,
   getState: getStateProcedure,
   setState: setStateProcedure,

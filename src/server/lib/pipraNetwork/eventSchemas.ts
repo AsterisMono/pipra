@@ -1,8 +1,8 @@
-import type { ClientId, EventId, SongId } from '~pipra/types/branded';
+import type { EventId, SongId } from '~pipra/types/branded';
 import { z } from 'zod';
 import { isUuid } from '~pipra/types/branded';
 
-export const generalEventPayloadSchema = z.discriminatedUnion('type', [
+export const generalEventSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('ping'),
   }),
@@ -20,14 +20,7 @@ export const generalEventPayloadSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
-export const generalEventSchema = z.object({
-  id: z.custom<EventId>(isUuid),
-  fromClient: z.custom<ClientId>(isUuid).optional(),
-  payload: generalEventPayloadSchema,
-});
-
 export type GeneralEvent = z.infer<typeof generalEventSchema>;
-export type GeneralEventPayload = z.infer<typeof generalEventPayloadSchema>;
 
 interface SyncProgressEvent {
   current: number

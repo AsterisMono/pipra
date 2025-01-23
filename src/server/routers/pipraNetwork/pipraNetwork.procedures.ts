@@ -3,7 +3,6 @@ import type {
   EventTopic,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
-import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
@@ -11,13 +10,11 @@ import {
   onClientConnect,
 } from '~pipra/server/lib/pipraNetwork/clientManager';
 import {
-  sendEvent,
-  subscribe,
+  subscribe
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
-import { generalEventPayloadSchema } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import { deleteState, getState, ServerPlaybackStateSchema, setState } from '~pipra/server/lib/pipraNetwork/state';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
-import { type ClientId, type EventId, isUuid } from '~pipra/types/branded';
+import { type ClientId, isUuid } from '~pipra/types/branded';
 
 export const PipraClientSignatureSchema = z.object({
   clientId: z.custom<ClientId>(isUuid),
@@ -60,24 +57,6 @@ export const ensureConnection = protectedProcedure
       clientName,
       userId: ctx.session.user.id,
     });
-  });
-
-export const sendMessageToClient = protectedProcedure
-  .input(z.object({
-    toClientId: z.custom<ClientId>(isUuid),
-    payload: generalEventPayloadSchema,
-  }))
-  .output(z.object({
-    sentEventId: z.custom<EventId>(isUuid),
-  }))
-  .mutation(({ input: { toClientId, payload }, ctx: { clientId: fromClientId } }) => {
-    const sentEventId = uuidv4() as EventId;
-    sendEvent(toClientId, 'general', {
-      id: sentEventId,
-      fromClient: fromClientId,
-      payload,
-    });
-    return { sentEventId };
   });
 
 export const getActiveClientProcedure = protectedProcedure

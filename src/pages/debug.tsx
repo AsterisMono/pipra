@@ -1,21 +1,17 @@
 import type { SongId } from '~pipra/types/branded';
-import { AirplayIcon, MonitorSpeaker, Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react';
+import { MonitorSpeaker, Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { LoadingButton } from '~pipra/components/LoadingButton';
 import { Badge } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover';
 import { Textarea } from '~pipra/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip';
 import { H1, H2, P } from '~pipra/components/ui/typography';
-import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
 import { useSyncMusicRegistry } from '~pipra/hooks/useSyncMusicRegistry';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
-import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery();
@@ -42,11 +38,8 @@ export default function DebugPage() {
   const leadingClient = usePipraPlaybackState(state => state.leadingClient);
   const setLeadingClient = usePipraPlaybackState(state => state.setLeadingClient);
 
-  const thisClientId = usePipraSessionState(state => state.clientId);
-
   const [state, setState] = useState<string>(JSON.stringify(getSerializableState()));
 
-  const send = useSendMessageToClient();
   const logout = usePipraGlobalState(state => state.logout);
   const { sync, isSyncing } = useSyncMusicRegistry();
 
@@ -159,42 +152,6 @@ export default function DebugPage() {
               >
                 <PlusIcon className="w-4 h-4" />
               </Button>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => refetch()}
-                  >
-                    <AirplayIcon className="w-4 h-4" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-80">
-                  <P className="text-sm font-bold mb-2">Play on</P>
-                  <div className={`flex flex-col gap-2 ${geistMono.className}`}>
-                    {activeClients?.map(client => (
-                      <Button
-                        key={client.clientId}
-                        variant="outline"
-                        onClick={async () => {
-                          const result = await send(
-                            client.clientId,
-                            { type: 'playOnClient', songId: song.id as SongId },
-                          );
-                          if (result.ok) {
-                            toast.success(`Played on ${client.clientId}`);
-                          }
-                          else {
-                            toast.error('Play on client timed out');
-                          }
-                        }}
-                      >
-                        {client.clientId === thisClientId ? `${client.clientName} (Self)` : client.clientName}
-                      </Button>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
             </li>
           ))}
         </ul>
