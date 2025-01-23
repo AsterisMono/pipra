@@ -224,7 +224,7 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
   reportIsErrored: (isErrored: boolean) => set((nextState) => {
     nextState.isErrored = isErrored;
   }),
-  setNewState: (newState: SerializablePlaybackState) => {
+  syncStateFromRemote: (newState: SerializablePlaybackState) => {
     const result = SerializablePlaybackStateSchema.safeParse(newState);
     if (!result.success) {
       // TODO: Log error

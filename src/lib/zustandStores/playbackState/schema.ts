@@ -74,7 +74,7 @@ export interface InternalActions {
   reportSeekFullfilled: () => void
   reportIsWaiting: (isWaiting: boolean) => void
   reportIsErrored: (isErrored: boolean) => void
-  setNewState: (newState: SerializablePlaybackState) => void
+  syncStateFromRemote: (newState: SerializablePlaybackState) => void
   getSerializableState: () => SerializablePlaybackState
 }
 

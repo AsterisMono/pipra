@@ -31,7 +31,7 @@ export const PipraNetworkConnector: React.FC = () => {
   const input = useMemo(() => shouldConnect ? { clientId, clientName } : skipToken, [clientId, clientName, shouldConnect]);
 
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
-  const setNewState = usePipraPlaybackState(state => state.setNewState);
+  const syncStateFromRemote = usePipraPlaybackState(state => state.syncStateFromRemote);
 
   const { mutate: sendMessageToClient } = trpc.pipraNetwork.sendMessageToClient.useMutation();
   const { ack } = useOutgoingMessageState();
@@ -55,7 +55,7 @@ export const PipraNetworkConnector: React.FC = () => {
         replaceCurrentSong(payload.songId);
       }
       else if (payload.type === 'overrideClientPlaybackState') {
-        setNewState(payload.state);
+        syncStateFromRemote(payload.state);
       }
       /**
        * Send a receipt
