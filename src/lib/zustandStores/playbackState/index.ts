@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
+import { withDontPersistToRemote } from '~pipra/lib/zustandStores/playbackState/persistEngine';
 import { SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 
 export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set, get) => ({
@@ -230,10 +231,13 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       throw new Error('Invalid state');
     }
     const state = get();
-    set((nextState) => {
-      Object.assign(nextState, newState);
+
+    withDontPersistToRemote(() => {
+      set((nextState) => {
+        Object.assign(nextState, newState);
+      });
+      state.detachElapsed();
     });
-    state.detachElapsed();
   },
   getSerializableState: () => {
     const state = get();

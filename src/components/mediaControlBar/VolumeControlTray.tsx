@@ -1,8 +1,8 @@
 import { ListMusic, Volume2, VolumeX } from 'lucide-react';
 import { Slider } from '~pipra/components/ui/slider';
 import { Toggle } from '~pipra/components/ui/toggle';
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 function VolumeSlider() {
   const volume = usePipraPlaybackState(state => state.volume);
