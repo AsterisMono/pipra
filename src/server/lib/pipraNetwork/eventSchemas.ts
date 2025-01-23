@@ -1,14 +1,10 @@
-import type { EventId, SongId } from '~pipra/types/branded';
+import type { SongId } from '~pipra/types/branded';
 import { z } from 'zod';
 import { isUuid } from '~pipra/types/branded';
 
 export const generalEventSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('ping'),
-  }),
-  z.object({
-    type: z.literal('ack'),
-    ackEventId: z.custom<EventId>(isUuid),
   }),
   z.object({
     type: z.literal('playOnClient'),
