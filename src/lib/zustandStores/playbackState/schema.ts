@@ -37,6 +37,7 @@ export interface PlayControlActions {
   pause: () => void
   stop: () => void
   togglePlayPause: () => void
+  setVolume: (volume: number) => void
   seek: (seekTo: number) => void
   next: () => void
   prev: () => void
@@ -61,10 +62,6 @@ export interface QueueActions {
   playNext: (songId: SongId) => void
 }
 
-export interface VolumeActions {
-  setVolume: (volume: number) => void
-}
-
 export interface InternalActions {
   reportElapsed: (elapsed: number) => void
   reportBuffered: (buffered: number) => void
@@ -74,6 +71,6 @@ export interface InternalActions {
   resetEphemeralState: () => void
 }
 
-export type PlaybackActions = PlayControlActions & QueueActions & VolumeActions;
+export type PlaybackActions = PlayControlActions & QueueActions;
 
 export type PlaybackStore = PlaybackState & PlaybackActions & InternalActions;
