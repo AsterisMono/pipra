@@ -79,11 +79,12 @@ export const createServerPersistedStorage: (trpcClient: TrpcClient) => PersistSt
     getItem,
     setItem: (name: string, value: StorageValue<SerializablePlaybackState>) => {
       localStorage.setItem(name, JSON.stringify(value));
-      if (shouldWriteRemote) {
-        writeItem(trpcClient, value, new Date().getTime());
-        if (needsImmediateFlush(lastState, value.state)) {
-          flush();
-        }
+      if (!shouldWriteRemote) {
+        return;
+      }
+      writeItem(trpcClient, value, new Date().getTime());
+      if (needsImmediateFlush(lastState, value.state)) {
+        flush();
       }
       lastState = value.state;
     },
