@@ -38,12 +38,11 @@ export function useHtml5Player({ next, reportBuffered, reportIsWaiting, reportIs
     setIsPlaying(false);
     setIsReady(false);
     reportBuffered(0);
-    reportIsWaiting(true);
     reportIsErrored(false);
 
     audioRef.current!.src = getSongSource(songId);
     currentSongId.current = songId;
-  }, [reportBuffered, reportIsErrored, reportIsWaiting]);
+  }, [reportBuffered, reportIsErrored]);
 
   const unload = useCallback(() => {
     audioRef.current!.src = '';

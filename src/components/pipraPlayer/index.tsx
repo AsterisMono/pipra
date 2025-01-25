@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { useEffect } from 'react';
 import { ELAPSED_TIME_REGISTER_DELTA } from '~pipra/constants';
 import { useHtml5Player } from '~pipra/hooks/useHtml5Player';
@@ -36,7 +35,6 @@ export function PipraPlayer() {
   const currentSongId = nowPlayingSong?.songId;
   useEffect(() => {
     if (currentSongId) {
-      console.log('[Effect 1] Loading song', currentSongId);
       load(currentSongId);
     }
     return unload;
@@ -44,7 +42,6 @@ export function PipraPlayer() {
 
   useEffect(() => {
     if (audioPlayerIsReady && Math.abs(getAudioPlayerPosition() - elapsed) > ELAPSED_TIME_REGISTER_DELTA) {
-      console.log('[Effect 2] Seeked to: ', elapsed);
       seek(elapsed);
     }
   }, [audioPlayerIsReady, seek, getAudioPlayerPosition, elapsed]);
@@ -55,7 +52,6 @@ export function PipraPlayer() {
    */
   useEffect(() => {
     if (audioPlayerIsReady) {
-      console.log('[Effect 3] Setting audio player volume to: ', volume);
       setAudioPlayerVolume(volume);
     }
   }, [audioPlayerIsReady, volume, setAudioPlayerVolume]);
@@ -63,15 +59,12 @@ export function PipraPlayer() {
   useEffect(() => {
     if (audioPlayerIsReady) {
       if (playState === 'playing' && !audioPlayerIsPlaying) {
-        console.log('[Effect 4] Playing');
         play();
       }
       else if (playState === 'paused' && audioPlayerIsPlaying) {
-        console.log('[Effect 4] Pausing');
         pause();
       }
       else if (playState === 'stopped' && audioPlayerIsPlaying) {
-        console.log('[Effect 4] Stopping');
         stop();
       }
     }
@@ -79,11 +72,9 @@ export function PipraPlayer() {
 
   useEffect(() => {
     if (audioPlayerIsReady && audioPlayerIsPlaying) {
-      console.log('[Effect 5] Starting elapsed time reporting');
       reportElapsed(getAudioPlayerPosition());
       const timer = setInterval(() => {
         const position = getAudioPlayerPosition();
-        console.log('[Effect 5] Elapsed time reported: ', position);
         reportElapsed(position);
       }, 1000);
       return () => clearInterval(timer);

@@ -1,6 +1,8 @@
+/* eslint-disable no-console */
 import type { SongId } from '~pipra/types/branded';
+import { diff } from 'deep-object-diff';
 import { MonitorSpeaker, Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LoadingButton } from '~pipra/components/LoadingButton';
 import { Badge } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
@@ -34,14 +36,20 @@ export default function DebugPage() {
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
   const append = usePipraPlaybackState(state => state.append);
   const remove = usePipraPlaybackState(state => state.remove);
-  const getSerializableState = usePipraPlaybackState(state => state.getSerializableState);
   const leadingClient = usePipraPlaybackState(state => state.leadingClient);
   const setLeadingClient = usePipraPlaybackState(state => state.setLeadingClient);
 
-  const [state, setState] = useState<string>(JSON.stringify(getSerializableState()));
+  const [state, setState] = useState<string>(JSON.stringify(usePipraPlaybackState.getInitialState()));
 
   const logout = usePipraGlobalState(state => state.logout);
   const { sync, isSyncing } = useSyncMusicRegistry();
+
+  useEffect(() => {
+    const unsub = usePipraPlaybackState.subscribe((state, prev) => {
+      console.log('Playback state changed: ', diff(prev, state));
+    });
+    return unsub;
+  }, []);
 
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
@@ -109,7 +117,7 @@ export default function DebugPage() {
         <H2>Playback State</H2>
         <Textarea className={`mb-4 ${geistMono.className}`} placeholder="Enter a new state..." value={state} onChange={e => setState(e.target.value)} />
         <div className="flex flex-row gap-2">
-          <Button onClick={() => setState(JSON.stringify(getSerializableState()))}>Load current state</Button>
+          <Button onClick={() => setState(JSON.stringify(usePipraPlaybackState.getState()))}>Load current state</Button>
         </div>
       </div>
 
