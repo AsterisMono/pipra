@@ -3,7 +3,7 @@ import { isNil, sortBy } from 'lodash-es';
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants';
 import { logger } from '~pipra/server/lib/logger';
 import { closeEventChannel } from '~pipra/server/lib/pipraNetwork/eventChannel';
-import { getServerPlaybackState, setPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
+import { getServerPlaybackState, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
 
 /**
  * Should be serializable.
@@ -55,7 +55,7 @@ export function onClientDisconnect(userId: UserId, clientId: ClientId) {
 
     const serverPlaybackState = getServerPlaybackState(userId);
     if (!isNil(serverPlaybackState) && serverPlaybackState.state.leadingClient?.clientId === clientId) {
-      setPlaybackState(userId, {
+      setServerPlaybackState(userId, {
         timestamp: new Date().getTime(),
         state: {
           ...serverPlaybackState.state,

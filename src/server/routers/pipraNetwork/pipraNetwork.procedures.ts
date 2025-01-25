@@ -13,7 +13,7 @@ import {
 import {
   subscribe,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
-import { deleteState, getServerPlaybackState, ServerPlaybackStateSchema, setPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
+import { deleteState, getServerPlaybackState, ServerPlaybackStateSchema, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 
 export function mkEventChannelProcedure<T extends EventTopic>(
@@ -69,7 +69,7 @@ export const getStateProcedure = protectedProcedure
 export const setStateProcedure = protectedProcedure
   .input(ServerPlaybackStateSchema)
   .mutation(({ input: state, ctx }) => {
-    setPlaybackState(ctx.session.user.id, state, ctx.clientId);
+    setServerPlaybackState(ctx.session.user.id, state, ctx.clientId);
   });
 
 export const deleteStateProcedure = protectedProcedure

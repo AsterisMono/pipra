@@ -24,7 +24,7 @@ export function getServerPlaybackState(userId: UserId) {
   return stateMap.get(userId);
 }
 
-export function setPlaybackState(userId: UserId, state: ServerPlaybackState, fromClientId?: ClientId) {
+export function setServerPlaybackState(userId: UserId, state: ServerPlaybackState, fromClientId?: ClientId) {
   const currentState = stateMap.get(userId);
 
   const rejectAndInvalidate = (reason: string, fromClientId?: ClientId) => {
