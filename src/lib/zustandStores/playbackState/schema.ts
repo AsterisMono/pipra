@@ -1,37 +1,38 @@
 import { z } from 'zod';
-import { isUuid, type SongId, type Uuid } from '~pipra/types/branded';
+import { type ClientId, isUuid, type SongId, type Uuid } from '~pipra/types/branded';
 
-const NowPlayingStateSchema = z.object({
-  playState: z.enum(['playing', 'paused', 'stopped']),
+export const PipraClientSignatureSchema = z.object({
+  clientId: z.custom<ClientId>(isUuid),
+  clientName: z.string(),
+});
+export type PipraClientSignature = z.infer<typeof PipraClientSignatureSchema>;
+
+export const NowPlayingStateSchema = z.object({
+  leadingClient: PipraClientSignatureSchema.nullable(),
+  playState: z.enum(['playing', 'paused', 'stopped']).default('stopped'),
   queue: z.array(z.object({
     songId: z.custom<SongId>(isUuid),
     renderKey: z.custom<Uuid>(isUuid),
-  })),
-  queueIndex: z.number(),
-  repeat: z.enum(['none', 'all', 'one']),
+  })).default([]),
+  queueIndex: z.number().default(0),
+  repeat: z.enum(['none', 'all', 'one']).default('none'),
+  volume: z.number().min(0).max(1).default(0.5),
 });
 export type NowPlayingState = z.infer<typeof NowPlayingStateSchema>;
 
-const AudioProgressStateSchema = z.object({
-  elapsed: z.number(),
-  duration: z.number(),
-  seekTo: z.number().optional(),
+export const AudioProgressStateSchema = z.object({
+  elapsed: z.number().default(0),
 });
 export type AudioProgressState = z.infer<typeof AudioProgressStateSchema>;
 
-const AudioEphemeralStateSchema = z.object({
-  buffered: z.number(),
-  isWaiting: z.boolean(),
-  isErrored: z.boolean(),
+export const AudioEphemeralStateSchema = z.object({
+  buffered: z.number().default(0),
+  isWaiting: z.boolean().default(false),
+  isErrored: z.boolean().default(false),
 });
 export type AudioEphemeralState = z.infer<typeof AudioEphemeralStateSchema>;
 
-const VolumeStateSchema = z.object({
-  volume: z.number().min(0).max(1),
-});
-export type VolumeState = z.infer<typeof VolumeStateSchema>;
-
-export const SerializablePlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema).and(VolumeStateSchema);
+export const SerializablePlaybackStateSchema = NowPlayingStateSchema.and(AudioProgressStateSchema);
 export type SerializablePlaybackState = z.infer<typeof SerializablePlaybackStateSchema>;
 
 export const PlaybackStateSchema = SerializablePlaybackStateSchema.and(AudioEphemeralStateSchema);
@@ -42,11 +43,13 @@ export interface PlayControlActions {
   pause: () => void
   stop: () => void
   togglePlayPause: () => void
+  setVolume: (volume: number) => void
   seek: (seekTo: number) => void
   next: () => void
   prev: () => void
   toggleRepeat: () => void
   shuffleQueue: () => void
+  setLeadingClient: (client: PipraClientSignature) => void
 }
 
 export interface QueueActions {
@@ -65,22 +68,15 @@ export interface QueueActions {
   playNext: (songId: SongId) => void
 }
 
-export interface VolumeActions {
-  setVolume: (volume: number) => void
-}
-
 export interface InternalActions {
-  detachElapsed: () => void
-  reportDuration: (duration: number) => void
   reportElapsed: (elapsed: number) => void
   reportBuffered: (buffered: number) => void
-  reportSeekFullfilled: () => void
   reportIsWaiting: (isWaiting: boolean) => void
   reportIsErrored: (isErrored: boolean) => void
-  setNewState: (newState: SerializablePlaybackState) => void
   getSerializableState: () => SerializablePlaybackState
+  resetEphemeralState: () => void
 }
 
-export type PlaybackActions = PlayControlActions & QueueActions & VolumeActions;
+export type PlaybackActions = PlayControlActions & QueueActions;
 
 export type PlaybackStore = PlaybackState & PlaybackActions & InternalActions;

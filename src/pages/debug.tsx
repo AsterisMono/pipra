@@ -1,21 +1,17 @@
 import type { SongId } from '~pipra/types/branded';
-import { AirplayIcon, Play, PlayIcon, PlusIcon, Share, Trash2Icon } from 'lucide-react';
+import { MonitorSpeaker, Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { LoadingButton } from '~pipra/components/LoadingButton';
 import { Badge } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover';
 import { Textarea } from '~pipra/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip';
 import { H1, H2, P } from '~pipra/components/ui/typography';
-import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
-import { useSendMessageToClient } from '~pipra/hooks/useSendMessageToClient';
 import { useSyncMusicRegistry } from '~pipra/hooks/useSyncMusicRegistry';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
-import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery();
@@ -33,19 +29,17 @@ export default function DebugPage() {
   const status = usePipraGlobalState(state => state.pipraNetworkStatus);
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 
-  const queue = usePlaybackState(state => state.queue);
-  const queueIndex = usePlaybackState(state => state.queueIndex);
-  const replaceCurrentSong = usePlaybackState(state => state.replaceCurrentSong);
-  const append = usePlaybackState(state => state.append);
-  const remove = usePlaybackState(state => state.remove);
-  const setNewState = usePlaybackState(state => state.setNewState);
-  const getSerializableState = usePlaybackState(state => state.getSerializableState);
-
-  const thisClientId = usePipraSessionState(state => state.clientId);
+  const queue = usePipraPlaybackState(state => state.queue);
+  const queueIndex = usePipraPlaybackState(state => state.queueIndex);
+  const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
+  const append = usePipraPlaybackState(state => state.append);
+  const remove = usePipraPlaybackState(state => state.remove);
+  const getSerializableState = usePipraPlaybackState(state => state.getSerializableState);
+  const leadingClient = usePipraPlaybackState(state => state.leadingClient);
+  const setLeadingClient = usePipraPlaybackState(state => state.setLeadingClient);
 
   const [state, setState] = useState<string>(JSON.stringify(getSerializableState()));
 
-  const send = useSendMessageToClient();
   const logout = usePipraGlobalState(state => state.logout);
   const { sync, isSyncing } = useSyncMusicRegistry();
 
@@ -93,28 +87,19 @@ export default function DebugPage() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={async () => {
-                        const result = await send(
-                          client.clientId,
-                          { type: 'overrideClientPlaybackState', state: getSerializableState() },
-                        );
-                        if (result.ok) {
-                          toast.success(`State replicated at ${client.clientId}`);
-                        }
-                        else {
-                          toast.error('State replication timed out');
-                        }
-                      }}
+                      onClick={
+                        () => setLeadingClient(client)
+                      }
+                      disabled={client.clientId === leadingClient?.clientId}
                     >
-                      <Share />
+                      <MonitorSpeaker />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>Replicate State</p>
+                    <p>Set leader</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
-
             </li>
           ))}
         </ul>
@@ -124,7 +109,6 @@ export default function DebugPage() {
         <H2>Playback State</H2>
         <Textarea className={`mb-4 ${geistMono.className}`} placeholder="Enter a new state..." value={state} onChange={e => setState(e.target.value)} />
         <div className="flex flex-row gap-2">
-          <Button onClick={() => setNewState(JSON.parse(state))}>Apply State</Button>
           <Button onClick={() => setState(JSON.stringify(getSerializableState()))}>Load current state</Button>
         </div>
       </div>
@@ -168,42 +152,6 @@ export default function DebugPage() {
               >
                 <PlusIcon className="w-4 h-4" />
               </Button>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => refetch()}
-                  >
-                    <AirplayIcon className="w-4 h-4" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-80">
-                  <P className="text-sm font-bold mb-2">Play on</P>
-                  <div className={`flex flex-col gap-2 ${geistMono.className}`}>
-                    {activeClients?.map(client => (
-                      <Button
-                        key={client.clientId}
-                        variant="outline"
-                        onClick={async () => {
-                          const result = await send(
-                            client.clientId,
-                            { type: 'playOnClient', songId: song.id as SongId },
-                          );
-                          if (result.ok) {
-                            toast.success(`Played on ${client.clientId}`);
-                          }
-                          else {
-                            toast.error('Play on client timed out');
-                          }
-                        }}
-                      >
-                        {client.clientId === thisClientId ? `${client.clientName} (Self)` : client.clientName}
-                      </Button>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
             </li>
           ))}
         </ul>

@@ -1,3 +1,4 @@
+import { PipraClientSignatureSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
   onClientConnect,
   onClientDisconnect,
@@ -5,11 +6,12 @@ import {
 import { subscribe } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import { protectedProcedure, router } from '~pipra/server/lib/trpc';
 import {
+  deleteStateProcedure,
   ensureConnection,
   getActiveClientProcedure,
+  getStateProcedure,
   mkEventChannelProcedure,
-  PipraClientSignatureSchema,
-  sendMessageToClient,
+  setStateProcedure,
 } from '~pipra/server/routers/pipraNetwork/pipraNetwork.procedures';
 
 export const pipraNetworkRouter = router({
@@ -17,6 +19,7 @@ export const pipraNetworkRouter = router({
     .input(PipraClientSignatureSchema)
     .subscription(async function* (opts) {
       const clientId = opts.ctx.clientId;
+      const userId = opts.ctx.session.user.id;
       if (!clientId) {
         throw new Error('ClientID not found in request context');
       }
@@ -24,16 +27,18 @@ export const pipraNetworkRouter = router({
         onClientConnect({
           clientId,
           clientName: opts.input.clientName,
-          userId: opts.ctx.session.user.id,
+          userId,
         });
         yield * subscribe(clientId, 'general', opts.signal);
       }
       finally {
-        onClientDisconnect(clientId);
+        onClientDisconnect(userId, clientId);
       }
     }),
   onSyncProgressEvent: mkEventChannelProcedure('syncProgress'),
   ensureConnection,
-  sendMessageToClient,
   getActiveClients: getActiveClientProcedure,
+  getState: getStateProcedure,
+  setState: setStateProcedure,
+  deleteState: deleteStateProcedure,
 });

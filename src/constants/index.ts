@@ -15,3 +15,12 @@ export const BILIBILI_PROVIDER_CLASS = '5b377099-0989-4559-8203-89712d3eee1f' as
 export const CLIENT_DISCONNECT_GRACE_PERIOD_MS = 3000;
 
 export const CLIENT_ID_HEADER = 'x-pipra-client-id';
+
+/**
+ * The 'elapsed' playback state will change once per second when playing
+ * We don't want to send every 'elapased' update to remote server
+ * only when 'elapsed' has changed more than this delta.
+ *
+ * See: persistEngine.ts
+ */
+export const ELAPSED_TIME_REGISTER_DELTA = 1.5;

@@ -1,22 +1,20 @@
 /* eslint-disable no-console */
-import { isNil } from 'lodash-es';
 import { useEffect } from 'react';
+import { ELAPSED_TIME_REGISTER_DELTA } from '~pipra/constants';
 import { useHtml5Player } from '~pipra/hooks/useHtml5Player';
-import { useLocalPlaybackState } from '~pipra/hooks/usePlaybackState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { nowPlayingSelector } from '~pipra/lib/zustandStores/playbackState/selectors';
 
 export function PipraPlayer() {
-  const playState = useLocalPlaybackState(state => state.playState);
-  const reportDuration = useLocalPlaybackState(state => state.reportDuration);
-  const reportElapsed = useLocalPlaybackState(state => state.reportElapsed);
-  const seekTo = useLocalPlaybackState(state => state.seekTo);
-  const reportSeekFullfilled = useLocalPlaybackState(state => state.reportSeekFullfilled);
-  const volume = useLocalPlaybackState(state => state.volume);
-  const nowPlayingSong = useLocalPlaybackState(nowPlayingSelector);
-  const next = useLocalPlaybackState(state => state.next);
-  const reportBuffered = useLocalPlaybackState(state => state.reportBuffered);
-  const reportIsWaiting = useLocalPlaybackState(state => state.reportIsWaiting);
-  const reportIsErrored = useLocalPlaybackState(state => state.reportIsErrored);
+  const playState = usePipraPlaybackState(state => state.playState);
+  const elapsed = usePipraPlaybackState(state => state.elapsed);
+  const reportElapsed = usePipraPlaybackState(state => state.reportElapsed);
+  const volume = usePipraPlaybackState(state => state.volume);
+  const nowPlayingSong = usePipraPlaybackState(nowPlayingSelector);
+  const next = usePipraPlaybackState(state => state.next);
+  const reportBuffered = usePipraPlaybackState(state => state.reportBuffered);
+  const reportIsWaiting = usePipraPlaybackState(state => state.reportIsWaiting);
+  const reportIsErrored = usePipraPlaybackState(state => state.reportIsErrored);
 
   const {
     load,
@@ -29,7 +27,7 @@ export function PipraPlayer() {
     isReady: audioPlayerIsReady,
     setVolume: setAudioPlayerVolume,
     getPosition: getAudioPlayerPosition,
-  } = useHtml5Player({ next, reportDuration, reportBuffered, reportIsWaiting, reportIsErrored });
+  } = useHtml5Player({ next, reportBuffered, reportIsWaiting, reportIsErrored });
 
   /**
    * The effects are ordered.
@@ -45,12 +43,11 @@ export function PipraPlayer() {
   }, [load, unload, currentSongId]);
 
   useEffect(() => {
-    if (audioPlayerIsReady && !isNil(seekTo)) {
-      console.log('[Effect 2] Seeked to: ', seekTo);
-      seek(seekTo);
-      reportSeekFullfilled();
+    if (audioPlayerIsReady && Math.abs(getAudioPlayerPosition() - elapsed) > ELAPSED_TIME_REGISTER_DELTA) {
+      console.log('[Effect 2] Seeked to: ', elapsed);
+      seek(elapsed);
     }
-  }, [audioPlayerIsReady, seek, seekTo, reportSeekFullfilled]);
+  }, [audioPlayerIsReady, seek, getAudioPlayerPosition, elapsed]);
 
   /**
    * The set-volume effect needs to fire before the player starts playing

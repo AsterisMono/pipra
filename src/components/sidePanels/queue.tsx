@@ -26,10 +26,10 @@ import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { Skeleton } from '~pipra/components/ui/skeleton';
-import { usePlaybackState } from '~pipra/hooks/usePlaybackState';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 function QueueItemSkeleton() {
   return (
@@ -60,8 +60,8 @@ export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: S
 
   const { data, isLoading } = trpc.musicRegistry.getSong.useQuery({ id: songId });
 
-  const remove = usePlaybackState(state => state.remove);
-  const jump = usePlaybackState(state => state.jump);
+  const remove = usePipraPlaybackState(state => state.remove);
+  const jump = usePipraPlaybackState(state => state.jump);
 
   return (isLoading || isNil(data))
     ? <QueueItemSkeleton />
@@ -93,11 +93,11 @@ export function Queue({
   className?: string
 }) {
   const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel);
-  const queue = usePlaybackState(state => state.queue);
-  const queueIndex = usePlaybackState(state => state.queueIndex);
-  const playState = usePlaybackState(state => state.playState);
-  const moveInQueue = usePlaybackState(state => state.moveInQueue);
-  const clearUnplayed = usePlaybackState(state => state.clearUnplayed);
+  const queue = usePipraPlaybackState(state => state.queue);
+  const queueIndex = usePipraPlaybackState(state => state.queueIndex);
+  const playState = usePipraPlaybackState(state => state.playState);
+  const moveInQueue = usePipraPlaybackState(state => state.moveInQueue);
+  const clearUnplayed = usePipraPlaybackState(state => state.clearUnplayed);
 
   const sensors = useSensors(
     useSensor(PointerSensor),

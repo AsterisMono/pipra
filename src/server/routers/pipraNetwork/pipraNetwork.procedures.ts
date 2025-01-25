@@ -3,24 +3,17 @@ import type {
   EventTopic,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
-import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { PipraClientSignatureSchema, SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
   getActiveClientsByUser,
   onClientConnect,
 } from '~pipra/server/lib/pipraNetwork/clientManager';
 import {
-  sendEvent,
   subscribe,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
-import { generalEventPayloadSchema } from '~pipra/server/lib/pipraNetwork/eventSchemas';
+import { deleteState, getServerPlaybackState, ServerPlaybackStateSchema, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
-import { type ClientId, type EventId, isUuid } from '~pipra/types/branded';
-
-export const PipraClientSignatureSchema = z.object({
-  clientId: z.custom<ClientId>(isUuid),
-  clientName: z.string(),
-});
 
 export function mkEventChannelProcedure<T extends EventTopic>(
   topic: T,
@@ -60,26 +53,25 @@ export const ensureConnection = protectedProcedure
     });
   });
 
-export const sendMessageToClient = protectedProcedure
-  .input(z.object({
-    toClientId: z.custom<ClientId>(isUuid),
-    payload: generalEventPayloadSchema,
-  }))
-  .output(z.object({
-    sentEventId: z.custom<EventId>(isUuid),
-  }))
-  .mutation(({ input: { toClientId, payload }, ctx: { clientId: fromClientId } }) => {
-    const sentEventId = uuidv4() as EventId;
-    sendEvent(toClientId, 'general', {
-      id: sentEventId,
-      fromClient: fromClientId,
-      payload,
-    });
-    return { sentEventId };
-  });
-
 export const getActiveClientProcedure = protectedProcedure
   .output(z.array(PipraClientSignatureSchema))
   .query((opts) => {
     return getActiveClientsByUser(opts.ctx.session.user.id);
+  });
+
+export const getStateProcedure = protectedProcedure
+  .output(SerializablePlaybackStateSchema.nullable())
+  .query((opts) => {
+    return getServerPlaybackState(opts.ctx.session.user.id)?.state ?? null;
+  });
+
+export const setStateProcedure = protectedProcedure
+  .input(ServerPlaybackStateSchema)
+  .mutation(({ input: state, ctx }) => {
+    setServerPlaybackState(ctx.session.user.id, state, ctx.clientId);
+  });
+
+export const deleteStateProcedure = protectedProcedure
+  .mutation(({ ctx }) => {
+    deleteState(ctx.session.user.id);
   });

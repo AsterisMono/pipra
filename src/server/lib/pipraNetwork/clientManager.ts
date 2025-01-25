@@ -1,8 +1,9 @@
 import type { ClientId, UserId } from '~pipra/types/branded';
-import { sortBy } from 'lodash-es';
+import { isNil, sortBy } from 'lodash-es';
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants';
 import { logger } from '~pipra/server/lib/logger';
 import { closeEventChannel } from '~pipra/server/lib/pipraNetwork/eventChannel';
+import { getServerPlaybackState, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
 
 /**
  * Should be serializable.
@@ -44,13 +45,26 @@ export function onClientConnect(info: {
   logger.info(`Client ${clientId} connected to PipraNetwork`);
 }
 
-export function onClientDisconnect(clientId: ClientId) {
+export function onClientDisconnect(userId: UserId, clientId: ClientId) {
   const isClientReallyActive = activeClients.has(clientId);
   if (!isClientReallyActive)
     return;
   const timer = setTimeout(() => {
     closeEventChannel(clientId);
     activeClients.delete(clientId);
+
+    const serverPlaybackState = getServerPlaybackState(userId);
+    if (!isNil(serverPlaybackState) && serverPlaybackState.state.leadingClient?.clientId === clientId) {
+      setServerPlaybackState(userId, {
+        timestamp: new Date().getTime(),
+        state: {
+          ...serverPlaybackState.state,
+          leadingClient: null,
+          playState: serverPlaybackState.state.playState === 'stopped' ? 'stopped' : 'paused',
+        },
+      });
+    }
+
     logger.info(`Client ${clientId} disconnected from PipraNetwork`);
   }, CLIENT_DISCONNECT_GRACE_PERIOD_MS);
   deferredRemovals.set(clientId, timer);

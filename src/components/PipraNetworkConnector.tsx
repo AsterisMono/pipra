@@ -1,15 +1,16 @@
 import { skipToken } from '@tanstack/react-query';
 import { isNil } from 'lodash-es';
 import { usePathname } from 'next/navigation';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
+import { createJSONStorage } from 'zustand/middleware';
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants';
-import { useClientInfo } from '~pipra/hooks/loginHooks';
-import { useLocalPlaybackState } from '~pipra/hooks/usePlaybackState';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
-import { useOutgoingMessageState } from '~pipra/lib/zustandStores/outgoingMessageState';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
+import { createServerPersistedStorage } from '~pipra/lib/zustandStores/playbackState/persistEngine';
+import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export type PipraNetworkStatus = 'inactive' | 'connecting' | 'active' | 'error';
 
@@ -21,18 +22,15 @@ const StatusMap: Record<'idle' | 'error' | 'connecting' | 'pending', PipraNetwor
 };
 
 export const PipraNetworkConnector: React.FC = () => {
-  const { clientId, clientName } = useClientInfo();
+  const clientId = usePipraSessionState(state => state.clientId);
+  const clientName = usePipraSessionState(state => state.clientName);
   const isAuthenticated = usePipraGlobalState(state => state.isAuthenticated);
   const pathname = usePathname();
 
   const shouldConnect = isAuthenticated && !isNil(clientId);
   const input = useMemo(() => shouldConnect ? { clientId, clientName } : skipToken, [clientId, clientName, shouldConnect]);
 
-  const replaceCurrentSong = useLocalPlaybackState(state => state.replaceCurrentSong);
-  const setNewState = useLocalPlaybackState(state => state.setNewState);
-
-  const { mutate: sendMessageToClient } = trpc.pipraNetwork.sendMessageToClient.useMutation();
-  const { ack } = useOutgoingMessageState();
+  const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
 
   const { status } = trpc.pipraNetwork.onGeneralEvent.useSubscription(input, {
     onData: (data) => {
@@ -45,39 +43,49 @@ export const PipraNetworkConnector: React.FC = () => {
        * Message handler
        * This will be massive!
        */
-      const { payload } = data;
-      if (payload.type === 'ack') {
-        ack(payload.ackEventId, payload);
+      if (data.type === 'playOnClient') {
+        replaceCurrentSong(data.songId);
       }
-      else if (payload.type === 'playOnClient') {
-        replaceCurrentSong(payload.songId);
-      }
-      else if (payload.type === 'overrideClientPlaybackState') {
-        setNewState(payload.state);
-      }
-      /**
-       * Send a receipt
-       */
-      if (data.fromClient && payload.type !== 'ack') {
-        sendMessageToClient({ toClientId: data.fromClient, payload: { type: 'ack', ackEventId: data.id } });
+      else if (data.type === 'invalidatePlaybackState') {
+        usePipraPlaybackState.persist.rehydrate();
       }
     },
   });
-  const { mutate: ensureConnection } = trpc.pipraNetwork.ensureConnection.useMutation();
+  const { mutate: ensureConnectionMutate } = trpc.pipraNetwork.ensureConnection.useMutation();
   const setStatus = usePipraGlobalState(state => state.setPipraNetworkStatus);
+  const pipraNetworkStatus: PipraNetworkStatus = input === skipToken ? 'inactive' : StatusMap[status];
+  const trpcClient = trpc.useUtils().client;
+
+  const ensureConnection = useCallback(
+    () => clientId && ensureConnectionMutate({ clientId, clientName }),
+    [clientId, clientName, ensureConnectionMutate],
+  );
 
   useEffect(() => {
-    const pipraNetworkStatus: PipraNetworkStatus = input === skipToken ? 'inactive' : StatusMap[status];
     setStatus(pipraNetworkStatus);
-
-    if (StatusMap[status] === 'active' && !isNil(clientId)) {
-      const confirmationTimer = setTimeout(() => {
-        ensureConnection({ clientId, clientName });
-      }, CLIENT_DISCONNECT_GRACE_PERIOD_MS);
+    if (pipraNetworkStatus === 'active') {
+      const confirmationTimer = setTimeout(ensureConnection, CLIENT_DISCONNECT_GRACE_PERIOD_MS);
       return () => {
         clearTimeout(confirmationTimer);
       };
     }
-  }, [clientId, clientName, input, ensureConnection, setStatus, status]);
+  }, [ensureConnection, pipraNetworkStatus, setStatus]);
+
+  useEffect(() => {
+    const persist = usePipraPlaybackState.persist;
+    if (pipraNetworkStatus === 'active') {
+      // eslint-disable-next-line no-console
+      console.log('PipraNetwork is available, switching to remote state storage');
+      persist.setOptions({
+        storage: createServerPersistedStorage(trpcClient),
+      });
+    }
+    else {
+      console.warn('PipraNetwork is offline, switching to local state storage');
+      persist.setOptions({
+        storage: createJSONStorage(() => localStorage),
+      });
+    }
+  }, [trpcClient, pipraNetworkStatus]);
   return <></>;
 };
