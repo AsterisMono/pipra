@@ -4,8 +4,7 @@ import type {
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import { z } from 'zod';
-import { PipraClientSignatureSchema } from '~pipra/lib/zustandStores/playbackState/schema';
-import { SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
+import { PipraClientSignatureSchema, SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
   getActiveClientsByUser,
   onClientConnect,
