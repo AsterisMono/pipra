@@ -88,9 +88,9 @@ export default function DebugPage() {
                       variant="outline"
                       size="icon"
                       onClick={
-                        () => setLeadingClient(client.clientId)
+                        () => setLeadingClient(client)
                       }
-                      disabled={client.clientId === leadingClient}
+                      disabled={client.clientId === leadingClient?.clientId}
                     >
                       <MonitorSpeaker />
                     </Button>

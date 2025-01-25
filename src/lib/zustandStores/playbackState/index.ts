@@ -1,5 +1,5 @@
-import type { PlaybackStore } from '~pipra/lib/zustandStores/playbackState/schema';
-import type { ClientId, SongId, Uuid } from '~pipra/types/branded';
+import type { PipraClientSignature, PlaybackStore } from '~pipra/lib/zustandStores/playbackState/schema';
+import type { SongId, Uuid } from '~pipra/types/branded';
 import shuffle from 'lodash-es/shuffle';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
@@ -7,6 +7,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { AudioEphemeralStateSchema, SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
+import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set, get) => ({
   leadingClient: null,
@@ -19,13 +20,23 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
   buffered: 0,
   isWaiting: false,
   isErrored: false,
-  play: () => set((state) => {
-    if (state.queue.length === 0) {
-      toast.error('No songs in queue!');
-      return;
+  play: () => {
+    const currentState = get();
+    const sessionState = usePipraSessionState.getState();
+    if (currentState.leadingClient === null) {
+      currentState.setLeadingClient({
+        clientId: sessionState.clientId!,
+        clientName: sessionState.clientName,
+      });
     }
-    state.playState = 'playing';
-  }),
+    set((nextState) => {
+      if (nextState.queue.length === 0) {
+        toast.error('No songs in queue!');
+        return;
+      }
+      nextState.playState = 'playing';
+    });
+  },
   pause: () => set((state) => {
     if (state.playState === 'playing') {
       state.playState = 'paused';
@@ -181,8 +192,8 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       ...shuffledRemaining,
     ];
   }),
-  setLeadingClient: (clientId: ClientId) => set((nextState) => {
-    nextState.leadingClient = clientId;
+  setLeadingClient: (client: PipraClientSignature) => set((nextState) => {
+    nextState.leadingClient = client;
   }),
   reportElapsed: (elapsed: number) => set((nextState) => {
     nextState.elapsed = elapsed;

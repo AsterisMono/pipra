@@ -44,10 +44,10 @@ function RemotePlayPopover() {
           <Button
             key={client.clientId}
             variant="outline"
-            onClick={() => setLeadingClient(client.clientId)}
+            onClick={() => setLeadingClient(client)}
             className="flex justify-center"
           >
-            {(leadingClient === client.clientId) && <AudioLines />}
+            {(leadingClient?.clientId === client.clientId) && <AudioLines />}
             {client.clientId === thisClientId ? `${client.clientName} (Self)` : client.clientName}
           </Button>
         ))}

@@ -1,8 +1,14 @@
 import { z } from 'zod';
-import { type ClientId, customNullable, isUuid, type SongId, type Uuid } from '~pipra/types/branded';
+import { type ClientId, isUuid, type SongId, type Uuid } from '~pipra/types/branded';
+
+export const PipraClientSignatureSchema = z.object({
+  clientId: z.custom<ClientId>(isUuid),
+  clientName: z.string(),
+});
+export type PipraClientSignature = z.infer<typeof PipraClientSignatureSchema>;
 
 export const NowPlayingStateSchema = z.object({
-  leadingClient: z.custom<ClientId>(customNullable(isUuid)).nullable(),
+  leadingClient: PipraClientSignatureSchema.nullable(),
   playState: z.enum(['playing', 'paused', 'stopped']).default('stopped'),
   queue: z.array(z.object({
     songId: z.custom<SongId>(isUuid),
@@ -43,7 +49,7 @@ export interface PlayControlActions {
   prev: () => void
   toggleRepeat: () => void
   shuffleQueue: () => void
-  setLeadingClient: (clientId: ClientId) => void
+  setLeadingClient: (client: PipraClientSignature) => void
 }
 
 export interface QueueActions {

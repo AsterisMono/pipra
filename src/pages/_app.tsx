@@ -37,7 +37,7 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
   const clientId = usePipraSessionState(state => state.clientId);
   const leadingClient = usePipraPlaybackState(state => state.leadingClient);
 
-  const isLeadingClient = leadingClient === clientId;
+  const isLeadingClient = leadingClient?.clientId === clientId;
 
   return (
     <ThemeProvider defaultTheme="dark" attribute="class">

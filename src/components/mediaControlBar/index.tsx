@@ -1,7 +1,7 @@
 import { AudioSeeker } from '~pipra/components/mediaControlBar/AudioSeeker';
 import { ContentInfo } from '~pipra/components/mediaControlBar/ContentInfo';
 import { PlayControlButton } from '~pipra/components/mediaControlBar/PlayControlButton';
-import { RemotePlayIndicator } from '~pipra/components/mediaControlBar/remotePlayIndicator';
+import { RemotePlayIndicator } from '~pipra/components/mediaControlBar/RemotePlayIndicator';
 import { VolumeControlTray } from '~pipra/components/mediaControlBar/VolumeControlTray';
 import { useNowPlayingSong } from '~pipra/hooks/pipraPlayerHooks';
 import { cn } from '~pipra/lib/utils';
