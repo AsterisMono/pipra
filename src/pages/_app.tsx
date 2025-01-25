@@ -57,7 +57,7 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
           className="grid h-screen w-screen gap-2 p-2"
           style={{
             gridTemplateColumns: 'auto 1fr auto',
-            gridTemplateRows: '48px 1fr 72px',
+            gridTemplateRows: 'auto 1fr auto',
           }}
         >
           <NavBar className="col-span-full" />
