@@ -10,7 +10,7 @@ import {
   onClientConnect,
 } from '~pipra/server/lib/pipraNetwork/clientManager';
 import {
-  subscribe
+  subscribe,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import { deleteState, getState, ServerPlaybackStateSchema, setState } from '~pipra/server/lib/pipraNetwork/state';
 import { protectedProcedure } from '~pipra/server/lib/trpc';

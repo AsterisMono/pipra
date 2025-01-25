@@ -1,8 +1,8 @@
 import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
 import { Play } from 'lucide-react';
 import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { cn } from '~pipra/lib/utils';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export function Song({ song, className, ref, ...props }: { song: SongOutput, className?: string, ref?: React.Ref<HTMLDivElement> }) {
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);

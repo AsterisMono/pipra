@@ -4,7 +4,7 @@ import { CornerDownRight, DiscAlbum, ExternalLink, Play, Plus, Share, Trash, Use
 import {
   ContextMenuContent,
   ContextMenuItem,
-  ContextMenuSeparator
+  ContextMenuSeparator,
 } from '~pipra/components/ui/context-menu';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
