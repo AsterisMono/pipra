@@ -79,6 +79,7 @@ export const PipraNetworkConnector: React.FC = () => {
       persist.setOptions({
         storage: createServerPersistedStorage(trpcClient),
       });
+      persist.rehydrate();
     }
     else {
       console.warn('PipraNetwork is offline, switching to local state storage');

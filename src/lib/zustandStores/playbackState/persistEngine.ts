@@ -51,7 +51,7 @@ export const createServerPersistedStorage: (trpcClient: TrpcClient) => PersistSt
   const getItem = async (name: string) => {
     const cache = localStorageCache.get(name);
 
-    const shouldFetch = !cache || new Date().getTime() - lastFetched.getTime() > 50;
+    const shouldFetch = !cache || timeDiff(lastFetched) > 50;
     if (shouldFetch) {
       lastFetched = new Date();
       const remoteState = await trpcClient.pipraNetwork.getServerPlaybackState.query() ?? {
