@@ -4,7 +4,7 @@ import type {
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import { z } from 'zod';
-import { PipraClientSignatureSchema, SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
+import { PipraClientSignatureSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
   getActiveClientsByUser,
   onClientConnect,
@@ -12,7 +12,7 @@ import {
 import {
   subscribe,
 } from '~pipra/server/lib/pipraNetwork/eventChannel';
-import { deleteState, getServerPlaybackState, ServerPlaybackStateSchema, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
+import { deleteServerPlaybackState, getServerPlaybackState, ServerPlaybackStateSchema, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 
 export function mkEventChannelProcedure<T extends EventTopic>(
@@ -60,9 +60,9 @@ export const getActiveClientProcedure = protectedProcedure
   });
 
 export const getStateProcedure = protectedProcedure
-  .output(SerializablePlaybackStateSchema.nullable())
+  .output(ServerPlaybackStateSchema.nullable())
   .query((opts) => {
-    return getServerPlaybackState(opts.ctx.session.user.id)?.state ?? null;
+    return getServerPlaybackState(opts.ctx.session.user.id);
   });
 
 export const setStateProcedure = protectedProcedure
@@ -73,5 +73,5 @@ export const setStateProcedure = protectedProcedure
 
 export const deleteStateProcedure = protectedProcedure
   .mutation(({ ctx }) => {
-    deleteState(ctx.session.user.id);
+    deleteServerPlaybackState(ctx.session.user.id);
   });

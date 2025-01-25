@@ -38,7 +38,7 @@ export const pipraNetworkRouter = router({
   onSyncProgressEvent: mkEventChannelProcedure('syncProgress'),
   ensureConnection,
   getActiveClients: getActiveClientProcedure,
-  getState: getStateProcedure,
-  setState: setStateProcedure,
-  deleteState: deleteStateProcedure,
+  getServerPlaybackState: getStateProcedure,
+  setServerPlaybackState: setStateProcedure,
+  deleteServerPlaybackState: deleteStateProcedure,
 });
