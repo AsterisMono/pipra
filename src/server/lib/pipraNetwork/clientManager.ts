@@ -35,14 +35,21 @@ export function onClientConnect(info: {
   userId: UserId
 }) {
   const { clientId, clientName, userId } = info;
-  clearTimeout(deferredRemovals.get(clientId));
-  const client = {
+  if (deferredRemovals.has(clientId)) {
+    clearTimeout(deferredRemovals.get(clientId));
+    deferredRemovals.delete(clientId);
+    logger.info(`Client ${clientId} is back`);
+    return;
+  }
+  const newClient = {
     clientId,
     clientName,
     userId,
   } satisfies PipraClient;
-  activeClients.set(clientId, client);
-  logger.info(`Client ${clientId} connected to PipraNetwork`);
+  if (!activeClients.has(clientId)) {
+    logger.info(`Client ${clientId} connected to PipraNetwork`);
+  }
+  activeClients.set(clientId, newClient);
 }
 
 export function onClientDisconnect(userId: UserId, clientId: ClientId) {
@@ -69,7 +76,7 @@ export function onClientDisconnect(userId: UserId, clientId: ClientId) {
   }, CLIENT_DISCONNECT_GRACE_PERIOD_MS);
   deferredRemovals.set(clientId, timer);
   logger.info(
-    `Client ${clientId} disconnected, queued for removal. Timer: ${timer}`,
+    `Client ${clientId} disconnected, queued for removal`,
   );
 }
 
