@@ -2,7 +2,7 @@ import type { PersistStorage, StorageValue } from 'zustand/middleware';
 import type { TrpcClient } from '~pipra/types/trpcClientTypes';
 import { diff } from 'deep-object-diff';
 import { isEqual, isNil, omit } from 'lodash-es';
-import { ELAPSED_TIME_REGISTER_DELTA } from '~pipra/constants';
+import { ELAPSED_TIME_REGISTER_DELTA, REMOTE_PLAYBACK_STATE_RW_THROTTLE_MS } from '~pipra/constants';
 import { type SerializablePlaybackState, SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 
 let shouldWriteRemote: boolean = true;
@@ -51,7 +51,7 @@ export const createServerPersistedStorage: (trpcClient: TrpcClient) => PersistSt
   const getItem = async (name: string) => {
     const cache = localStorageCache.get(name);
 
-    const shouldFetch = !cache || timeDiff(lastFetched) > 50;
+    const shouldFetch = !cache || timeDiff(lastFetched) > REMOTE_PLAYBACK_STATE_RW_THROTTLE_MS;
     if (shouldFetch) {
       lastFetched = new Date();
       const remoteState = await trpcClient.pipraNetwork.getServerPlaybackState.query() ?? {
@@ -82,7 +82,7 @@ export const createServerPersistedStorage: (trpcClient: TrpcClient) => PersistSt
       || Math.abs(newState.elapsed - prevState.elapsed) > ELAPSED_TIME_REGISTER_DELTA;
     const shouldWriteOtherState
         = Object.keys(omit(stateDiff, ['elapsed'])).length >= 1
-        && timeDiff(lastWritten) > 50;
+        && timeDiff(lastWritten) > REMOTE_PLAYBACK_STATE_RW_THROTTLE_MS;
     if (shouldWriteElapsed || shouldWriteOtherState) {
       writeRemote(trpcClient, value.state);
     }

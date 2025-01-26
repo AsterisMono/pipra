@@ -79,6 +79,7 @@ export const PipraNetworkConnector: React.FC = () => {
       persist.setOptions({
         storage: createServerPersistedStorage(trpcClient),
       });
+      // TODO: Maybe: conflict resolution
       persist.rehydrate();
     }
     else {

@@ -24,3 +24,5 @@ export const CLIENT_ID_HEADER = 'x-pipra-client-id';
  * See: persistEngine.ts
  */
 export const ELAPSED_TIME_REGISTER_DELTA = 1.5;
+
+export const REMOTE_PLAYBACK_STATE_RW_THROTTLE_MS = 50;
