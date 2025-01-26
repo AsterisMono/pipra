@@ -7,7 +7,6 @@ import { subscribe } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import { protectedProcedure, router } from '~pipra/server/lib/trpc';
 import {
   deleteStateProcedure,
-  ensureConnection,
   getActiveClientProcedure,
   getStateProcedure,
   mkEventChannelProcedure,
@@ -36,7 +35,6 @@ export const pipraNetworkRouter = router({
       }
     }),
   onSyncProgressEvent: mkEventChannelProcedure('syncProgress'),
-  ensureConnection,
   getActiveClients: getActiveClientProcedure,
   getServerPlaybackState: getStateProcedure,
   setServerPlaybackState: setStateProcedure,

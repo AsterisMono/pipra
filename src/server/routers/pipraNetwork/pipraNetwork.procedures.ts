@@ -6,8 +6,7 @@ import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import { z } from 'zod';
 import { PipraClientSignatureSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
-  getActiveClientsByUser,
-  onClientConnect,
+  getActiveClientsByUser
 } from '~pipra/server/lib/pipraNetwork/clientManager';
 import {
   subscribe,
@@ -33,25 +32,6 @@ export function mkEventChannelProcedure<T extends EventTopic>(
     output: AsyncIterable<EventData[T], void, unknown>
   }>;
 }
-
-/**
- * On rare occasions (for example, in dev environment with React strict mode),
- * the client may disconnect and immediately reconnect.
- * With the reconnection event arriving earlier than the disconnection event,
- * the client entry will soon be removed from the pool despite the still open connection.
- *
- * We solve this problem by letting the client reassure its connection X-1 seconds after connected
- * where X is the disconnection grace period.
- */
-export const ensureConnection = protectedProcedure
-  .input(PipraClientSignatureSchema)
-  .mutation(({ input: { clientId, clientName }, ctx }) => {
-    onClientConnect({
-      clientId,
-      clientName,
-      userId: ctx.session.user.id,
-    });
-  });
 
 export const getActiveClientProcedure = protectedProcedure
   .output(z.array(PipraClientSignatureSchema))

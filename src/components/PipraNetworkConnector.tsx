@@ -1,10 +1,9 @@
 import { skipToken } from '@tanstack/react-query';
 import { isNil } from 'lodash-es';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { createJSONStorage } from 'zustand/middleware';
-import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
@@ -51,27 +50,12 @@ export const PipraNetworkConnector: React.FC = () => {
       }
     },
   });
-  const { mutate: ensureConnectionMutate } = trpc.pipraNetwork.ensureConnection.useMutation();
   const setStatus = usePipraGlobalState(state => state.setPipraNetworkStatus);
   const pipraNetworkStatus: PipraNetworkStatus = input === skipToken ? 'inactive' : StatusMap[status];
   const trpcClient = trpc.useUtils().client;
 
-  const ensureConnection = useCallback(
-    () => clientId && ensureConnectionMutate({ clientId, clientName }),
-    [clientId, clientName, ensureConnectionMutate],
-  );
-
   useEffect(() => {
     setStatus(pipraNetworkStatus);
-    if (pipraNetworkStatus === 'active') {
-      const confirmationTimer = setTimeout(ensureConnection, CLIENT_DISCONNECT_GRACE_PERIOD_MS);
-      return () => {
-        clearTimeout(confirmationTimer);
-      };
-    }
-  }, [ensureConnection, pipraNetworkStatus, setStatus]);
-
-  useEffect(() => {
     const persist = usePipraPlaybackState.persist;
     if (pipraNetworkStatus === 'active') {
       // eslint-disable-next-line no-console
@@ -88,6 +72,6 @@ export const PipraNetworkConnector: React.FC = () => {
         storage: createJSONStorage(() => localStorage),
       });
     }
-  }, [trpcClient, pipraNetworkStatus]);
+  }, [trpcClient, pipraNetworkStatus, setStatus]);
   return <></>;
 };
