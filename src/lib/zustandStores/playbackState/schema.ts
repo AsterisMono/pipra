@@ -8,7 +8,7 @@ export const PipraClientSignatureSchema = z.object({
 export type PipraClientSignature = z.infer<typeof PipraClientSignatureSchema>;
 
 export const NowPlayingStateSchema = z.object({
-  leadingClient: PipraClientSignatureSchema.nullable(),
+  leadingClient: PipraClientSignatureSchema.nullable().default(null),
   playState: z.enum(['playing', 'paused', 'stopped']).default('stopped'),
   queue: z.array(z.object({
     songId: z.custom<SongId>(isUuid),
