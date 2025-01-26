@@ -60,7 +60,7 @@ export const getActiveClientProcedure = protectedProcedure
   });
 
 export const getStateProcedure = protectedProcedure
-  .output(ServerPlaybackStateSchema.nullable())
+  .output(ServerPlaybackStateSchema)
   .query((opts) => {
     return getServerPlaybackState(opts.ctx.session.user.id);
   });

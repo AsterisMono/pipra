@@ -69,8 +69,7 @@ export function onClientDisconnect(userId: UserId, clientId: ClientId) {
           leadingClient: null,
           playState: serverPlaybackState.state.playState === 'stopped' ? 'stopped' : 'paused',
         },
-        // TODO: extract to global const
-        version: 0,
+        version: serverPlaybackState.version,
       });
     }
 

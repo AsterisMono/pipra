@@ -9,7 +9,7 @@ import { sendEvent } from '~pipra/server/lib/pipraNetwork/eventChannel';
 export const ServerPlaybackStateSchema = z.object({
   timestamp: z.number(),
   state: SerializablePlaybackStateSchema,
-  version: z.number(),
+  version: z.number().optional(),
 });
 
 type ServerPlaybackState = z.infer<typeof ServerPlaybackStateSchema>;
@@ -21,8 +21,20 @@ function invalidateClientPlaybackState(clientId: ClientId) {
   client && sendEvent(client.clientId, 'general', { type: 'invalidatePlaybackState' });
 }
 
-export function getServerPlaybackState(userId: UserId): ServerPlaybackState | null {
-  return stateMap.get(userId) ?? null;
+export function getServerPlaybackState(userId: UserId): ServerPlaybackState {
+  const currentServerState = stateMap.get(userId);
+  if (currentServerState) {
+    return currentServerState;
+  }
+  else {
+    const blank: ServerPlaybackState = {
+      timestamp: new Date().getTime(),
+      state: SerializablePlaybackStateSchema.parse({}),
+      version: 0,
+    };
+    stateMap.set(userId, blank);
+    return blank;
+  }
 }
 
 export function setServerPlaybackState(userId: UserId, state: ServerPlaybackState, fromClientId?: ClientId) {

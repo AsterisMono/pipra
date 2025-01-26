@@ -1,9 +1,9 @@
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
+import type { SerializablePlaybackState } from '~pipra/lib/zustandStores/playbackState/schema';
 import type { TrpcClient } from '~pipra/types/trpcClientTypes';
 import { diff } from 'deep-object-diff';
 import { isEqual, isNil, omit } from 'lodash-es';
 import { ELAPSED_TIME_REGISTER_DELTA, REMOTE_PLAYBACK_STATE_RW_THROTTLE_MS } from '~pipra/constants';
-import { type SerializablePlaybackState, SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 
 let shouldWriteRemote: boolean = true;
 
@@ -22,13 +22,18 @@ export function withDontPersistToRemote(operation: () => void) {
 let lastFetched = new Date(0);
 let lastWritten = new Date(0);
 
-async function writeRemote(trpcClient: TrpcClient, state: SerializablePlaybackState) {
+async function fetchRemote(trpcClient: TrpcClient) {
+  const remoteState = await trpcClient.pipraNetwork.getServerPlaybackState.query();
+  lastFetched = new Date();
+  return remoteState;
+}
+
+async function writeRemote(trpcClient: TrpcClient, value: StorageValue<SerializablePlaybackState>) {
   if (!shouldWriteRemote)
     return;
   const result = await trpcClient.pipraNetwork.setServerPlaybackState.mutate({
     timestamp: new Date().getTime(),
-    state,
-    version: 0,
+    ...value,
   });
   lastWritten = new Date();
   return result;
@@ -53,11 +58,7 @@ export const createServerPersistedStorage: (trpcClient: TrpcClient) => PersistSt
 
     const shouldFetch = !cache || timeDiff(lastFetched) > REMOTE_PLAYBACK_STATE_RW_THROTTLE_MS;
     if (shouldFetch) {
-      lastFetched = new Date();
-      const remoteState = await trpcClient.pipraNetwork.getServerPlaybackState.query() ?? {
-        state: SerializablePlaybackStateSchema.parse({}),
-        version: 0,
-      };
+      const remoteState = await fetchRemote(trpcClient);
       localStorageCache.set(name, remoteState);
       return remoteState;
     }
@@ -70,7 +71,7 @@ export const createServerPersistedStorage: (trpcClient: TrpcClient) => PersistSt
     const prevCache = localStorageCache.get(name);
     localStorageCache.set(name, value);
     if (isNil(prevCache)) {
-      writeRemote(trpcClient, value.state);
+      writeRemote(trpcClient, value);
       return;
     }
 
@@ -84,7 +85,7 @@ export const createServerPersistedStorage: (trpcClient: TrpcClient) => PersistSt
         = Object.keys(omit(stateDiff, ['elapsed'])).length >= 1
         && timeDiff(lastWritten) > REMOTE_PLAYBACK_STATE_RW_THROTTLE_MS;
     if (shouldWriteElapsed || shouldWriteOtherState) {
-      writeRemote(trpcClient, value.state);
+      writeRemote(trpcClient, value);
     }
   };
 
