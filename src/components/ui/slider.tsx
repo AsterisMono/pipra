@@ -22,7 +22,11 @@ const Slider = React.forwardRef<
             )}
             {...props}
           >
-            <SliderPrimitive.Track className={cn('relative h-1 w-full grow overflow-hidden rounded-full', isErrored ? 'bg-red-500' : 'bg-primary/20')}>
+            <SliderPrimitive.Track
+              className={cn('relative h-1 w-full grow overflow-hidden rounded-full', isErrored ? 'bg-red-500' : 'bg-primary/20')}
+              onPointerDown={() => onThumbDrag?.(true)}
+              onPointerUp={() => onThumbDrag?.(true)}
+            >
               {
                 bufferedPercentage
                 && <SliderPrimitive.Range className={cn('absolute h-full bg-primary/15 rounded-full group-hover:rounded-none')} style={{ width: `${bufferedPercentage}%` }} />
