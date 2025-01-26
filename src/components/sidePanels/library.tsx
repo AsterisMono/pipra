@@ -14,7 +14,7 @@ export function LibraryPanel({
         <Library size={24} />
         <span>Your Library</span>
         <Button variant="ghost" className="ml-auto [&_svg]:size-5" size="icon">
-          <Plus className="stroke-[1.6]" />
+          <Plus className="stroke-[1.8]" />
         </Button>
       </div>
 

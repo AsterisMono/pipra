@@ -21,7 +21,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { isNil } from 'lodash-es';
 import { Trash2, X } from 'lucide-react';
 import { useCallback, useRef } from 'react';
-import { Song } from '~pipra/components/Song';
+import { SongItemDisplay } from '~pipra/components/ItemDisplay';
 import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
@@ -76,7 +76,7 @@ export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: S
                 scrollToTop?.();
               }}
             >
-              <Song song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
+              <SongItemDisplay song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
               <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
                 <Trash2 />
               </Button>
@@ -100,7 +100,11 @@ export function Queue({
   const clearUnplayed = usePipraPlaybackState(state => state.clearUnplayed);
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
   );
 
   const queueItems = queue;

@@ -2,9 +2,9 @@ import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegist
 import { ListPlus, Play } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { Song } from '~pipra/components/Song';
+import { SongItemDisplay } from '~pipra/components/ItemDisplay';
 import { SongContextMenu } from '~pipra/components/SongContextMenu';
-import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { Skeleton } from '~pipra/components/ui/skeleton';
@@ -26,7 +26,7 @@ function SongsHeader({ coverSongs, totalCount, totalLength, allAction }: SongsHe
       key={song.id}
       className="h-full w-full rounded-none"
     >
-      <SongCoverImage songId={song.id} />
+      <AvatarImage src={`/api/song/${song.id}/coverImage`} />
       <AvatarFallback className="rounded-none">{song.title.charAt(0)}</AvatarFallback>
     </Avatar>
   );
@@ -76,7 +76,7 @@ function SongTableItem({ song, index }: { song: SongOutput, index: number }) {
         <TableRow onDoubleClick={() => replaceCurrentSong(song.id)} className="group/container">
           <TableCell className="font-medium text-muted-foreground text-center">{index + 1}</TableCell>
           <TableCell>
-            <Song song={song} />
+            <SongItemDisplay song={song} />
           </TableCell>
           <TableCell className="text-muted-foreground">{song.album?.title}</TableCell>
           <TableCell className="text-right text-muted-foreground">{formatMmSs(song.length)}</TableCell>
