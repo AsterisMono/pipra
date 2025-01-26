@@ -69,7 +69,18 @@ export async function createContext({
  * Initialization of tRPC backend
  * Should be done only once per backend!
  */
-const t = initTRPC.context<Context>().create();
+const t = initTRPC.context<Context>().create({
+  sse: {
+    /**
+     * Looking for a reconnect timer? (spoiler: it's configured to 180s)
+     * See client-side implementations - we used a polyfill, and it's configured there
+     */
+    ping: {
+      enabled: true,
+      intervalMs: 60 * 1000,
+    },
+  },
+});
 
 /**
  * Export reusable router and procedure helpers
