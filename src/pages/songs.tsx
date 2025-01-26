@@ -9,6 +9,7 @@ import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '~pipra/components/ui/table';
+import { apiSongCoverImage } from '~pipra/constants';
 import { trpc } from '~pipra/lib/trpc';
 import { formatMmSs } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
@@ -26,7 +27,7 @@ function SongsHeader({ coverSongs, totalCount, totalLength, allAction }: SongsHe
       key={song.id}
       className="h-full w-full rounded-none"
     >
-      <AvatarImage src={`/api/song/${song.id}/coverImage`} />
+      <AvatarImage src={apiSongCoverImage(song.id)} />
       <AvatarFallback className="rounded-none">{song.title.charAt(0)}</AvatarFallback>
     </Avatar>
   );

@@ -1,6 +1,7 @@
 import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
 import { Play } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar';
+import { apiSongCoverImage } from '~pipra/constants';
 import { cn } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
@@ -39,7 +40,7 @@ export function SongItemDisplay({ song, className, ref, ...props }: { song: Song
       ref={ref}
       title={song.title}
       subTitle={song.artists.map(artist => artist.name).join(', ')}
-      avatarSrc={`/api/song/${song.id}/coverImage`}
+      avatarSrc={apiSongCoverImage(song.id)}
       onAvatarClicked={() => replaceCurrentSong(song.id)}
       {...props}
     />

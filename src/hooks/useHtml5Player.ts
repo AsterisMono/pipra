@@ -1,10 +1,7 @@
 import type { SongId } from '~pipra/types/branded';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-
-function getSongSource(songId: SongId) {
-  return `/api/song/${songId}/stream`;
-}
+import { apiSongStream } from '~pipra/constants';
 
 interface UseHtml5PlayerProps {
   next: () => void
@@ -40,7 +37,7 @@ export function useHtml5Player({ next, reportBuffered, reportIsWaiting, reportIs
     reportBuffered(0);
     reportIsErrored(false);
 
-    audioRef.current!.src = getSongSource(songId);
+    audioRef.current!.src = apiSongStream(songId);
     currentSongId.current = songId;
   }, [reportBuffered, reportIsErrored]);
 
