@@ -9,7 +9,7 @@ import { NavBar } from '~pipra/components/navBar';
 import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector';
 import { PipraPlayer } from '~pipra/components/pipraPlayer';
 import { DummyPlayer } from '~pipra/components/pipraPlayer/dummyPlayer';
-import { Library } from '~pipra/components/sidePanels/library';
+import { LibraryPanel } from '~pipra/components/sidePanels/library';
 import { Queue } from '~pipra/components/sidePanels/queue';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { Toaster } from '~pipra/components/ui/sonner';
@@ -62,7 +62,7 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
         >
           <NavBar className="col-span-full" />
           <ScrollArea className="bg-[#121212] rounded-lg col-start-1 col-span-1 xl:w-[420px] lg:w-[280px]">
-            <Library />
+            <LibraryPanel />
           </ScrollArea>
           <ScrollArea className="bg-[#121212] rounded-lg col-start-2">
             <Component {...pageProps} />
