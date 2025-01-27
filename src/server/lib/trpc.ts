@@ -1,16 +1,17 @@
-import type { Role } from '@prisma/client';
+import type { Prisma, Role } from '@prisma/client';
 import type { CreateNextContextOptions, NextApiRequest } from '@trpc/server/adapters/next';
 import type { PipraClient } from '~pipra/server/lib/pipraNetwork/clientManager';
-import type { ClientId, UserId } from '~pipra/types/branded';
 import {
   type inferProcedureBuilderResolverOptions,
   initTRPC,
   TRPCError,
 } from '@trpc/server';
 import { isNil } from 'lodash-es';
+import { z } from 'zod';
 import { CLIENT_ID_HEADER } from '~pipra/constants';
 import { getActiveClientById } from '~pipra/server/lib/pipraNetwork/clientManager';
 import prisma from '~pipra/server/lib/prisma';
+import { type ClientId, customNullable, isUuid, type UserId, type Uuid } from '~pipra/types/branded';
 
 interface Context {
   session: {
@@ -101,3 +102,67 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
 export type ProtectedProcedureCtx = inferProcedureBuilderResolverOptions<
   typeof protectedProcedure
 >['ctx'];
+
+/**
+ * This is super dangerous and ugly!
+ */
+export function infiniteQueryProcedure<
+  IdBrandType extends Uuid,
+  PrismaEntityName extends Prisma.TypeMap['meta']['modelProps'],
+  OutputItemSchema extends z.ZodTypeAny,
+>(
+  prismaEntityName: PrismaEntityName,
+  outputItemSchema: OutputItemSchema,
+  extraFindManyArgs: Prisma.Args<typeof prisma[typeof prismaEntityName], 'findMany'>,
+) {
+  const prismaEntity = prisma[prismaEntityName];
+  type FindManyArgs = Prisma.Args<typeof prismaEntity, 'findMany'>;
+  return protectedProcedure
+    .input(z.object({
+      query: z.custom<Pick<FindManyArgs, 'where' | 'orderBy' | 'select'>>().optional(),
+      limit: z.number().min(1).max(1000).default(10),
+      cursor: z.custom<IdBrandType>(isUuid).optional(),
+    }))
+    .output(z.object({
+      items: z.array(outputItemSchema),
+      totalCount: z.number(),
+      totalLength: z.number(),
+      nextCursor: z.custom<IdBrandType>(customNullable(isUuid)).nullable(),
+    }))
+    .query(async ({ input }) => {
+      const { limit, cursor, query } = input as any;
+      const findManyArgs = {
+        take: limit as number + 1,
+        cursor: cursor ? { id: cursor } : undefined,
+        ...extraFindManyArgs,
+        ...query,
+      } satisfies FindManyArgs;
+      const result: Prisma.Result<typeof prismaEntity, typeof findManyArgs, 'findMany'>
+        = await (prismaEntity as any).findMany(findManyArgs);
+      const items: z.infer<OutputItemSchema>[] = result.map(item => outputItemSchema.parse(item));
+      const aggregateArgs = {
+        _sum: {
+          length: true,
+        },
+        _count: {
+          id: true,
+        },
+        where: {
+          ...query?.where,
+        },
+      };
+      const total: Prisma.Result<typeof prismaEntity, typeof aggregateArgs, 'aggregate'> = await (prismaEntity as any).aggregate(aggregateArgs);
+
+      let nextCursor: IdBrandType | null = null;
+      if (items.length > limit) {
+        const nextItem = items.pop();
+        nextCursor = nextItem?.id ?? null;
+      }
+      return {
+        items,
+        nextCursor,
+        totalCount: total._count.id,
+        totalLength: total._sum.length ?? 0,
+      } as any;
+    });
+}
