@@ -1,4 +1,4 @@
-import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
+import type { SongOutput } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 import { isNil } from 'lodash-es';
 import { useEffect, useState } from 'react';
 import { Slider } from '~pipra/components/ui/slider';

@@ -1,4 +1,4 @@
-import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
+import type { querySongsArg, SongOutput } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 import { ListPlus, Play } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -14,14 +14,14 @@ import { trpc } from '~pipra/lib/trpc';
 import { formatMmSs } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
-interface SongsHeaderProps {
+interface PlaylistHeaderProps {
   coverSongs: SongOutput[]
   totalCount: number
   totalLength: number
   allAction: (action: 'replace' | 'append') => void
 }
 
-function SongsHeader({ coverSongs, totalCount, totalLength, allAction }: SongsHeaderProps) {
+function PlaylistHeader({ coverSongs, totalCount, totalLength, allAction }: PlaylistHeaderProps) {
   const songCover = (song: SongOutput) => (
     <Avatar
       key={song.id}
@@ -113,7 +113,7 @@ function SongTableItemSkeleton({ ref }: { ref?: React.Ref<HTMLTableRowElement> }
   );
 }
 
-function SongsCaptionFooter({ totalCount, totalLength }: { totalCount: number, totalLength: number }) {
+function PlaylistCaptionFooter({ totalCount, totalLength }: { totalCount: number, totalLength: number }) {
   return (
     <TableCaption className="tracking-wider">
       All Songs •
@@ -127,7 +127,7 @@ function SongsCaptionFooter({ totalCount, totalLength }: { totalCount: number, t
   );
 }
 
-function SongsCaptionFooterSkeleton() {
+function PlaylistCaptionFooterSkeleton() {
   return (
     <TableCaption className="tracking-wider">
       <Skeleton className="h-4 w-48" />
@@ -135,11 +135,9 @@ function SongsCaptionFooterSkeleton() {
   );
 }
 
-export default function SongsPage() {
+export function Playlist(query: querySongsArg) {
   const { data, fetchNextPage, hasNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({
-    query: {
-      type: 'all',
-    },
+    query,
     limit: 10,
   }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
@@ -160,9 +158,7 @@ export default function SongsPage() {
 
   const allAction = useCallback(async (action: 'replace' | 'append') => {
     const ids = await utils.musicRegistry.querySongs.fetch({
-      query: {
-        type: 'all',
-      },
+      query,
       limit: 1000,
     });
     if (action === 'replace') {
@@ -171,11 +167,11 @@ export default function SongsPage() {
     else {
       appendMany(ids.items.map(song => song.id));
     }
-  }, [utils.musicRegistry.querySongs, replaceQueue, appendMany]);
+  }, [utils.musicRegistry.querySongs, replaceQueue, appendMany, query]);
 
   return (
     <div className="pb-8">
-      <SongsHeader
+      <PlaylistHeader
         coverSongs={data?.pages[0]?.items ?? []}
         totalCount={data?.pages[0]?.totalCount ?? 0}
         totalLength={data?.pages[0]?.totalLength ?? 0}
@@ -202,13 +198,13 @@ export default function SongsPage() {
             ? (
                 data
                   ? (
-                      <SongsCaptionFooter
+                      <PlaylistCaptionFooter
                         totalCount={data?.pages[0]?.totalCount ?? 0}
                         totalLength={data?.pages[0]?.totalLength ?? 0}
                       />
                     )
                   : (
-                      <SongsCaptionFooterSkeleton />
+                      <PlaylistCaptionFooterSkeleton />
                     )
               )
             : null}

@@ -1,13 +1,11 @@
 import type { Prisma } from '@prisma/client';
-import type { AlbumId, ArtistId, PlaylistId, ProviderId, ProviderToken, SongId } from '~pipra/types/branded';
 import { TRPCError } from '@trpc/server';
-import { isNil, isString } from 'lodash-es';
+import { isNil } from 'lodash-es';
 import { z } from 'zod';
 import { getAllSongs, getSongsByPlaylist, type PrismaPagination } from '~pipra/server/lib/musicRegistry';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
-import { isUuid } from '~pipra/types/branded';
-import { PlaylistSchema } from '~pipraPrisma/generated/zod';
+import { type AlbumId, type ArtistId, isString, isUuid, type PlaylistId, type ProviderId, type ProviderToken, type SongId } from '~pipra/types/branded';
 
 export const SongOutputSchema = z.object({
   id: z.custom<SongId>(isUuid),
@@ -46,16 +44,18 @@ export const getSong = protectedProcedure
     return result;
   });
 
-export const querySongsArg = z.discriminatedUnion('type', [
+export const querySongsArgSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('playlist'), playlistId: z.custom<PlaylistId>(isUuid) }),
   z.object({ type: z.literal('album'), albumId: z.custom<AlbumId>(isUuid) }),
   z.object({ type: z.literal('artist'), artistId: z.custom<ArtistId>(isUuid) }),
   z.object({ type: z.literal('all') }),
 ]);
 
+export type querySongsArg = z.infer<typeof querySongsArgSchema>;
+
 export const querySongs = protectedProcedure
   .input(z.object({
-    query: querySongsArg,
+    query: querySongsArgSchema,
     limit: z.number().min(1).max(1000).default(10),
     cursor: z.custom<SongId>(isUuid).optional(),
   }))
@@ -110,52 +110,5 @@ export const querySongs = protectedProcedure
       nextCursor,
       totalCount: total._count.id,
       totalLength: total._sum.length ?? 0,
-    };
-  });
-
-export const purgeCache = protectedProcedure.mutation(async () => {
-  await prisma.musicCache.deleteMany();
-});
-
-const PlaylistQueryOutputSchema = PlaylistSchema.omit({
-  description: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-const PlaylistSongOutputSchema = SongOutputSchema.extend({
-  positionInPlaylist: z.number(),
-});
-
-const PlaylistOutputSchema = PlaylistQueryOutputSchema.extend({
-  songs: z.array(PlaylistSongOutputSchema),
-});
-
-export const getPlaylist = protectedProcedure
-  .input(z.object({
-    id: z.custom<PlaylistId>(isUuid),
-  }))
-  .output(PlaylistOutputSchema.nullable())
-  .query(async ({ input }) => {
-    const { id } = input;
-    const result = await prisma.playlist.findUnique({
-      where: { id },
-      include: {
-        songs: { include: {
-          song: { include: {
-            album: true,
-            artists: true,
-          } },
-        }, orderBy: { positionInPlaylist: 'asc' } },
-      },
-    });
-    if (isNil(result))
-      return null;
-    return {
-      ...result,
-      songs: result.songs.map(it => ({
-        ...SongOutputSchema.parse(it.song),
-        positionInPlaylist: it.positionInPlaylist,
-      } satisfies z.infer<typeof PlaylistSongOutputSchema>)),
     };
   });

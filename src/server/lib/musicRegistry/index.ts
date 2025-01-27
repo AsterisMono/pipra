@@ -8,7 +8,7 @@ import { createYtdlpMusicProvider } from '~pipra/server/lib/musicProvider/ytdlpM
 import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
 import { sendEvent } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import prisma from '~pipra/server/lib/prisma';
-import { type SongOutput, SongOutputSchema } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
+import { type SongOutput, SongOutputSchema } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 import { generateUUIDFromString } from '~pipra/server/utils/uuidHash';
 
 type MusicProviderConstructor = new (id: ProviderId, options: GenericMusicProviderOption) => PipraMusicProvider;

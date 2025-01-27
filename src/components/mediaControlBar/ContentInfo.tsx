@@ -1,4 +1,4 @@
-import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
+import type { SongOutput } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar';
 import { apiSongCoverImage } from '~pipra/constants';
 

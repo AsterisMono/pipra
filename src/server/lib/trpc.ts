@@ -113,7 +113,7 @@ export function infiniteQueryProcedure<
 >(
   prismaEntityName: PrismaEntityName,
   outputItemSchema: OutputItemSchema,
-  extraFindManyArgs: Prisma.Args<typeof prisma[typeof prismaEntityName], 'findMany'>,
+  extraFindManyArgs?: Prisma.Args<typeof prisma[typeof prismaEntityName], 'findMany'>,
 ) {
   const prismaEntity = prisma[prismaEntityName];
   type FindManyArgs = Prisma.Args<typeof prismaEntity, 'findMany'>;
