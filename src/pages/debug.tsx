@@ -18,11 +18,7 @@ import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 export default function DebugPage() {
   const { data, isLoading } = trpc.user.userInfo.useQuery();
   const { data: songs, fetchNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({
-    query: {
-      orderBy: {
-        createdAt: 'desc',
-      },
-    },
+    query: { type: 'all' },
     limit: 10,
   }, {
     getNextPageParam: lastPage => lastPage.nextCursor,

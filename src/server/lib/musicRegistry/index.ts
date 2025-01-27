@@ -1,6 +1,6 @@
 import type { Album, Artist, MusicProvider, Prisma, Song } from '@prisma/client';
 import type { AlbumMetadata, ArtistMetadata, GenericMusicProviderOption, MusicMetadata, PipraMusicProvider } from '~pipra/server/lib/musicProvider';
-import type { ClientId, ProviderClassId, ProviderId, ProviderToken, SongId, Uuid } from '~pipra/types/branded';
+import type { ClientId, PlaylistId, ProviderClassId, ProviderId, ProviderToken, SongId, Uuid } from '~pipra/types/branded';
 import { groupBy, isNil, max } from 'lodash-es';
 import { BILIBILI_PROVIDER_CLASS, LOCAL_PROVIDER_CLASS, UNKNOWN_ARTIST_NAME, YOUTUBE_PROVIDER_CLASS } from '~pipra/constants';
 import { LocalMusicProvider } from '~pipra/server/lib/musicProvider/localMusicProvider';
@@ -8,6 +8,7 @@ import { createYtdlpMusicProvider } from '~pipra/server/lib/musicProvider/ytdlpM
 import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
 import { sendEvent } from '~pipra/server/lib/pipraNetwork/eventChannel';
 import prisma from '~pipra/server/lib/prisma';
+import { type SongOutput, SongOutputSchema } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
 import { generateUUIDFromString } from '~pipra/server/utils/uuidHash';
 
 type MusicProviderConstructor = new (id: ProviderId, options: GenericMusicProviderOption) => PipraMusicProvider;
@@ -237,4 +238,40 @@ export async function syncRegistry(callerClientId: ClientId) {
       }
     }
   });
+}
+export interface PrismaPagination<T extends Uuid> {
+  limit: number
+  cursor: T | undefined
+}
+
+export async function getAllSongs(prismaPagniation: PrismaPagination<SongId>): Promise<SongOutput[]> {
+  const { limit, cursor } = prismaPagniation;
+  const songs = await prisma.song.findMany({
+    take: limit + 1,
+    cursor: cursor ? { id: cursor } : undefined,
+    include: {
+      artists: true,
+      album: true,
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+  return songs.map(it => SongOutputSchema.parse(it));
+};
+
+export async function getSongsByPlaylist(playlistId: PlaylistId, prismaPagniation: PrismaPagination<SongId>): Promise<SongOutput[]> {
+  const { limit, cursor } = prismaPagniation;
+  const playlistSongs = await prisma.playlistSong.findMany({
+    take: limit + 1,
+    cursor: cursor ? { id: cursor } : undefined,
+    include: {
+      song: {
+        include: { artists: true, album: true },
+      },
+    },
+    where: { playlistId },
+    orderBy: { positionInPlaylist: 'asc' },
+  });
+  return playlistSongs.map(it => SongOutputSchema.parse(it.song));
 }

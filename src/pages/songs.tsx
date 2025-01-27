@@ -138,9 +138,7 @@ function SongsCaptionFooterSkeleton() {
 export default function SongsPage() {
   const { data, fetchNextPage, hasNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({
     query: {
-      orderBy: {
-        createdAt: 'desc',
-      },
+      type: 'all',
     },
     limit: 10,
   }, {
@@ -163,9 +161,7 @@ export default function SongsPage() {
   const allAction = useCallback(async (action: 'replace' | 'append') => {
     const ids = await utils.musicRegistry.querySongs.fetch({
       query: {
-        orderBy: {
-          createdAt: 'desc',
-        },
+        type: 'all',
       },
       limit: 1000,
     });
