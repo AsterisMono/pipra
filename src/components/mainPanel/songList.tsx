@@ -149,7 +149,7 @@ export function SongList(props: {
   }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
-  const { data: playlist } = trpc.musicRegistry.getPlaylist.useQuery(query.type === 'playlist' ? { id: query.playlistId } : skipToken);
+  const { data: playlist } = trpc.musicRegistry.getPlaylist.useQuery(query.type === 'playlist' && query.playlistId ? { id: query.playlistId } : skipToken);
 
   const { ref, inView } = useInView();
 
@@ -209,11 +209,7 @@ export function SongList(props: {
             ))}
             {hasNextPage && <SongTableItemSkeleton ref={ref} />}
           </TableBody>
-          {!hasNextPage && (
-            <SongListCaptionFooter
-              {...headerFooterProps}
-            />
-          )}
+          {!hasNextPage && <SongListCaptionFooter {...headerFooterProps} />}
         </Table>
       </div>
     </div>
