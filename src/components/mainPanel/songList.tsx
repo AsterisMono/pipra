@@ -1,4 +1,6 @@
 import type { querySongsArg, SongOutput } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
+import { skipToken } from '@tanstack/react-query';
+import { isNil } from 'lodash-es';
 import { ListPlus, Play } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -14,43 +16,46 @@ import { trpc } from '~pipra/lib/trpc';
 import { formatMmSs } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
-interface PlaylistHeaderProps {
-  coverSongs: SongOutput[]
-  totalCount: number
-  totalLength: number
-  allAction: (action: 'replace' | 'append') => void
+interface SongListHeaderProps {
+  title?: string
+  coverImageSrc?: string
+  totalCount?: number
+  totalLength?: number
+  allAction: (action: 'replaceCurrentSong' | 'appendToQueue') => void
 }
 
-function PlaylistHeader({ coverSongs, totalCount, totalLength, allAction }: PlaylistHeaderProps) {
-  const songCover = (song: SongOutput) => (
-    <Avatar
-      key={song.id}
-      className="h-full w-full rounded-none"
-    >
-      <AvatarImage src={apiSongCoverImage(song.id)} />
-      <AvatarFallback className="rounded-none">{song.title.charAt(0)}</AvatarFallback>
-    </Avatar>
-  );
-
+function SongListHeader({ title, coverImageSrc, totalCount, totalLength, allAction }: SongListHeaderProps) {
+  const loaded = !isNil(title) && !isNil(coverImageSrc) && !isNil(totalCount) && !isNil(totalLength);
   return (
     <div className="flex flex-row gap-4 px-6 pt-6 pb-4">
-      <div className="grid grid-cols-2 grid-rows-2 h-48 w-48 rounded-sm overflow-hidden">
-        {coverSongs.length > 0
-          ? coverSongs.length < 4
-            ? songCover(coverSongs[0])
-            : coverSongs.slice(0, 4).map(song => songCover(song))
-          : <Skeleton className="h-48 w-48 rounded-sm" />}
-      </div>
+      {loaded
+        ? (
+            <Avatar
+              className="h-48 w-48 rounded-sm"
+            >
+              <AvatarImage src={coverImageSrc} />
+              <AvatarFallback className="rounded-none">{title.charAt(0)}</AvatarFallback>
+            </Avatar>
+          )
+        : <Skeleton className="h-48 w-48 rounded-sm" />}
       <div className="flex flex-col justify-end gap-2 mb-2">
-        <div className="text-6xl font-bold">All Songs</div>
+        {loaded ? (<div className="text-6xl font-bold">{title}</div>) : <Skeleton className="h-12 w-72 mb-2" />}
         <div className="flex flex-row gap-2 items-center">
-          <Button variant="default" className="rounded-full w-10 h-10" onClick={() => allAction('replace')}>
-            <Play fill="black" />
-          </Button>
-          <Button variant="link" className="w-10 h-10" onClick={() => allAction('append')}>
-            <ListPlus />
-          </Button>
-          {totalCount > 0
+          {loaded
+            ? (
+                <Button variant="default" className="rounded-full w-10 h-10" onClick={() => allAction('replaceCurrentSong')}>
+                  <Play fill="black" />
+                </Button>
+              )
+            : <Skeleton className="rounded-full w-10 h-10" />}
+          {loaded
+            ? (
+                <Button variant="link" className="w-10 h-10 rounded-full" onClick={() => allAction('appendToQueue')}>
+                  <ListPlus />
+                </Button>
+              )
+            : <Skeleton className="w-10 h-10 rounded-full" />}
+          {loaded
             ? (
                 <div className="text-sm text-muted-foreground tracking-wide">
                   {totalCount}
@@ -60,9 +65,7 @@ function PlaylistHeader({ coverSongs, totalCount, totalLength, allAction }: Play
                   {formatMmSs(totalLength)}
                 </div>
               )
-            : (
-                <Skeleton className="h-4 w-16" />
-              )}
+            : <Skeleton className="w-32 h-4" />}
         </div>
       </div>
     </div>
@@ -113,35 +116,40 @@ function SongTableItemSkeleton({ ref }: { ref?: React.Ref<HTMLTableRowElement> }
   );
 }
 
-function PlaylistCaptionFooter({ totalCount, totalLength }: { totalCount: number, totalLength: number }) {
-  return (
-    <TableCaption className="tracking-wider">
-      All Songs •
-      {' '}
-      {totalCount}
-      {' '}
-      Items •
-      {' '}
-      {formatMmSs(totalLength)}
-    </TableCaption>
-  );
+function SongListCaptionFooter({ title, totalCount, totalLength }: Pick<SongListHeaderProps, 'title' | 'totalCount' | 'totalLength'>) {
+  const loaded = !isNil(title) && !isNil(totalCount) && !isNil(totalLength);
+  return loaded
+    ? (
+        <TableCaption className="tracking-wider">
+          {title}
+          {' '}
+          •
+          {' '}
+          {totalCount}
+          {' '}
+          Items •
+          {' '}
+          {formatMmSs(totalLength)}
+        </TableCaption>
+      )
+    : (
+        <TableCaption className="tracking-wider">
+          <Skeleton className="h-4 w-48" />
+        </TableCaption>
+      );
 }
 
-function PlaylistCaptionFooterSkeleton() {
-  return (
-    <TableCaption className="tracking-wider">
-      <Skeleton className="h-4 w-48" />
-    </TableCaption>
-  );
-}
-
-export function Playlist(query: querySongsArg) {
+export function SongList(props: {
+  query: querySongsArg
+}) {
+  const { query } = props;
   const { data, fetchNextPage, hasNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({
     query,
     limit: 10,
   }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
+  const { data: playlist } = trpc.musicRegistry.getPlaylist.useQuery(query.type === 'playlist' ? { id: query.playlistId } : skipToken);
 
   const { ref, inView } = useInView();
 
@@ -156,12 +164,12 @@ export function Playlist(query: querySongsArg) {
 
   const utils = trpc.useUtils();
 
-  const allAction = useCallback(async (action: 'replace' | 'append') => {
+  const allAction = useCallback(async (action: 'replaceCurrentSong' | 'appendToQueue') => {
     const ids = await utils.musicRegistry.querySongs.fetch({
       query,
       limit: 1000,
     });
-    if (action === 'replace') {
+    if (action === 'replaceCurrentSong') {
       replaceQueue(ids.items.map(song => song.id));
     }
     else {
@@ -169,15 +177,22 @@ export function Playlist(query: querySongsArg) {
     }
   }, [utils.musicRegistry.querySongs, replaceQueue, appendMany, query]);
 
+  const headerFooterProps = {
+    title: {
+      all: 'All Songs',
+      playlist: playlist?.name,
+      album: 'Album TODO',
+      artist: 'Artist TODO',
+    }[query.type],
+    coverImageSrc: data ? apiSongCoverImage(data?.pages[0]?.items[0].id) : undefined,
+    totalCount: data?.pages[0]?.totalCount,
+    totalLength: data?.pages[0]?.totalLength,
+    allAction,
+  };
+
   return (
     <div className="pb-8">
-      <PlaylistHeader
-        coverSongs={data?.pages[0]?.items ?? []}
-        totalCount={data?.pages[0]?.totalCount ?? 0}
-        totalLength={data?.pages[0]?.totalLength ?? 0}
-        allAction={allAction}
-      />
-
+      <SongListHeader {...headerFooterProps} />
       <div className="px-6">
         <Table>
           <TableHeader>
@@ -194,20 +209,11 @@ export function Playlist(query: querySongsArg) {
             ))}
             {hasNextPage && <SongTableItemSkeleton ref={ref} />}
           </TableBody>
-          {!hasNextPage
-            ? (
-                data
-                  ? (
-                      <PlaylistCaptionFooter
-                        totalCount={data?.pages[0]?.totalCount ?? 0}
-                        totalLength={data?.pages[0]?.totalLength ?? 0}
-                      />
-                    )
-                  : (
-                      <PlaylistCaptionFooterSkeleton />
-                    )
-              )
-            : null}
+          {!hasNextPage && (
+            <SongListCaptionFooter
+              {...headerFooterProps}
+            />
+          )}
         </Table>
       </div>
     </div>
