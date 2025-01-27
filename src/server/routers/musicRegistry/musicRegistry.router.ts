@@ -1,6 +1,6 @@
 import { syncRegistry } from '~pipra/server/lib/musicRegistry';
 import { protectedProcedure, router } from '~pipra/server/lib/trpc';
-import { getManyPlaylists, getPlaylist } from '~pipra/server/routers/musicRegistry/procedures/playlist.procedures';
+import { addSongsToPlaylist, createPlaylist, deletePlaylist, getManyPlaylists, getPlaylist } from '~pipra/server/routers/musicRegistry/procedures/playlist.procedures';
 import { getSong, querySongs } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 import { purgeCache } from '~pipra/server/routers/musicRegistry/procedures/util.procedures';
 
@@ -10,5 +10,8 @@ export const musicRegistryRouter = router({
   querySongs,
   getPlaylist,
   getManyPlaylists,
+  createPlaylist,
+  deletePlaylist,
+  addSongsToPlaylist,
   purgeCache,
 });
