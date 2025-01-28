@@ -21,27 +21,15 @@ import { CSS } from '@dnd-kit/utilities';
 import { isNil } from 'lodash-es';
 import { Trash2, X } from 'lucide-react';
 import { useCallback, useRef } from 'react';
-import { SongItemDisplay } from '~pipra/components/ItemDisplay';
+import { MusicItemSkeletion } from '~pipra/components/musicItem';
 import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
-import { Skeleton } from '~pipra/components/ui/skeleton';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
-
-function QueueItemSkeleton() {
-  return (
-    <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2">
-      <Skeleton className="h-12 w-12 flex-shrink-0" />
-      <div className="flex-1 min-w-0 flex flex-col gap-2">
-        <Skeleton className="h-4 w-36" />
-        <Skeleton className="h-3 w-16" />
-      </div>
-    </div>
-  );
-}
+import { SongItem } from '../musicItem/SongItem';
 
 export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: SongId, index: number, renderKey: UniqueIdentifier, scrollToTop?: () => void }) {
   const {
@@ -64,7 +52,7 @@ export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: S
   const jump = usePipraPlaybackState(state => state.jump);
 
   return (isLoading || isNil(data))
-    ? <QueueItemSkeleton />
+    ? <MusicItemSkeletion className="px-2 py-2" />
     : (
         <ContextMenu>
           <ContextMenuTrigger asChild>
@@ -76,7 +64,7 @@ export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: S
                 scrollToTop?.();
               }}
             >
-              <SongItemDisplay song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
+              <SongItem song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
               <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
                 <Trash2 />
               </Button>

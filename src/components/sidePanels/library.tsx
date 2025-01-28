@@ -1,68 +1,10 @@
-import type { PlaylistOutput } from '~pipra/server/routers/musicRegistry/procedures/playlist.procedures';
-import { isNil } from 'lodash-es';
 import { Library, Plus, Search } from 'lucide-react';
-import Link from 'next/link';
-import { ItemDisplay, ItemDisplaySkeleton } from '~pipra/components/ItemDisplay';
+import { AllSongsPlaylistItem, PlaylistItem } from '~pipra/components/musicItem/PlaylistItem';
 import { BadgeButton } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
-import { apiSongCoverImage } from '~pipra/constants';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
-
-function AllSongsPlaylist() {
-  const utils = trpc.useUtils();
-  const totalSongsCount = trpc.musicRegistry.querySongs.useQuery({ query: { type: 'all' }, limit: 0 }).data?.totalCount;
-  const replaceQueue = usePipraPlaybackState(state => state.replaceQueue);
-
-  return !isNil(totalSongsCount)
-    ? (
-        <Link href="/playlist">
-          <ItemDisplay
-            className="p-2 hover:bg-muted rounded-sm cursor-pointer group/container"
-            title="All Songs"
-            subTitle={`Playlist • ${totalSongsCount} items`}
-            onAvatarClicked={async (e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              const result = await utils.client.musicRegistry.querySongs.query({
-                query: { type: 'all' },
-                limit: 1000,
-              });
-              replaceQueue(result.items.map(it => it.id));
-            }}
-          />
-        </Link>
-      )
-    : <ItemDisplaySkeleton className="p-2 hover:bg-muted rounded-sm" />
-  ;
-}
-
-function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
-  const utils = trpc.useUtils();
-  const replaceQueue = usePipraPlaybackState(state => state.replaceQueue);
-
-  return (
-    <Link href={`/playlist/${playlist.id}`} key={playlist.id}>
-      <ItemDisplay
-        className="p-2 hover:bg-muted rounded-sm cursor-pointer group/container"
-        title={playlist.name}
-        subTitle={`Playlist • ${playlist.ownerName} • ${playlist.songCount} items`}
-        avatarSrc={apiSongCoverImage(playlist.coverSongId)}
-        onAvatarClicked={async (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const result = await utils.client.musicRegistry.querySongs.query({
-            query: { type: 'playlist', playlistId: playlist.id },
-            limit: 1000,
-          });
-          replaceQueue(result.items.map(it => it.id));
-        }}
-      />
-    </Link>
-  );
-}
 
 export function LibraryPanel({
   className,
@@ -96,7 +38,7 @@ export function LibraryPanel({
         <Search size={18} className="stroke-[1.6] ml-1" />
       </div>
       <div className="px-2 flex flex-col">
-        {category === 'playlists' && <AllSongsPlaylist />}
+        {category === 'playlists' && <AllSongsPlaylistItem />}
         {category === 'playlists' && playlists?.pages
           .flatMap(page => page.items)
           .map(playlist => <PlaylistItem key={playlist.id} playlist={playlist} />)}

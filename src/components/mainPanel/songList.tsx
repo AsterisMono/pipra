@@ -4,7 +4,7 @@ import { isNil } from 'lodash-es';
 import { ListPlus, Play } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { SongItemDisplay } from '~pipra/components/ItemDisplay';
+import { SongItem } from '../musicItem/SongItem';
 import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar';
 import { Button } from '~pipra/components/ui/button';
@@ -80,7 +80,7 @@ function SongTableItem({ song, index }: { song: SongOutput, index: number }) {
         <TableRow onDoubleClick={() => replaceCurrentSong(song.id)} className="group/container">
           <TableCell className="font-medium text-muted-foreground text-center">{index + 1}</TableCell>
           <TableCell>
-            <SongItemDisplay song={song} />
+            <SongItem song={song} />
           </TableCell>
           <TableCell className="text-muted-foreground">{song.album?.title}</TableCell>
           <TableCell className="text-right text-muted-foreground">{formatMmSs(song.length)}</TableCell>
