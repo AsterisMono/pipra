@@ -4,7 +4,6 @@ import { isNil } from 'lodash-es';
 import { ListPlus, Play } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { SongItem } from '../musicItem/SongItem';
 import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar';
 import { Button } from '~pipra/components/ui/button';
@@ -15,6 +14,7 @@ import { apiSongCoverImage } from '~pipra/constants';
 import { trpc } from '~pipra/lib/trpc';
 import { formatMmSs } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
+import { SongItem } from '../musicItem/SongItem';
 
 interface SongListHeaderProps {
   title?: string
