@@ -1,6 +1,6 @@
 import type { SongOutput } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
-import { Play } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar';
+import { Music, Play } from 'lucide-react';
+import { Avatar, AvatarImage } from '~pipra/components/ui/avatar';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { apiSongCoverImage } from '~pipra/constants';
 import { cn } from '~pipra/lib/utils';
@@ -11,7 +11,7 @@ export function ItemDisplay({ className, ref, title, subTitle, avatarSrc, onAvat
   ref?: React.Ref<HTMLDivElement>
   title: string
   subTitle: string
-  avatarSrc: string
+  avatarSrc?: string
   onAvatarClicked?: (e: React.MouseEvent<HTMLElement>) => void
   onClicked?: (e: React.MouseEvent<HTMLElement>) => void
 }) {
@@ -19,7 +19,7 @@ export function ItemDisplay({ className, ref, title, subTitle, avatarSrc, onAvat
     <div className={cn('flex flex-row items-center gap-4 rounded-md select-none min-w-0', className)} onClick={onClicked} ref={ref} {...props}>
       <Avatar className="h-12 w-12 flex-shrink-0 relative cursor-pointer" onClick={onAvatarClicked}>
         <AvatarImage src={avatarSrc} />
-        <AvatarFallback>{title.charAt(0)}</AvatarFallback>
+        <Music className="bg-muted h-full w-full p-[14px]" />
         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/container:opacity-100 flex items-center justify-center">
           <Play className="w-6 h-6 text-white" />
         </div>
