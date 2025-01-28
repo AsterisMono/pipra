@@ -1,7 +1,8 @@
+import type { PrismaPagination } from '~pipra/server/lib/musicRegistry';
 import type { PlaylistId, SongId, UserId } from '~pipra/types/branded';
 import { isNil } from 'lodash-es';
 import { z } from 'zod';
-import { convertPlaylistForOutput, getAllPlaylists, getPlaylist, type PrismaPagination } from '~pipra/server/lib/musicRegistry';
+import { convertPlaylistForOutput, getAllPlaylists, getPlaylist } from '~pipra/server/lib/musicRegistry/playlist';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { isUuid } from '~pipra/types/branded';
