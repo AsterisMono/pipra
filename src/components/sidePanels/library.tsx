@@ -1,4 +1,4 @@
-import { keepPreviousData } from '@tanstack/react-query';
+import { keepPreviousData, skipToken } from '@tanstack/react-query';
 import { useDebounce } from '@uidotdev/usehooks';
 import { isEmpty } from 'lodash-es';
 import { Library, Plus, Search } from 'lucide-react';
@@ -23,10 +23,13 @@ export function LibraryPanel({
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
 
-  const { data: playlistData, isFetching } = trpc.musicRegistry.getInfinitePlaylists.useInfiniteQuery({ queryString: debouncedSearch }, {
-    getNextPageParam: lastPage => lastPage.nextCursor,
-    placeholderData: keepPreviousData,
-  });
+  const { data: playlistData, isFetching } = trpc.musicRegistry.getInfinitePlaylists.useInfiniteQuery(
+    category === 'playlists' ? { queryString: debouncedSearch } : skipToken,
+    {
+      getNextPageParam: lastPage => lastPage.nextCursor,
+      placeholderData: keepPreviousData,
+    },
+  );
 
   return (
     <div className={cn('px-2 pt-2 flex flex-col min-h-0', className)}>
