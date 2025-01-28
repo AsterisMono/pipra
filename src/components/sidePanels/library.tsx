@@ -1,5 +1,5 @@
 import { Library, Plus, Search } from 'lucide-react';
-import { AllSongsPlaylistItem, PlaylistItem } from '~pipra/components/musicItem/PlaylistItem';
+import { PlaylistItem } from '~pipra/components/musicItem/PlaylistItem';
 import { BadgeButton } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
 import { trpc } from '~pipra/lib/trpc';
@@ -14,7 +14,7 @@ export function LibraryPanel({
   const category = usePipraGlobalState(state => state.leftPanelCategory);
   const setCategory = usePipraGlobalState(state => state.setLeftPanelCategory);
 
-  const { data: playlists } = trpc.musicRegistry.getManyPlaylists.useInfiniteQuery({}, {
+  const { data: playlistData } = trpc.musicRegistry.getManyPlaylists.useInfiniteQuery({}, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
 
@@ -38,8 +38,8 @@ export function LibraryPanel({
         <Search size={18} className="stroke-[1.6] ml-1" />
       </div>
       <div className="px-2 flex flex-col">
-        {category === 'playlists' && <AllSongsPlaylistItem />}
-        {category === 'playlists' && playlists?.pages
+        {category === 'playlists' && <PlaylistItem playlist="allSongs" />}
+        {category === 'playlists' && playlistData?.pages
           .flatMap(page => page.items)
           .map(playlist => <PlaylistItem key={playlist.id} playlist={playlist} />)}
       </div>
