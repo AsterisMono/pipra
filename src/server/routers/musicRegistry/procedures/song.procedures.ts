@@ -1,12 +1,10 @@
 import type { Prisma } from '@prisma/client';
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
-import { TRPCError } from '@trpc/server';
-import { isNil } from 'lodash-es';
 import { z } from 'zod';
 import { getSongsByPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
 import { SongOutputSchema } from '~pipra/server/lib/musicRegistry/song/song.schema';
-import { getAllSongs } from '~pipra/server/lib/musicRegistry/song/song.service';
+import { getAllSongs, getSong } from '~pipra/server/lib/musicRegistry/song/song.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { type AlbumId, type ArtistId, isUuid, type PlaylistId, type SongId } from '~pipra/types/branded';
@@ -15,14 +13,9 @@ export const getSongProcedure = protectedProcedure
   .input(z.object({
     id: z.custom<SongId>(isUuid),
   }))
-  .output(SongOutputSchema)
+  .output(SongOutputSchema.nullable())
   .query(async ({ input }) => {
-    const { id } = input;
-    const result = await prisma.song.findUnique({ where: { id }, include: { artists: true, album: true } }).then(song => SongOutputSchema.parse(song));
-    if (isNil(result)) {
-      throw new TRPCError({ code: 'NOT_FOUND', message: 'Song not found' });
-    }
-    return result;
+    return getSong(input.id);
   });
 
 export const queryInfiniteSongsArgSchema = z.discriminatedUnion('type', [
