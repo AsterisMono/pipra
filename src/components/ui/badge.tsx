@@ -43,8 +43,9 @@ export interface BadgeProps
   VariantProps<typeof badgeVariants> { }
 
 export interface BadgeButtonProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-  VariantProps<typeof badgeButtonVariants> { }
+  extends React.HTMLAttributes<HTMLDivElement> {
+  selected: boolean
+}
 
 function Badge({ className, variant, ...props }: BadgeProps) {
   return (
@@ -52,9 +53,9 @@ function Badge({ className, variant, ...props }: BadgeProps) {
   );
 }
 
-function BadgeButton({ className, variant, ...props }: BadgeButtonProps) {
+function BadgeButton({ className, selected, ...props }: BadgeButtonProps) {
   return (
-    <div className={cn(badgeButtonVariants({ variant }), className)} {...props} />
+    <div className={cn(badgeButtonVariants({ variant: selected ? 'selected' : 'default' }), className)} {...props} />
   );
 }
 

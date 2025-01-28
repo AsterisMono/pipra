@@ -126,7 +126,6 @@ export function infiniteQueryProcedure<
     .output(z.object({
       items: z.array(outputItemSchema),
       totalCount: z.number(),
-      totalLength: z.number(),
       nextCursor: z.custom<IdBrandType>(customNullable(isUuid)).nullable(),
     }))
     .query(async ({ input }) => {
@@ -141,9 +140,6 @@ export function infiniteQueryProcedure<
         = await (prismaEntity as any).findMany(findManyArgs);
       const items: z.infer<OutputItemSchema>[] = result.map(item => outputItemSchema.parse(item));
       const aggregateArgs = {
-        _sum: {
-          length: true,
-        },
         _count: {
           id: true,
         },
@@ -162,7 +158,6 @@ export function infiniteQueryProcedure<
         items,
         nextCursor,
         totalCount: total._count.id,
-        totalLength: total._sum.length ?? 0,
       } as any;
     });
 }

@@ -1,64 +1,91 @@
 import type { PlaylistId, SongId, UserId } from '~pipra/types/branded';
 import { isNil } from 'lodash-es';
 import { z } from 'zod';
+import { convertPlaylistForOutput, getAllPlaylists, getPlaylist, type PrismaPagination } from '~pipra/server/lib/musicRegistry';
 import prisma from '~pipra/server/lib/prisma';
-import { infiniteQueryProcedure, protectedProcedure } from '~pipra/server/lib/trpc';
+import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { isUuid } from '~pipra/types/branded';
-import { PlaylistCreateInputSchema, PlaylistSchema } from '~pipraPrisma/generated/zod';
 
-const ManyPlaylistOutputSchema = z.object({
+export const PlaylistOutputSchema = z.object({
   id: z.custom<PlaylistId>(isUuid),
   name: z.string(),
   ownerId: z.custom<UserId>(isUuid),
+  ownerName: z.string(),
+  coverSongId: z.custom<SongId>(isUuid),
+  songCount: z.number(),
 });
 
-const PlaylistOutputSchema = PlaylistSchema.extend({
-  id: z.custom<PlaylistId>(isUuid),
+export type PlaylistOutput = z.infer<typeof PlaylistOutputSchema>;
+
+export const getManyPlaylists = protectedProcedure.input(z.object({
+  limit: z.number().min(1).max(1000).default(10),
+  cursor: z.custom<PlaylistId>(isUuid).optional(),
+})).output(z.object({
+  items: z.array(PlaylistOutputSchema),
+  totalCount: z.number(),
+  nextCursor: z.custom<PlaylistId>(isUuid).optional(),
+})).query(async ({ input }) => {
+  const pagination: PrismaPagination<PlaylistId> = input;
+  const items = await getAllPlaylists(pagination);
+  const totalCount = await prisma.playlist.count();
+
+  let nextCursor: PlaylistId | undefined;
+  if (items.length > pagination.limit) {
+    const nextItem = items.pop();
+    nextCursor = nextItem!.id;
+  }
+  return {
+    items,
+    nextCursor,
+    totalCount,
+  };
 });
 
-export const getManyPlaylists = infiniteQueryProcedure('playlist', ManyPlaylistOutputSchema);
-
-export const getPlaylist = protectedProcedure
+export const getPlaylistProcedure = protectedProcedure
   .input(z.object({
     id: z.custom<PlaylistId>(isUuid),
   }))
   .output(PlaylistOutputSchema.nullable())
   .query(async ({ input }) => {
-    const { id } = input;
-    const result = await prisma.playlist.findUnique({
-      where: { id },
-    });
-    return isNil(result)
-      ? null
-      : {
-          ...result,
-          id: result.id as PlaylistId,
-        };
+    return getPlaylist(input.id);
   });
 
-export const createPlaylist = protectedProcedure
-  .input(PlaylistCreateInputSchema)
+export const createPlaylistProcedure = protectedProcedure
+  .input(z.object({
+    name: z.string(),
+    description: z.string(),
+  }))
   .output(PlaylistOutputSchema)
-  .mutation(async ({ input }) => {
-    const result = await prisma.playlist.create({ data: input });
-    return {
-      ...result,
-      id: result.id as PlaylistId,
-    };
+  .mutation(async ({ input, ctx }) => {
+    const { name, description } = input;
+    const result = await prisma.playlist.create({
+      data: {
+        name,
+        description,
+        owner: {
+          connect: { id: ctx.session.user.id },
+        },
+      },
+      include: {
+        songs: true,
+        owner: true,
+      },
+    });
+    return convertPlaylistForOutput(result);
   });
 
-export const deletePlaylist = protectedProcedure
+export const deletePlaylistProcedure = protectedProcedure
   .input(z.custom<PlaylistId>(isUuid))
   .output(PlaylistOutputSchema)
   .mutation(async ({ input }) => {
-    const result = await prisma.playlist.delete({ where: { id: input } });
-    return {
-      ...result,
-      id: result.id as PlaylistId,
-    };
+    const result = await prisma.playlist.delete({
+      where: { id: input },
+      include: { songs: true, owner: true },
+    });
+    return convertPlaylistForOutput(result);
   });
 
-export const addSongsToPlaylist = protectedProcedure
+export const addSongsToPlaylistProcedure = protectedProcedure
   .input(z.object({
     playlistId: z.custom<PlaylistId>(isUuid),
     songs: z.array(z.custom<SongId>(isUuid)),
@@ -77,12 +104,12 @@ export const addSongsToPlaylist = protectedProcedure
     await prisma.playlistSong.createMany({
       data: songs.map((songId, index) => ({ songId, playlistId, positionInPlaylist: currentMaxPosition + index })),
     });
-    const result = await prisma.playlist.findUnique({ where: { id: playlistId } });
+    const result = await prisma.playlist.findUnique({
+      where: { id: playlistId },
+      include: { songs: true, owner: true },
+    });
     if (isNil(result)) {
       throw new Error('Playlist not found');
     }
-    return {
-      ...result,
-      id: result.id as PlaylistId,
-    };
+    return convertPlaylistForOutput(result);
   });

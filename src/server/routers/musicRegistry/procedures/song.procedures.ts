@@ -56,7 +56,7 @@ export type querySongsArg = z.infer<typeof querySongsArgSchema>;
 export const querySongs = protectedProcedure
   .input(z.object({
     query: querySongsArgSchema,
-    limit: z.number().min(1).max(1000).default(10),
+    limit: z.number().min(0).max(1000).default(10),
     cursor: z.custom<SongId>(isUuid).optional(),
   }))
   .output(z.object({
