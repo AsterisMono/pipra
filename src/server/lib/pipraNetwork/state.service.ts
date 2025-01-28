@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import { logger } from '~pipra/server/lib/logger';
 import { getActiveClientById, getActiveClientsByUser } from '~pipra/server/lib/pipraNetwork/clientManager.service';
-import { sendEvent } from '~pipra/server/lib/pipraNetwork/event/event.service';
+import { sendEvent } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.service';
 
 export const ServerPlaybackStateSchema = z.object({
   timestamp: z.number(),

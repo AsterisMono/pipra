@@ -1,8 +1,6 @@
 import type { SubscriptionProcedure } from '@trpc/server/unstable-core-do-not-import';
-import type {
-  EventTopic,
-} from '~pipra/server/lib/pipraNetwork/event/event.service';
-import type { EventData } from '~pipra/server/lib/pipraNetwork/event/event.schema';
+import type { EventTopic } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.schema';
+import type { EventData } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.schema';
 import { z } from 'zod';
 import { PipraClientSignatureSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
@@ -12,7 +10,7 @@ import {
 } from '~pipra/server/lib/pipraNetwork/clientManager.service';
 import {
   subscribe,
-} from '~pipra/server/lib/pipraNetwork/event/event.service';
+} from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.service';
 import { deleteServerPlaybackState, getServerPlaybackState, ServerPlaybackStateSchema, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state.service';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 

@@ -5,7 +5,7 @@ import { groupBy, isNil, max } from 'lodash-es';
 import { UNKNOWN_ARTIST_NAME } from '~pipra/constants';
 import { allProviders } from '~pipra/server/lib/musicRegistry';
 import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager/cacheManager.service';
-import { sendEvent } from '~pipra/server/lib/pipraNetwork/event/event.service';
+import { sendEvent } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.service';
 import prisma from '~pipra/server/lib/prisma';
 import { generateUUIDFromString } from '~pipra/server/utils/uuidHash';
 
