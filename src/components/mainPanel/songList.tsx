@@ -1,5 +1,5 @@
-import type { queryInfiniteSongsArg } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
+import type { queryInfiniteSongsArg } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 import { skipToken } from '@tanstack/react-query';
 import { isNil } from 'lodash-es';
 import { ListPlus, Play } from 'lucide-react';

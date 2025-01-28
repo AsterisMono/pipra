@@ -1,6 +1,5 @@
 import type { SubscriptionProcedure } from '@trpc/server/unstable-core-do-not-import';
-import type { EventTopic } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.schema';
-import type { EventData } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.schema';
+import type { EventData, EventTopic } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.schema';
 import { z } from 'zod';
 import { PipraClientSignatureSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
