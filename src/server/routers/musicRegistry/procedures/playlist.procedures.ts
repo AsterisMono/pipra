@@ -1,9 +1,8 @@
 import type { PlaylistId, SongId } from '~pipra/types/branded';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
-import { isNil } from 'lodash-es';
 import { z } from 'zod';
-import { convertPlaylistForOutput, PlaylistOutputSchema } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
-import { createPlaylist, getAllPlaylists, getPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
+import { PlaylistOutputSchema } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
+import { addSongsToPlaylist, createPlaylist, deletePlaylist, getAllPlaylists, getPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { isUuid } from '~pipra/types/branded';
@@ -56,11 +55,7 @@ export const deletePlaylistProcedure = protectedProcedure
   .input(z.custom<PlaylistId>(isUuid))
   .output(PlaylistOutputSchema)
   .mutation(async ({ input }) => {
-    const result = await prisma.playlist.delete({
-      where: { id: input },
-      include: { songs: true, owner: true },
-    });
-    return convertPlaylistForOutput(result);
+    return deletePlaylist(input);
   });
 
 export const addSongsToPlaylistProcedure = protectedProcedure
@@ -71,23 +66,5 @@ export const addSongsToPlaylistProcedure = protectedProcedure
   .output(PlaylistOutputSchema)
   .mutation(async ({ input }) => {
     const { songs, playlistId } = input;
-    const currentMaxPosition = (await prisma.playlistSong.aggregate({
-      _max: {
-        positionInPlaylist: true,
-      },
-      where: {
-        playlistId: input.playlistId,
-      },
-    }))._max.positionInPlaylist ?? 0;
-    await prisma.playlistSong.createMany({
-      data: songs.map((songId, index) => ({ songId, playlistId, positionInPlaylist: currentMaxPosition + index })),
-    });
-    const result = await prisma.playlist.findUnique({
-      where: { id: playlistId },
-      include: { songs: true, owner: true },
-    });
-    if (isNil(result)) {
-      throw new Error('Playlist not found');
-    }
-    return convertPlaylistForOutput(result);
+    return addSongsToPlaylist(playlistId, songs);
   });

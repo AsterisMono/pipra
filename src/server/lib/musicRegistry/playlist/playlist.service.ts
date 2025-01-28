@@ -61,3 +61,18 @@ export async function deletePlaylist(id: PlaylistId): Promise<PlaylistOutput> {
   });
   return convertPlaylistForOutput(deleted);
 }
+
+export async function addSongsToPlaylist(playlistId: PlaylistId, songs: SongId[]): Promise<PlaylistOutput> {
+  const currentMaxPosition = (await prisma.playlistSong.aggregate({
+    _max: {
+      positionInPlaylist: true,
+    },
+    where: {
+      playlistId,
+    },
+  }))._max.positionInPlaylist ?? 0;
+  await prisma.playlistSong.createMany({
+    data: songs.map((songId, index) => ({ songId, playlistId, positionInPlaylist: currentMaxPosition + index })),
+  });
+  return (await getPlaylist(playlistId))!;
+}
