@@ -53,3 +53,8 @@ export function convertSongForOutput(
       : null,
   };
 }
+
+export const songInclude = {
+  artists: true,
+  album: true,
+} as const satisfies Prisma.Args<typeof prisma.song, 'findFirst'>['include'];

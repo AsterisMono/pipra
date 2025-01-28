@@ -3,7 +3,7 @@ import type { PrismaPagination } from '~pipra/types/utilTypes';
 import { isNil } from 'lodash-es';
 import { z } from 'zod';
 import { convertPlaylistForOutput, PlaylistOutputSchema } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
-import { getAllPlaylists, getPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
+import { createPlaylist, getAllPlaylists, getPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { isUuid } from '~pipra/types/branded';
@@ -49,20 +49,7 @@ export const createPlaylistProcedure = protectedProcedure
   .output(PlaylistOutputSchema)
   .mutation(async ({ input, ctx }) => {
     const { name, description } = input;
-    const result = await prisma.playlist.create({
-      data: {
-        name,
-        description,
-        owner: {
-          connect: { id: ctx.session.user.id },
-        },
-      },
-      include: {
-        songs: true,
-        owner: true,
-      },
-    });
-    return convertPlaylistForOutput(result);
+    return createPlaylist(name, description, ctx.session.user.id);
   });
 
 export const deletePlaylistProcedure = protectedProcedure

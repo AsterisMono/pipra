@@ -26,3 +26,8 @@ export function convertPlaylistForOutput(
     songCount: playlist.songs.length,
   };
 }
+
+export const playlistInclude = {
+  songs: true,
+  owner: true,
+} as const satisfies Prisma.Args<typeof prisma.playlist, 'findFirst'>['include'];
