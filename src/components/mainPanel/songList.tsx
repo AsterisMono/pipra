@@ -43,7 +43,9 @@ function SongListHeader({ type, title, coverImageSrc, totalCount, totalLength, a
           )
         : <Skeleton className="h-48 w-48 rounded-sm" />}
       <div className="flex flex-col justify-end gap-2 mb-2">
-        {type !== 'all' && <div className="text-sm tracking-wider text-muted-foreground">{type.at(0)?.toUpperCase() + type.slice(1)}</div>}
+        {loaded
+          ? (type !== 'all' && <div className="text-sm tracking-wider text-muted-foreground">{type.at(0)?.toUpperCase() + type.slice(1)}</div>)
+          : <Skeleton className="h-4 w-16 mb-1" />}
         {loaded ? (<div className="text-6xl font-bold">{title}</div>) : <Skeleton className="h-12 w-72 mb-2" />}
         <div className="flex flex-row gap-2 items-center mt-1">
           {loaded
