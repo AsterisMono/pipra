@@ -1,4 +1,4 @@
-import type { PlaylistOutput } from '~pipra/server/routers/musicRegistry/procedures/playlist.procedures';
+import type { PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
 import { skipToken } from '@tanstack/react-query';
 import { isNil } from 'lodash-es';
 import Link from 'next/link';

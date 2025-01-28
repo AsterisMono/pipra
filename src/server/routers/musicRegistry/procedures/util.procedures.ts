@@ -1,4 +1,4 @@
-import { syncRegistry } from '~pipra/server/lib/musicRegistry/registryOperations';
+import { syncRegistry } from '~pipra/server/lib/musicRegistry/registryOperations.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 

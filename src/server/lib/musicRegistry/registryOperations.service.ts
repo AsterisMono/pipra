@@ -4,8 +4,8 @@ import type { ClientId, ProviderClassId, ProviderId, ProviderToken, SongId, Uuid
 import { groupBy, isNil, max } from 'lodash-es';
 import { UNKNOWN_ARTIST_NAME } from '~pipra/constants';
 import { allProviders } from '~pipra/server/lib/musicRegistry';
-import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
-import { sendEvent } from '~pipra/server/lib/pipraNetwork/eventChannel';
+import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cache/cache.service';
+import { sendEvent } from '~pipra/server/lib/pipraNetwork/event/event.service';
 import prisma from '~pipra/server/lib/prisma';
 import { generateUUIDFromString } from '~pipra/server/utils/uuidHash';
 

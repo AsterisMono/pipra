@@ -1,7 +1,8 @@
+import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import type { SongId } from '~pipra/types/branded';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
+import { convertSongForOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import prisma from '~pipra/server/lib/prisma';
-import { type SongOutput, SongOutputSchema } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 
 export async function getAllSongs(prismaPagniation: PrismaPagination<SongId>): Promise<SongOutput[]> {
   const { limit, cursor } = prismaPagniation;
@@ -16,5 +17,16 @@ export async function getAllSongs(prismaPagniation: PrismaPagination<SongId>): P
       createdAt: 'desc',
     },
   });
-  return songs.map(it => SongOutputSchema.parse(it));
+  return songs.map(convertSongForOutput);
 };
+
+export async function getSong(id: SongId): Promise<SongOutput | null> {
+  const song = await prisma.song.findUnique({
+    where: { id },
+    include: {
+      artists: true,
+      album: true,
+    },
+  });
+  return song ? convertSongForOutput(song) : null;
+}

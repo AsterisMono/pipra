@@ -1,6 +1,6 @@
 import type { Prisma, Role } from '@prisma/client';
 import type { CreateNextContextOptions, NextApiRequest } from '@trpc/server/adapters/next';
-import type { PipraClient } from '~pipra/server/lib/pipraNetwork/clientManager';
+import type { PipraClient } from '~pipra/server/lib/pipraNetwork/clientManager.service';
 import {
   type inferProcedureBuilderResolverOptions,
   initTRPC,
@@ -9,7 +9,7 @@ import {
 import { isNil } from 'lodash-es';
 import { z } from 'zod';
 import { CLIENT_ID_HEADER } from '~pipra/constants';
-import { getActiveClientById } from '~pipra/server/lib/pipraNetwork/clientManager';
+import { getActiveClientById } from '~pipra/server/lib/pipraNetwork/clientManager.service';
 import prisma from '~pipra/server/lib/prisma';
 import { type ClientId, customNullable, isUuid, type UserId, type Uuid } from '~pipra/types/branded';
 

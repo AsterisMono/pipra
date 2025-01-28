@@ -1,19 +1,19 @@
 import type { SubscriptionProcedure } from '@trpc/server/unstable-core-do-not-import';
 import type {
   EventTopic,
-} from '~pipra/server/lib/pipraNetwork/eventChannel';
-import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
+} from '~pipra/server/lib/pipraNetwork/event/event.service';
+import type { EventData } from '~pipra/server/lib/pipraNetwork/event/event.schema';
 import { z } from 'zod';
 import { PipraClientSignatureSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
   getActiveClientsByUser,
   onClientConnect,
   onClientDisconnect,
-} from '~pipra/server/lib/pipraNetwork/clientManager';
+} from '~pipra/server/lib/pipraNetwork/clientManager.service';
 import {
   subscribe,
-} from '~pipra/server/lib/pipraNetwork/eventChannel';
-import { deleteServerPlaybackState, getServerPlaybackState, ServerPlaybackStateSchema, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
+} from '~pipra/server/lib/pipraNetwork/event/event.service';
+import { deleteServerPlaybackState, getServerPlaybackState, ServerPlaybackStateSchema, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state.service';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 
 export function mkEventChannelProcedure<T extends EventTopic>(

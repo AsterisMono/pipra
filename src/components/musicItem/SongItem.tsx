@@ -1,4 +1,4 @@
-import type { SongOutput } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
+import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import { MusicItem } from '~pipra/components/musicItem';
 import { apiSongCoverImage } from '~pipra/constants';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';

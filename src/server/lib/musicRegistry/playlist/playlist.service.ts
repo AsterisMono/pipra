@@ -1,9 +1,8 @@
-import type { Prisma } from '@prisma/client';
-import type { PlaylistOutput } from '~pipra/server/routers/musicRegistry/procedures/playlist.procedures';
-import type { PlaylistId, SongId, UserId } from '~pipra/types/branded';
+import type { PlaylistId, SongId } from '~pipra/types/branded';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
 import prisma from '~pipra/server/lib/prisma';
-import { type SongOutput, SongOutputSchema } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
+import { type SongOutput, SongOutputSchema } from '../song/song.schema';
+import { convertPlaylistForOutput, type PlaylistOutput } from './playlist.schema';
 
 export async function getSongsByPlaylist(playlistId: PlaylistId, prismaPagniation: PrismaPagination<SongId>): Promise<SongOutput[]> {
   const { limit, cursor } = prismaPagniation;
@@ -19,19 +18,6 @@ export async function getSongsByPlaylist(playlistId: PlaylistId, prismaPagniatio
     orderBy: { positionInPlaylist: 'asc' },
   });
   return playlistSongs.map(it => SongOutputSchema.parse(it.song));
-}
-
-export function convertPlaylistForOutput(
-  playlist: NonNullable<Prisma.Result<typeof prisma.playlist, { include: { owner: true, songs: true } }, 'findFirst'>>,
-): PlaylistOutput {
-  return {
-    id: playlist.id as PlaylistId,
-    name: playlist.name,
-    ownerId: playlist.owner.id as UserId,
-    ownerName: playlist.owner.displayName,
-    coverSongId: playlist.songs[0].songId as SongId,
-    songCount: playlist.songs.length,
-  };
 }
 
 // TODO: Extract

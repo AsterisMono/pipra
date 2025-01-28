@@ -1,4 +1,4 @@
-import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
+import type { EventData } from '~pipra/server/lib/pipraNetwork/event/event.schema';
 import type { ClientId } from '~pipra/types/branded';
 import EventEmitter, { on } from 'node:events';
 import { isNil } from 'lodash-es';

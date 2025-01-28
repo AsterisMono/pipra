@@ -1,36 +1,15 @@
 import type { Prisma } from '@prisma/client';
+import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
 import { TRPCError } from '@trpc/server';
 import { isNil } from 'lodash-es';
 import { z } from 'zod';
-import { getSongsByPlaylist } from '~pipra/server/lib/musicRegistry/playlist';
-import { getAllSongs } from '~pipra/server/lib/musicRegistry/song';
+import { getSongsByPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
+import { SongOutputSchema } from '~pipra/server/lib/musicRegistry/song/song.schema';
+import { getAllSongs } from '~pipra/server/lib/musicRegistry/song/song.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
-import { type AlbumId, type ArtistId, isString, isUuid, type PlaylistId, type ProviderId, type ProviderToken, type SongId } from '~pipra/types/branded';
-
-export const SongOutputSchema = z.object({
-  id: z.custom<SongId>(isUuid),
-  title: z.string(),
-  length: z.number(),
-  coverImagePath: z.string().nullable(),
-  sourceUrl: z.string().nullable(),
-  providerId: z.custom<ProviderId>(isUuid),
-  providerToken: z.custom<ProviderToken>(isString),
-  artists: z.array(z.object({
-    id: z.custom<ArtistId>(isUuid),
-    name: z.string(),
-    avatarPath: z.string().nullable(),
-  })),
-  album: z.object({
-    id: z.custom<AlbumId>(isUuid),
-    title: z.string(),
-    coverImagePath: z.string().nullable(),
-  }).nullable(),
-  position: z.number().optional(),
-});
-
-export type SongOutput = z.infer<typeof SongOutputSchema>;
+import { type AlbumId, type ArtistId, isUuid, type PlaylistId, type SongId } from '~pipra/types/branded';
 
 export const getSongProcedure = protectedProcedure
   .input(z.object({

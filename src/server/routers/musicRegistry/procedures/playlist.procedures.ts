@@ -1,22 +1,12 @@
-import type { PlaylistId, SongId, UserId } from '~pipra/types/branded';
+import type { PlaylistId, SongId } from '~pipra/types/branded';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
 import { isNil } from 'lodash-es';
 import { z } from 'zod';
-import { convertPlaylistForOutput, getAllPlaylists, getPlaylist } from '~pipra/server/lib/musicRegistry/playlist';
+import { convertPlaylistForOutput, PlaylistOutputSchema } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
+import { getAllPlaylists, getPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { isUuid } from '~pipra/types/branded';
-
-export const PlaylistOutputSchema = z.object({
-  id: z.custom<PlaylistId>(isUuid),
-  name: z.string(),
-  ownerId: z.custom<UserId>(isUuid),
-  ownerName: z.string(),
-  coverSongId: z.custom<SongId>(isUuid),
-  songCount: z.number(),
-});
-
-export type PlaylistOutput = z.infer<typeof PlaylistOutputSchema>;
 
 export const getInfinitePlaylistsProcedure = protectedProcedure.input(z.object({
   limit: z.number().min(1).max(1000).default(10),

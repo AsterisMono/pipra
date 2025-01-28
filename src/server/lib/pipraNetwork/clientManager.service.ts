@@ -2,8 +2,8 @@ import type { ClientId, UserId } from '~pipra/types/branded';
 import { isNil, sortBy } from 'lodash-es';
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants';
 import { logger } from '~pipra/server/lib/logger';
-import { closeEventChannel } from '~pipra/server/lib/pipraNetwork/eventChannel';
-import { getServerPlaybackState, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
+import { closeEventChannel } from '~pipra/server/lib/pipraNetwork/event/event.service';
+import { getServerPlaybackState, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state.service';
 
 /**
  * Should be serializable.
