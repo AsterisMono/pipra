@@ -1,7 +1,7 @@
 import type { PlaylistId, SongId } from '~pipra/types/branded';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
 import prisma from '~pipra/server/lib/prisma';
-import { type SongOutput, SongOutputSchema } from '../song/song.schema';
+import { convertSongForOutput, type SongOutput } from '../song/song.schema';
 import { convertPlaylistForOutput, type PlaylistOutput } from './playlist.schema';
 
 export async function getSongsByPlaylist(playlistId: PlaylistId, prismaPagniation: PrismaPagination<SongId>): Promise<SongOutput[]> {
@@ -17,7 +17,7 @@ export async function getSongsByPlaylist(playlistId: PlaylistId, prismaPagniatio
     where: { playlistId },
     orderBy: { positionInPlaylist: 'asc' },
   });
-  return playlistSongs.map(it => SongOutputSchema.parse(it.song));
+  return playlistSongs.map(it => convertSongForOutput(it.song));
 }
 
 // TODO: Extract
