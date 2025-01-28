@@ -103,7 +103,7 @@ export function Queue({
   const scrollToTop = useCallback(() => headerRef.current?.scrollIntoView(), [headerRef]);
 
   return (
-    <div className={cn('px-2 py-2 flex flex-col min-h-0', className)} ref={headerRef}>
+    <div className={cn('px-2 pt-2 flex flex-col min-h-0', className)} ref={headerRef}>
       <div className="h-12 px-2 flex flex-row items-center justify-between text-lg font-semibold flex-shrink-0">
         Queue
         <Button variant="ghost" size="icon" onClick={toggleRightPanel}>
