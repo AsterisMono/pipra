@@ -61,16 +61,12 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
           }}
         >
           <NavBar className="col-span-full" />
-          <ScrollArea className="bg-[#121212] rounded-lg col-start-1 col-span-1 xl:w-[420px] lg:w-[280px]">
-            <LibraryPanel />
-          </ScrollArea>
+          <LibraryPanel className="bg-[#121212] rounded-lg col-start-1 col-span-1 xl:w-[420px] lg:w-[280px]" />
           <ScrollArea className="bg-[#121212] rounded-lg col-start-2">
             <Component {...pageProps} />
           </ScrollArea>
           {isRightPanelOpen && (
-            <ScrollArea className="bg-[#121212] rounded-lg col-start-3 col-span-1 xl:w-[420px] lg:w-[280px]">
-              <Queue />
-            </ScrollArea>
+            <Queue className="bg-[#121212] rounded-lg col-start-3 col-span-1 xl:w-[420px] lg:w-[280px]" />
           )}
           <MediaControlBar className="col-span-full" />
         </div>

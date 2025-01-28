@@ -10,6 +10,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import {
+  restrictToFirstScrollableAncestor,
   restrictToVerticalAxis,
 } from '@dnd-kit/modifiers';
 import {
@@ -25,6 +26,7 @@ import { MusicItemSkeletion } from '~pipra/components/musicItem';
 import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
+import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
@@ -57,7 +59,7 @@ export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: S
         <ContextMenu>
           <ContextMenuTrigger asChild>
             <div
-              className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container"
+              className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container relative"
               style={style}
               onDoubleClick={() => {
                 jump(index);
@@ -101,32 +103,32 @@ export function Queue({
   const scrollToTop = useCallback(() => headerRef.current?.scrollIntoView(), [headerRef]);
 
   return (
-    <div className={cn('px-2 py-2 flex flex-col', className)} ref={headerRef}>
-      <div className="h-12 px-2 flex flex-row items-center justify-between text-lg font-semibold">
+    <div className={cn('px-2 py-2 flex flex-col min-h-0', className)} ref={headerRef}>
+      <div className="h-12 px-2 flex flex-row items-center justify-between text-lg font-semibold flex-shrink-0">
         Queue
         <Button variant="ghost" size="icon" onClick={toggleRightPanel}>
           <X />
         </Button>
       </div>
       {playState !== 'stopped' && (
-        <>
+        <div className="flex-shrink-0">
           <div className="mt-6 mb-2 font-semibold px-2">
             Now Playing
           </div>
           <QueueItem songId={queue[queueIndex].songId} index={queueIndex} renderKey={queue[queueIndex].renderKey} />
-        </>
+        </div>
       )}
-      <div className="mt-4 mb-2 px-2 flex flex-row justify-between items-center">
+      <div className="mt-4 mb-2 px-2 flex flex-row justify-between items-center flex-shrink-0">
         <div className="font-semibold">Next Up</div>
         {/* pb-0.5: Add bottom padding to align baseline. */}
         {/* As UI designers we should trust our own very eyes instead of relying on numbers */}
         <Button variant="solidLink" className="text-muted-foreground p-0 pb-0.5 pr-2" onClick={clearUnplayed}>Clear Queue</Button>
       </div>
-      <div className="flex flex-col">
+      <ScrollArea className="flex flex-col flex-1">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
-          modifiers={[restrictToVerticalAxis]}
+          modifiers={[restrictToVerticalAxis, restrictToFirstScrollableAncestor]}
           onDragEnd={({ active, over }) => {
             if (!over || active.id === over.id)
               return;
@@ -144,7 +146,7 @@ export function Queue({
             )).slice(playState === 'stopped' ? queueIndex : queueIndex + 1)}
           </SortableContext>
         </DndContext>
-      </div>
+      </ScrollArea>
     </div>
   );
 }
