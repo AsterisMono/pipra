@@ -25,7 +25,7 @@ export const queryInfiniteSongsArgSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('all') }),
 ]);
 
-export type queryInfiniteSongsArg = z.infer<typeof queryInfiniteSongsArgSchema>;
+export type QueryInfiniteSongsArg = z.infer<typeof queryInfiniteSongsArgSchema>;
 
 export const queryInfiniteSongsProcedure = protectedProcedure
   .input(z.object({

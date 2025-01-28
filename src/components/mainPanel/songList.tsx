@@ -1,5 +1,5 @@
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
-import type { queryInfiniteSongsArg } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
+import type { QueryInfiniteSongsArg } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 import { skipToken } from '@tanstack/react-query';
 import { isNil } from 'lodash-es';
 import { ListPlus, Play } from 'lucide-react';
@@ -18,14 +18,17 @@ import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { SongItem } from '../musicItem/SongItem';
 
 interface SongListHeaderProps {
+  type: 'playlist' | 'album' | 'all' | 'artist'
   title?: string
   coverImageSrc?: string
   totalCount?: number
   totalLength?: number
+  authorAvatarSrc?: string
+  authorName?: string
   allAction: (action: 'replaceCurrentSong' | 'appendToQueue') => void
 }
 
-function SongListHeader({ title, coverImageSrc, totalCount, totalLength, allAction }: SongListHeaderProps) {
+function SongListHeader({ type, title, coverImageSrc, totalCount, totalLength, authorAvatarSrc, authorName, allAction }: SongListHeaderProps) {
   const loaded = !isNil(title) && !isNil(coverImageSrc) && !isNil(totalCount) && !isNil(totalLength);
   return (
     <div className="flex flex-row gap-4 px-6 pt-6 pb-4">
@@ -40,8 +43,9 @@ function SongListHeader({ title, coverImageSrc, totalCount, totalLength, allActi
           )
         : <Skeleton className="h-48 w-48 rounded-sm" />}
       <div className="flex flex-col justify-end gap-2 mb-2">
+        {type !== 'all' && <div className="text-sm tracking-wider text-muted-foreground">{type.at(0)?.toUpperCase() + type.slice(1)}</div>}
         {loaded ? (<div className="text-6xl font-bold">{title}</div>) : <Skeleton className="h-12 w-72 mb-2" />}
-        <div className="flex flex-row gap-2 items-center">
+        <div className="flex flex-row gap-2 items-center mt-1">
           {loaded
             ? (
                 <Button variant="default" className="rounded-full w-10 h-10" onClick={() => allAction('replaceCurrentSong')}>
@@ -57,14 +61,26 @@ function SongListHeader({ title, coverImageSrc, totalCount, totalLength, allActi
               )
             : <Skeleton className="w-10 h-10 rounded-full" />}
           {loaded
+            ? authorName && (
+              <Avatar className="h-6 w-6 rounded-full">
+                <AvatarImage src={authorAvatarSrc} />
+                <AvatarFallback className="text-xs">{authorName?.charAt(0)}</AvatarFallback>
+              </Avatar>
+            )
+            : <Skeleton className="h-6 w-6 rounded-full" />}
+          {loaded
             ? (
-                <div className="text-sm text-muted-foreground tracking-wide">
+                <span className="text-sm text-muted-foreground tracking-wide">
+                  {authorName && (
+                    <span className="font-semibold text-foreground">
+                      {authorName}
+                    </span>
+                  )}
+                  {authorName && ` • `}
                   {totalCount}
-                  {' '}
-                  Items •
-                  {' '}
+                  {' items • '}
                   {formatMmSs(totalLength)}
-                </div>
+                </span>
               )
             : <Skeleton className="w-32 h-4" />}
         </div>
@@ -123,13 +139,9 @@ function SongListCaptionFooter({ title, totalCount, totalLength }: Pick<SongList
     ? (
         <TableCaption className="tracking-wider">
           {title}
-          {' '}
-          •
-          {' '}
+          {' • '}
           {totalCount}
-          {' '}
-          Items •
-          {' '}
+          {' items • '}
           {formatMmSs(totalLength)}
         </TableCaption>
       )
@@ -141,12 +153,11 @@ function SongListCaptionFooter({ title, totalCount, totalLength }: Pick<SongList
 }
 
 export function SongList(props: {
-  query: queryInfiniteSongsArg
+  query: QueryInfiniteSongsArg
 }) {
   const { query } = props;
   const { data, fetchNextPage, hasNextPage } = trpc.musicRegistry.queryInfiniteSongs.useInfiniteQuery({
     query,
-    limit: 10,
   }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
@@ -179,6 +190,7 @@ export function SongList(props: {
   }, [utils.musicRegistry.queryInfiniteSongs, replaceQueue, appendMany, query]);
 
   const headerFooterProps = {
+    type: query.type,
     title: {
       all: 'All Songs',
       playlist: playlist?.name,
@@ -188,8 +200,9 @@ export function SongList(props: {
     coverImageSrc: data ? apiSongCoverImage(data?.pages[0]?.items[0].id) : undefined,
     totalCount: data?.pages[0]?.totalCount,
     totalLength: data?.pages[0]?.totalLength,
+    authorName: playlist?.ownerName,
     allAction,
-  };
+  } satisfies SongListHeaderProps;
 
   return (
     <div className="pb-8">
