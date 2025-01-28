@@ -2,12 +2,13 @@ import type { PlaylistId, SongId } from '~pipra/types/branded';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
 import { z } from 'zod';
 import { PlaylistOutputSchema } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
-import { addSongsToPlaylist, createPlaylist, deletePlaylist, getAllPlaylists, getPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
+import { addSongsToPlaylist, createPlaylist, deletePlaylist, getPlaylist, queryPlaylists } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { isUuid } from '~pipra/types/branded';
 
 export const getInfinitePlaylistsProcedure = protectedProcedure.input(z.object({
+  queryString: z.string().optional(),
   limit: z.number().min(1).max(1000).default(10),
   cursor: z.custom<PlaylistId>(isUuid).optional(),
 })).output(z.object({
@@ -16,7 +17,7 @@ export const getInfinitePlaylistsProcedure = protectedProcedure.input(z.object({
   nextCursor: z.custom<PlaylistId>(isUuid).optional(),
 })).query(async ({ input }) => {
   const pagination: PrismaPagination<PlaylistId> = input;
-  const items = await getAllPlaylists(pagination);
+  const items = await queryPlaylists(pagination, input.queryString);
   const totalCount = await prisma.playlist.count();
 
   let nextCursor: PlaylistId | undefined;

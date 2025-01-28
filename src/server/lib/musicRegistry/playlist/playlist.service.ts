@@ -22,10 +22,11 @@ export async function getSongsByPlaylist(playlistId: PlaylistId, prismaPagniatio
 }
 
 // TODO: Extract
-export async function getAllPlaylists(prismaPagniation: PrismaPagination<PlaylistId>): Promise<PlaylistOutput[]> {
+export async function queryPlaylists(prismaPagniation: PrismaPagination<PlaylistId>, queryString?: string): Promise<PlaylistOutput[]> {
   const { limit, cursor } = prismaPagniation;
   const playlists = await prisma.playlist.findMany({
     take: limit + 1,
+    where: queryString ? { name: { contains: queryString, mode: 'insensitive' } } : undefined,
     cursor: cursor ? { id: cursor } : undefined,
     include: playlistInclude,
   });
