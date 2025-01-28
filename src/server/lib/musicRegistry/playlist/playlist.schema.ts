@@ -15,7 +15,9 @@ export const PlaylistOutputSchema = z.object({
 export type PlaylistOutput = z.infer<typeof PlaylistOutputSchema>;
 
 export function convertPlaylistForOutput(
-  playlist: NonNullable<Prisma.Result<typeof prisma.playlist, { include: { owner: true, songs: true } }, 'findFirst'>>,
+  playlist: NonNullable<Prisma.Result<typeof prisma.playlist, {
+    include: typeof playlistInclude
+  }, 'findFirst'>>,
 ): PlaylistOutput {
   return {
     id: playlist.id as PlaylistId,

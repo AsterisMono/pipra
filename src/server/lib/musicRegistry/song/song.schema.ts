@@ -28,7 +28,7 @@ export type SongOutput = z.infer<typeof SongOutputSchema>;
 
 export function convertSongForOutput(
   song: NonNullable<Prisma.Result<typeof prisma.song, {
-    include: { artists: true, album: true }
+    include: typeof songInclude
   }, 'findFirst'>>,
 ): SongOutput {
   return {
