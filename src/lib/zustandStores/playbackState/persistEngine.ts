@@ -1,6 +1,6 @@
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
 import type { SerializablePlaybackState } from '~pipra/lib/zustandStores/playbackState/schema';
-import type { TrpcClient } from '~pipra/types/trpcClientTypes';
+import type { TrpcClient } from '~pipra/types/utilTypes';
 import { diff } from 'deep-object-diff';
 import { isEqual, isNil, omit } from 'lodash-es';
 import { ELAPSED_TIME_REGISTER_DELTA, REMOTE_PLAYBACK_STATE_RW_THROTTLE_MS } from '~pipra/constants';

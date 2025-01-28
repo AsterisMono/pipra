@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { isNil } from 'lodash-es';
 import mime from 'mime-types';
-import { getProviderFromPrismaRecord } from '~pipra/server/lib/musicRegistry';
+import { getProviderFromPrismaRecord } from '~pipra/server/lib/musicRegistry/registryOperations';
 import { getMusicCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
 import prisma from '~pipra/server/lib/prisma';
 

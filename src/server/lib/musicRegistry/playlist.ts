@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
-import type { PrismaPagination } from '~pipra/server/lib/musicRegistry';
 import type { PlaylistOutput } from '~pipra/server/routers/musicRegistry/procedures/playlist.procedures';
 import type { PlaylistId, SongId, UserId } from '~pipra/types/branded';
+import type { PrismaPagination } from '~pipra/types/utilTypes';
 import prisma from '~pipra/server/lib/prisma';
 import { type SongOutput, SongOutputSchema } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 

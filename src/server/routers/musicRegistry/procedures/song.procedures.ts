@@ -1,9 +1,10 @@
 import type { Prisma } from '@prisma/client';
+import type { PrismaPagination } from '~pipra/types/utilTypes';
 import { TRPCError } from '@trpc/server';
 import { isNil } from 'lodash-es';
 import { z } from 'zod';
-import { getAllSongs, type PrismaPagination } from '~pipra/server/lib/musicRegistry';
 import { getSongsByPlaylist } from '~pipra/server/lib/musicRegistry/playlist';
+import { getAllSongs } from '~pipra/server/lib/musicRegistry/song';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { type AlbumId, type ArtistId, isString, isUuid, type PlaylistId, type ProviderId, type ProviderToken, type SongId } from '~pipra/types/branded';
