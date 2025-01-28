@@ -1,4 +1,4 @@
-import type { querySongsArg, SongOutput } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
+import type { queryInfiniteSongsArg, SongOutput } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 import { skipToken } from '@tanstack/react-query';
 import { isNil } from 'lodash-es';
 import { ListPlus, Play } from 'lucide-react';
@@ -140,10 +140,10 @@ function SongListCaptionFooter({ title, totalCount, totalLength }: Pick<SongList
 }
 
 export function SongList(props: {
-  query: querySongsArg
+  query: queryInfiniteSongsArg
 }) {
   const { query } = props;
-  const { data, fetchNextPage, hasNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({
+  const { data, fetchNextPage, hasNextPage } = trpc.musicRegistry.queryInfiniteSongs.useInfiniteQuery({
     query,
     limit: 10,
   }, {
@@ -165,7 +165,7 @@ export function SongList(props: {
   const utils = trpc.useUtils();
 
   const allAction = useCallback(async (action: 'replaceCurrentSong' | 'appendToQueue') => {
-    const ids = await utils.musicRegistry.querySongs.fetch({
+    const ids = await utils.musicRegistry.queryInfiniteSongs.fetch({
       query,
       limit: 1000,
     });
@@ -175,7 +175,7 @@ export function SongList(props: {
     else {
       appendMany(ids.items.map(song => song.id));
     }
-  }, [utils.musicRegistry.querySongs, replaceQueue, appendMany, query]);
+  }, [utils.musicRegistry.queryInfiniteSongs, replaceQueue, appendMany, query]);
 
   const headerFooterProps = {
     title: {

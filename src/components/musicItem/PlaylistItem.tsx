@@ -12,7 +12,7 @@ export function PlaylistItem({ playlist }: { playlist: PlaylistOutput | 'allSong
   const replaceQueue = usePipraPlaybackState(state => state.replaceQueue);
 
   const isAllSongs = playlist === 'allSongs';
-  const totalSongsCount = trpc.musicRegistry.querySongs.useQuery(
+  const totalSongsCount = trpc.musicRegistry.queryInfiniteSongs.useQuery(
     isAllSongs
       ? { query: { type: 'all' }, limit: 0 }
       : skipToken,
@@ -30,7 +30,7 @@ export function PlaylistItem({ playlist }: { playlist: PlaylistOutput | 'allSong
             onAvatarClicked={async (e) => {
               e.preventDefault();
               e.stopPropagation();
-              const result = await utils.client.musicRegistry.querySongs.query({
+              const result = await utils.client.musicRegistry.queryInfiniteSongs.query({
                 query: isAllSongs ? { type: 'all' } : { type: 'playlist', playlistId: playlist.id },
                 limit: 1000,
               });

@@ -30,7 +30,7 @@ export const SongOutputSchema = z.object({
 
 export type SongOutput = z.infer<typeof SongOutputSchema>;
 
-export const getSong = protectedProcedure
+export const getSongProcedure = protectedProcedure
   .input(z.object({
     id: z.custom<SongId>(isUuid),
   }))
@@ -44,18 +44,18 @@ export const getSong = protectedProcedure
     return result;
   });
 
-export const querySongsArgSchema = z.discriminatedUnion('type', [
+export const queryInfiniteSongsArgSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('playlist'), playlistId: z.custom<PlaylistId>(isUuid) }),
   z.object({ type: z.literal('album'), albumId: z.custom<AlbumId>(isUuid) }),
   z.object({ type: z.literal('artist'), artistId: z.custom<ArtistId>(isUuid) }),
   z.object({ type: z.literal('all') }),
 ]);
 
-export type querySongsArg = z.infer<typeof querySongsArgSchema>;
+export type queryInfiniteSongsArg = z.infer<typeof queryInfiniteSongsArgSchema>;
 
-export const querySongs = protectedProcedure
+export const queryInfiniteSongsProcedure = protectedProcedure
   .input(z.object({
-    query: querySongsArgSchema,
+    query: queryInfiniteSongsArgSchema,
     limit: z.number().min(0).max(1000).default(10),
     cursor: z.custom<SongId>(isUuid).optional(),
   }))

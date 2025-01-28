@@ -15,7 +15,7 @@ export function LibraryPanel({
   const category = usePipraGlobalState(state => state.leftPanelCategory);
   const setCategory = usePipraGlobalState(state => state.setLeftPanelCategory);
 
-  const { data: playlistData } = trpc.musicRegistry.getManyPlaylists.useInfiniteQuery({}, {
+  const { data: playlistData } = trpc.musicRegistry.getInfinitePlaylists.useInfiniteQuery({}, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
 

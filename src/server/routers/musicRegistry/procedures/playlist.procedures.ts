@@ -17,7 +17,7 @@ export const PlaylistOutputSchema = z.object({
 
 export type PlaylistOutput = z.infer<typeof PlaylistOutputSchema>;
 
-export const getManyPlaylists = protectedProcedure.input(z.object({
+export const getInfinitePlaylistsProcedure = protectedProcedure.input(z.object({
   limit: z.number().min(1).max(1000).default(10),
   cursor: z.custom<PlaylistId>(isUuid).optional(),
 })).output(z.object({
