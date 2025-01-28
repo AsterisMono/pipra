@@ -5,7 +5,7 @@ import { stat } from 'node:fs/promises';
 import { isNil } from 'lodash-es';
 import mime from 'mime-types';
 import { getProviderFromPrismaRecord } from '~pipra/server/lib/musicRegistry/registryOperations.service';
-import { getMusicCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cache/cache.service';
+import { getMusicCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager/cacheManager.service';
 import prisma from '~pipra/server/lib/prisma';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
