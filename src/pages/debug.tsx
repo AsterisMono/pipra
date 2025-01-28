@@ -23,7 +23,7 @@ export default function DebugPage() {
   }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
-  const { data: activeClients, refetch } = trpc.pipraNetwork.getActiveClients.useQuery();
+  const { data: activeClients, refetch } = trpc.pipraNetwork.getMyActiveClients.useQuery();
   const status = usePipraGlobalState(state => state.pipraNetworkStatus);
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 

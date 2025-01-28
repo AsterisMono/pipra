@@ -6,7 +6,9 @@ import type { EventData } from '~pipra/server/lib/pipraNetwork/eventSchemas';
 import { z } from 'zod';
 import { PipraClientSignatureSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
-  getActiveClientsByUser
+  getActiveClientsByUser,
+  onClientConnect,
+  onClientDisconnect,
 } from '~pipra/server/lib/pipraNetwork/clientManager';
 import {
   subscribe,
@@ -33,25 +35,46 @@ export function mkEventChannelProcedure<T extends EventTopic>(
   }>;
 }
 
-export const getActiveClientProcedure = protectedProcedure
+export const onGeneralEventProcedure = protectedProcedure
+  .input(PipraClientSignatureSchema)
+  .subscription(async function* (opts) {
+    const clientId = opts.ctx.clientId;
+    const userId = opts.ctx.session.user.id;
+    if (!clientId) {
+      throw new Error('ClientID not found in request context');
+    }
+    try {
+      onClientConnect({
+        clientId,
+        clientName: opts.input.clientName,
+        userId,
+      });
+      yield * subscribe(clientId, 'general', opts.signal);
+    }
+    finally {
+      onClientDisconnect(userId, clientId);
+    }
+  });
+
+export const getMyActiveClientsProcedure = protectedProcedure
   .output(z.array(PipraClientSignatureSchema))
   .query((opts) => {
     return getActiveClientsByUser(opts.ctx.session.user.id);
   });
 
-export const getStateProcedure = protectedProcedure
+export const getServerPlaybackStateProcedure = protectedProcedure
   .output(ServerPlaybackStateSchema)
   .query((opts) => {
     return getServerPlaybackState(opts.ctx.session.user.id);
   });
 
-export const setStateProcedure = protectedProcedure
+export const setServerPlaybackStateProcedure = protectedProcedure
   .input(ServerPlaybackStateSchema)
   .mutation(({ input: state, ctx }) => {
     setServerPlaybackState(ctx.session.user.id, state, ctx.clientId);
   });
 
-export const deleteStateProcedure = protectedProcedure
+export const deleteServerPlaybackStateProcedure = protectedProcedure
   .mutation(({ ctx }) => {
     deleteServerPlaybackState(ctx.session.user.id);
   });

@@ -31,7 +31,7 @@ function VolumeSlider({ className }: { className?: string }) {
 }
 
 function RemotePlayPopover() {
-  const { data: activeClients } = trpc.pipraNetwork.getActiveClients.useQuery();
+  const { data: activeClients } = trpc.pipraNetwork.getMyActiveClients.useQuery();
   const thisClientId = usePipraSessionState(state => state.clientId);
   const setLeadingClient = usePipraPlaybackState(state => state.setLeadingClient);
   const leadingClient = usePipraPlaybackState(state => state.leadingClient);
