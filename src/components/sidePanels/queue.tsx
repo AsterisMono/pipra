@@ -19,7 +19,6 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { isNil } from 'lodash-es';
 import { Trash2, X } from 'lucide-react';
 import { useCallback, useRef } from 'react';
 import { MusicItemSkeletion } from '~pipra/components/musicItem';
@@ -29,53 +28,59 @@ import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-me
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
+import { withStates } from '~pipra/lib/withStates';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { SongItem } from '../musicItem/SongItem';
 
-export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: SongId, index: number, renderKey: UniqueIdentifier, scrollToTop?: () => void }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-  } = useSortable({ id: renderKey });
+const QueueItem = withStates({
+  Success: ({ songId, index, renderKey, scrollToTop }: { songId: SongId, index: number, renderKey: UniqueIdentifier, scrollToTop?: () => void }) => {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+    } = useSortable({ id: renderKey });
 
-  const style = {
-    // https://github.com/clauderic/dnd-kit/issues/817
-    transform: CSS.Translate.toString(transform),
-    transition,
-  };
+    const style = {
+      // https://github.com/clauderic/dnd-kit/issues/817
+      transform: CSS.Translate.toString(transform),
+      transition,
+    };
 
-  const { data, isLoading } = trpc.musicRegistry.getSong.useQuery({ id: songId });
+    const [data] = trpc.musicRegistry.getSong.useSuspenseQuery({ id: songId });
 
-  const remove = usePipraPlaybackState(state => state.remove);
-  const jump = usePipraPlaybackState(state => state.jump);
+    // TODO: graceful error handling
+    if (!data)
+      throw new Error('Song not found');
 
-  return (isLoading || isNil(data))
-    ? <MusicItemSkeletion className="px-2 py-2" />
-    : (
-        <ContextMenu>
-          <ContextMenuTrigger asChild>
-            <div
-              className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container relative"
-              style={style}
-              onDoubleClick={() => {
-                jump(index);
-                scrollToTop?.();
-              }}
-            >
-              <SongItem song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
-              <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
-                <Trash2 />
-              </Button>
-            </div>
-          </ContextMenuTrigger>
-          <SongContextMenu song={data} queueIndex={index} />
-        </ContextMenu>
-      );
-}
+    const remove = usePipraPlaybackState(state => state.remove);
+    const jump = usePipraPlaybackState(state => state.jump);
+
+    return (
+      <ContextMenu>
+        <ContextMenuTrigger asChild>
+          <div
+            className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container relative"
+            style={style}
+            onDoubleClick={() => {
+              jump(index);
+              scrollToTop?.();
+            }}
+          >
+            <SongItem song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
+            <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
+              <Trash2 />
+            </Button>
+          </div>
+        </ContextMenuTrigger>
+        <SongContextMenu song={data} queueIndex={index} />
+      </ContextMenu>
+    );
+  },
+  Pending: <MusicItemSkeletion className="px-2 py-2" />,
+});
 
 export function Queue({
   className,
