@@ -59,6 +59,7 @@ export function onClientDisconnect(userId: UserId, clientId: ClientId) {
   const timer = setTimeout(() => {
     closeEventChannel(clientId);
     activeClients.delete(clientId);
+    deferredRemovals.delete(clientId);
 
     const serverPlaybackState = getServerPlaybackState(userId);
     if (!isNil(serverPlaybackState) && serverPlaybackState.state.leadingClient?.clientId === clientId) {
