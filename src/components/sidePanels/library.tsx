@@ -1,8 +1,9 @@
-import { keepPreviousData, skipToken } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
 import { useDebounce } from '@uidotdev/usehooks';
 import { isEmpty } from 'lodash-es';
 import { Library, Plus, Search } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { ArtistItem } from '~pipra/components/musicItem/ArtistItem';
 import { PlaylistItem } from '~pipra/components/musicItem/PlaylistItem';
 import { BadgeButton } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
@@ -10,6 +11,41 @@ import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
+
+function PlaylistLibrary({ search, isSearchPending }: { search: string, isSearchPending: boolean }) {
+  const { data, isFetching } = trpc.musicRegistry.getInfinitePlaylists.useInfiniteQuery(
+    { queryString: search },
+    {
+      getNextPageParam: lastPage => lastPage.nextCursor,
+      placeholderData: keepPreviousData,
+    },
+  );
+  return (
+    <ScrollArea className={cn('px-2 flex flex-col flex-1', (isSearchPending || isFetching) && 'transition-[opacity] opacity-50')}>
+      {isEmpty(search) && <PlaylistItem playlist="allSongs" />}
+      {data?.pages
+        .flatMap(page => page.items)
+        .map(playlist => <PlaylistItem key={playlist.id} playlist={playlist} />)}
+    </ScrollArea>
+  );
+}
+
+function ArtistLibrary({ search, isSearchPending }: { search: string, isSearchPending: boolean }) {
+  const { data, isFetching } = trpc.musicRegistry.getInfiniteArtists.useInfiniteQuery(
+    { queryString: search },
+    {
+      getNextPageParam: lastPage => lastPage.nextCursor,
+      placeholderData: keepPreviousData,
+    },
+  );
+  return (
+    <ScrollArea className={cn('px-2 flex flex-col flex-1', (isSearchPending || isFetching) && 'transition-[opacity] opacity-50')}>
+      {data?.pages
+        .flatMap(page => page.items)
+        .map(artist => <ArtistItem key={artist.id} artist={artist} />)}
+    </ScrollArea>
+  );
+}
 
 export function LibraryPanel({
   className,
@@ -23,13 +59,7 @@ export function LibraryPanel({
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
 
-  const { data: playlistData, isFetching } = trpc.musicRegistry.getInfinitePlaylists.useInfiniteQuery(
-    category === 'playlists' ? { queryString: debouncedSearch } : skipToken,
-    {
-      getNextPageParam: lastPage => lastPage.nextCursor,
-      placeholderData: keepPreviousData,
-    },
-  );
+  const isSearchPending = debouncedSearch !== search;
 
   return (
     <div className={cn('px-2 pt-2 flex flex-col min-h-0', className)}>
@@ -51,12 +81,8 @@ export function LibraryPanel({
         <Search size={18} className="stroke-[1.6] ml-1" onClick={() => inputRef.current?.focus()} />
         <input type="text" className="focus:outline-none text-sm w-full" placeholder="Search.." ref={inputRef} onChange={e => setSearch(e.target.value)} />
       </div>
-      <ScrollArea className={cn('px-2 flex flex-col flex-1 transition-[opacity]', ((debouncedSearch !== search) || isFetching) && 'opacity-50')}>
-        {category === 'playlists' && isEmpty(debouncedSearch) && <PlaylistItem playlist="allSongs" />}
-        {category === 'playlists' && playlistData?.pages
-          .flatMap(page => page.items)
-          .map(playlist => <PlaylistItem key={playlist.id} playlist={playlist} />)}
-      </ScrollArea>
+      {category === 'playlists' && <PlaylistLibrary search={debouncedSearch} isSearchPending={isSearchPending} />}
+      {category === 'artists' && <ArtistLibrary search={debouncedSearch} isSearchPending={isSearchPending} />}
     </div>
   );
 }

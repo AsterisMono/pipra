@@ -16,13 +16,13 @@ export async function getSongsByPlaylist(playlistId: PlaylistId, prismaPagniatio
       },
     },
     where: { playlistId },
-    orderBy: { positionInPlaylist: 'desc' },
+    orderBy: { positionInPlaylist: 'asc' },
   });
   return playlistSongs.map(it => convertSongForOutput(it.song));
 }
 
 // TODO: Extract
-export async function queryPlaylists(prismaPagniation: PrismaPagination<PlaylistId>, queryString?: string): Promise<PlaylistOutput[]> {
+export async function queryPlaylists(prismaPagniation: PrismaPagination<PlaylistId>, queryString: string | undefined): Promise<PlaylistOutput[]> {
   const { limit, cursor } = prismaPagniation;
   const playlists = await prisma.playlist.findMany({
     take: limit + 1,

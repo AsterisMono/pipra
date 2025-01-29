@@ -1,0 +1,14 @@
+import type { ArtistId } from '~pipra/types/branded';
+import type { PrismaPagination } from '~pipra/types/utilTypes';
+import { type ArtistOutput, convertArtistForOutput } from '~pipra/server/lib/musicRegistry/artist/artist.schema';
+import prisma from '~pipra/server/lib/prisma';
+
+export async function queryArtists(prismaPagniation: PrismaPagination<ArtistId>, queryString: string | undefined): Promise<ArtistOutput[]> {
+  const { limit, cursor } = prismaPagniation;
+  const artists = await prisma.artist.findMany({
+    take: limit + 1,
+    where: queryString ? { name: { contains: queryString, mode: 'insensitive' } } : undefined,
+    cursor: cursor ? { id: cursor } : undefined,
+  });
+  return artists.map(convertArtistForOutput);
+};
