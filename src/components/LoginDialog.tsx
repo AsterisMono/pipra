@@ -15,12 +15,11 @@ const loginFormSchema = z.object({
   password: z.string(),
 });
 
-export const LoginDialog: React.FC = () => {
+export function LoginDialog({ onLoggedIn }: { onLoggedIn: () => void }) {
   const { t } = useTranslation();
 
   const accessToken = usePipraGlobalState(state => state.accessToken);
-  const isAuthenticated = usePipraGlobalState(state => state.isAuthenticated);
-  const { login, isLoggingIn } = useLogin();
+  const { login, isLoggingIn } = useLogin({ onLoggedIn });
 
   const form = useForm<z.infer<typeof loginFormSchema>>({
     resolver: zodResolver(loginFormSchema),
@@ -34,7 +33,7 @@ export const LoginDialog: React.FC = () => {
   }
 
   return (
-    <Dialog open={!isAuthenticated}>
+    <Dialog open>
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="text-2xl">
@@ -86,4 +85,4 @@ export const LoginDialog: React.FC = () => {
       </DialogContent>
     </Dialog>
   );
-};
+}

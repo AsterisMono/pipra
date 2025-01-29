@@ -38,7 +38,7 @@ export function AllSongsPlaylistItem() {
   );
 
   return (
-    <Link href="/playlist">
+    <Link href="/songs">
       <MusicItem
         className="p-2 hover:bg-muted rounded-sm cursor-pointer group/container"
         title="All Songs"

@@ -133,7 +133,6 @@ export const trpc = createTRPCNext<AppRouter>({
           queries: {
             retry(failureCount, error) {
               if (error.message === 'UNAUTHORIZED') {
-                usePipraGlobalState.getState().requestLogin();
                 return false;
               }
               return failureCount < 3;
