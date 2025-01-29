@@ -1,10 +1,9 @@
-import { keepPreviousData } from '@tanstack/react-query';
-import { useDebounce } from '@uidotdev/usehooks';
 import { isEmpty } from 'lodash-es';
 import { Library, Plus, Search } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Suspense, useDeferredValue, useRef, useState } from 'react';
+import { MusicItemSkeletion } from '~pipra/components/musicItem';
 import { ArtistItem } from '~pipra/components/musicItem/ArtistItem';
-import { PlaylistItem } from '~pipra/components/musicItem/PlaylistItem';
+import { AllSongsPlaylistItem, PlaylistItem } from '~pipra/components/musicItem/PlaylistItem';
 import { BadgeButton } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
@@ -12,39 +11,43 @@ import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 
-function PlaylistLibrary({ search, isSearchPending }: { search: string, isSearchPending: boolean }) {
-  const { data, isFetching } = trpc.musicRegistry.getInfinitePlaylists.useInfiniteQuery(
-    { queryString: search },
-    {
-      getNextPageParam: lastPage => lastPage.nextCursor,
-      placeholderData: keepPreviousData,
-    },
-  );
+function LibraryItemsSkeleton() {
   return (
-    <ScrollArea className={cn('px-2 flex flex-col flex-1', (isSearchPending || isFetching) && 'transition-[opacity] opacity-50')}>
-      {isEmpty(search) && <PlaylistItem playlist="allSongs" />}
-      {data?.pages
-        .flatMap(page => page.items)
-        .map(playlist => <PlaylistItem key={playlist.id} playlist={playlist} />)}
-    </ScrollArea>
+    <div className="flex flex-col">
+      <MusicItemSkeletion className="p-2" />
+      <MusicItemSkeletion className="p-2" />
+      <MusicItemSkeletion className="p-2" />
+    </div>
   );
 }
 
-function ArtistLibrary({ search, isSearchPending }: { search: string, isSearchPending: boolean }) {
-  const { data, isFetching } = trpc.musicRegistry.getInfiniteArtists.useInfiniteQuery(
+function PlaylistLibraryItems({ search }: { search: string }) {
+  const [data] = trpc.musicRegistry.getInfinitePlaylists.useSuspenseInfiniteQuery(
     { queryString: search },
     {
       getNextPageParam: lastPage => lastPage.nextCursor,
-      placeholderData: keepPreviousData,
     },
   );
   return (
-    <ScrollArea className={cn('px-2 flex flex-col flex-1', (isSearchPending || isFetching) && 'transition-[opacity] opacity-50')}>
+    <>
+      {isEmpty(search) && <AllSongsPlaylistItem />}
       {data?.pages
         .flatMap(page => page.items)
-        .map(artist => <ArtistItem key={artist.id} artist={artist} />)}
-    </ScrollArea>
+        .map(playlist => <PlaylistItem key={playlist.id} playlist={playlist} />)}
+    </>
   );
+}
+
+function ArtistLibraryItems({ search }: { search: string }) {
+  const [data] = trpc.musicRegistry.getInfiniteArtists.useSuspenseInfiniteQuery(
+    { queryString: search },
+    {
+      getNextPageParam: lastPage => lastPage.nextCursor,
+    },
+  );
+  return data?.pages
+    .flatMap(page => page.items)
+    .map(artist => <ArtistItem key={artist.id} artist={artist} />);
 }
 
 export function LibraryPanel({
@@ -57,9 +60,17 @@ export function LibraryPanel({
 
   const inputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
-  const debouncedSearch = useDebounce(search, 300);
 
-  const isSearchPending = debouncedSearch !== search;
+  const deferredSearch = useDeferredValue(search);
+  /**
+   * FIXME: For whatever reason 'startTransition' doesn't work for me.
+   */
+  const deferredCategory = useDeferredValue(category);
+
+  const isSearchStale = deferredSearch !== search;
+  const isCategoryStale = deferredCategory !== category;
+
+  const isStale = isSearchStale || isCategoryStale;
 
   return (
     <div className={cn('px-2 pt-2 flex flex-col min-h-0', className)}>
@@ -81,8 +92,12 @@ export function LibraryPanel({
         <Search size={18} className="stroke-[1.6] ml-1" onClick={() => inputRef.current?.focus()} />
         <input type="text" className="focus:outline-none text-sm w-full" placeholder="Search.." ref={inputRef} onChange={e => setSearch(e.target.value)} />
       </div>
-      {category === 'playlists' && <PlaylistLibrary search={debouncedSearch} isSearchPending={isSearchPending} />}
-      {category === 'artists' && <ArtistLibrary search={debouncedSearch} isSearchPending={isSearchPending} />}
+      <ScrollArea className={cn('px-2 flex flex-col flex-1', (isStale) && 'transition-[opacity] opacity-50 delay-300')}>
+        <Suspense fallback={<LibraryItemsSkeleton />}>
+          {deferredCategory === 'playlists' && <PlaylistLibraryItems search={deferredSearch} />}
+          {deferredCategory === 'artists' && <ArtistLibraryItems search={deferredSearch} />}
+        </Suspense>
+      </ScrollArea>
     </div>
   );
 }
