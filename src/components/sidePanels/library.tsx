@@ -15,8 +15,6 @@ function LibraryItemsSkeleton() {
   return (
     <div className="flex flex-col">
       <MusicItemSkeletion className="p-2" />
-      <MusicItemSkeletion className="p-2" />
-      <MusicItemSkeletion className="p-2" />
     </div>
   );
 }
