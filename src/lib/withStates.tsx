@@ -2,7 +2,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 
-interface StatefulComponents<P> {
+interface StatefulComponent<P> {
   Success: ComponentType<P>
   Pending?: ComponentType<P> | ReactNode
   Error?: ComponentType<P & { error: Error, reset: () => void }> | ReactNode
@@ -12,7 +12,7 @@ export function withStates<P extends object>({
   Success: SuccessComponent,
   Pending: PendingComponent = null,
   Error: ErrorComponent = null,
-}: StatefulComponents<P>) {
+}: StatefulComponent<P>) {
   return function WithStatesWrapper(props: P) {
     let Component = <SuccessComponent {...props} />;
 
