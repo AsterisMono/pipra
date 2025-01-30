@@ -4,7 +4,7 @@ import type { PrismaPagination } from '~pipra/types/utilTypes';
 import { z } from 'zod';
 import { getSongsByPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
 import { SongOutputSchema } from '~pipra/server/lib/musicRegistry/song/song.schema';
-import { getAllSongs, getSong } from '~pipra/server/lib/musicRegistry/song/song.service';
+import { getAllSongs, getSong, getSongsByArtist } from '~pipra/server/lib/musicRegistry/song/song.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { type AlbumId, type ArtistId, isUuid, type PlaylistId, type SongId } from '~pipra/types/branded';
@@ -58,6 +58,14 @@ export const queryInfiniteSongsProcedure = protectedProcedure
     else if (query.type === 'all') {
       songs = await getAllSongs(pagination);
       songWhere = {};
+    }
+    else if (query.type === 'artist') {
+      songs = await getSongsByArtist(query.artistId, pagination);
+      songWhere = {
+        artists: {
+          some: { id: query.artistId },
+        },
+      };
     }
     else {
       throw new Error('notImplemented');

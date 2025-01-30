@@ -12,3 +12,8 @@ export async function queryArtists(prismaPagniation: PrismaPagination<ArtistId>,
   });
   return artists.map(convertArtistForOutput);
 };
+
+export async function getArtist(id: ArtistId): Promise<ArtistOutput | null> {
+  const artist = await prisma.artist.findUnique({ where: { id } });
+  return artist ? convertArtistForOutput(artist) : null;
+}
