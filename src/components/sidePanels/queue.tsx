@@ -21,7 +21,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { Trash2, X } from 'lucide-react';
 import { useCallback, useRef } from 'react';
-import { MusicItemSkeletion } from '~pipra/components/musicItem';
+import { MusicItemSkeleton } from '~pipra/components/musicItem';
 import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
@@ -79,7 +79,7 @@ const QueueItem = withStates({
       </ContextMenu>
     );
   },
-  Pending: <MusicItemSkeletion className="px-2 py-2" />,
+  Pending: <MusicItemSkeleton className="px-2 py-2" />,
 });
 
 export function Queue({

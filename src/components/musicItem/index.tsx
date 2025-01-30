@@ -29,9 +29,9 @@ export function MusicItem({ className, ref, title, subTitle, avatarSrc, onAvatar
   );
 }
 
-export function MusicItemSkeletion({ className }: { className?: string }) {
+export function MusicItemSkeleton({ className, ref }: { className?: string, ref?: React.Ref<HTMLDivElement> }) {
   return (
-    <div className={cn('flex flex-row items-center gap-4 select-none', className)}>
+    <div className={cn('flex flex-row items-center gap-4 select-none', className)} ref={ref}>
       <Skeleton className="h-12 w-12 rounded-sm" />
       <div className="flex-1 flex flex-col gap-2">
         <Skeleton className="h-4 w-24" />

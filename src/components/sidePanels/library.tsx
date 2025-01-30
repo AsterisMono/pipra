@@ -1,12 +1,13 @@
 import { isEmpty } from 'lodash-es';
 import { Library, Plus, Search } from 'lucide-react';
 import { Suspense, useDeferredValue, useRef, useState } from 'react';
-import { MusicItemSkeletion } from '~pipra/components/musicItem';
+import { MusicItemSkeleton } from '~pipra/components/musicItem';
 import { ArtistItem } from '~pipra/components/musicItem/ArtistItem';
 import { AllSongsPlaylistItem, PlaylistItem } from '~pipra/components/musicItem/PlaylistItem';
 import { BadgeButton } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
+import { useInfiniteScroll } from '~pipra/hooks/useInfiniteScroll';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
@@ -14,38 +15,50 @@ import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 function LibraryItemsSkeleton() {
   return (
     <div className="flex flex-col">
-      <MusicItemSkeletion className="p-2" />
+      <MusicItemSkeleton className="p-2" />
     </div>
   );
 }
 
 function PlaylistLibraryItems({ search }: { search: string }) {
-  const [data] = trpc.musicRegistry.getInfinitePlaylists.useSuspenseInfiniteQuery(
+  const [data, { fetchNextPage, hasNextPage }] = trpc.musicRegistry.getInfinitePlaylists.useSuspenseInfiniteQuery(
     { queryString: search },
     {
       getNextPageParam: lastPage => lastPage.nextCursor,
     },
   );
+
+  const skeletonRef = useInfiniteScroll(fetchNextPage);
+
   return (
     <>
       {isEmpty(search) && <AllSongsPlaylistItem />}
       {data.pages
         .flatMap(page => page.items)
         .map(playlist => <PlaylistItem key={playlist.id} playlist={playlist} />)}
+      {hasNextPage && <MusicItemSkeleton className="p-2" ref={skeletonRef} />}
     </>
   );
 }
 
 function ArtistLibraryItems({ search }: { search: string }) {
-  const [data] = trpc.musicRegistry.getInfiniteArtists.useSuspenseInfiniteQuery(
+  const [data, { fetchNextPage, hasNextPage }] = trpc.musicRegistry.getInfiniteArtists.useSuspenseInfiniteQuery(
     { queryString: search },
     {
       getNextPageParam: lastPage => lastPage.nextCursor,
     },
   );
-  return data.pages
-    .flatMap(page => page.items)
-    .map(artist => <ArtistItem key={artist.id} artist={artist} />);
+
+  const skeletonRef = useInfiniteScroll(fetchNextPage);
+
+  return (
+    <>
+      {data.pages
+        .flatMap(page => page.items)
+        .map(artist => <ArtistItem key={artist.id} artist={artist} />)}
+      {hasNextPage && <MusicItemSkeleton className="p-2" ref={skeletonRef} />}
+    </>
+  );
 }
 
 export function LibraryPanel({

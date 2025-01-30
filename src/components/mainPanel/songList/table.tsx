@@ -1,11 +1,10 @@
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
-import { useEffect } from 'react';
-import { useInView } from 'react-intersection-observer';
 import { SongItem } from '~pipra/components/musicItem/SongItem';
 import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~pipra/components/ui/table';
+import { useInfiniteScroll } from '~pipra/hooks/useInfiniteScroll';
 import { formatMmSs } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
@@ -62,13 +61,7 @@ export function SongListTable({
   hasNextPage: boolean
   fetchNextPage: () => void
 }) {
-  const { ref, inView } = useInView();
-
-  useEffect(() => {
-    if (inView) {
-      fetchNextPage();
-    }
-  }, [inView, fetchNextPage]);
+  const skeletonRef = useInfiniteScroll(fetchNextPage);
   return (
     <Table>
       <TableHeader>
@@ -83,7 +76,7 @@ export function SongListTable({
         {songs.map((song, index) => (
           <SongListTableItem key={song.id} song={song} index={index} />
         ))}
-        {hasNextPage && <SongTableItemSkeleton ref={ref} />}
+        {hasNextPage && <SongTableItemSkeleton ref={skeletonRef} />}
       </TableBody>
     </Table>
   );
