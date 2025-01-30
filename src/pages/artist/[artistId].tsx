@@ -5,7 +5,6 @@ import { useRouter } from 'next/router';
 import { SongListFooter } from '~pipra/components/mainPanel/songList/footer';
 import { SongListHeader, type SongListHeaderProps } from '~pipra/components/mainPanel/songList/header';
 import { SongListTable } from '~pipra/components/mainPanel/songList/table';
-import { apiArtistAvatarImage } from '~pipra/constants';
 import { trpc } from '~pipra/lib/trpc';
 
 export default function ArtistPage() {
@@ -27,7 +26,7 @@ export default function ArtistPage() {
     query,
     typeString: 'Artist',
     title: artist.name,
-    coverImageSrc: apiArtistAvatarImage(artist.id),
+    coverImageSrc: artist.avatarSrc,
     totalCount: data.pages[0].totalCount,
     totalLength: data.pages[0].totalLength,
   };

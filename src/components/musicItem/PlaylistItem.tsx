@@ -1,7 +1,6 @@
 import type { PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
 import Link from 'next/link';
 import { MusicItem } from '~pipra/components/musicItem';
-import { apiSongCoverImage } from '~pipra/constants';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
@@ -15,7 +14,7 @@ export function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
         className="p-2 hover:bg-muted rounded-sm cursor-pointer group/container"
         title={playlist.name}
         subTitle={`Playlist • ${playlist.ownerName} • ${playlist.songCount} items`}
-        avatarSrc={apiSongCoverImage(playlist.coverSongId)}
+        avatarSrc={playlist.coverImageSrc}
         onAvatarClicked={async (e) => {
           e.preventDefault();
           e.stopPropagation();

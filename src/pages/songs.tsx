@@ -2,7 +2,6 @@ import type { QueryInfiniteSongsArg } from '~pipra/server/routers/musicRegistry/
 import { SongListFooter } from '~pipra/components/mainPanel/songList/footer';
 import { SongListHeader, type SongListHeaderProps } from '~pipra/components/mainPanel/songList/header';
 import { SongListTable } from '~pipra/components/mainPanel/songList/table';
-import { apiSongCoverImage } from '~pipra/constants';
 import { trpc } from '~pipra/lib/trpc';
 
 const query: QueryInfiniteSongsArg = { type: 'all' };
@@ -18,7 +17,7 @@ export default function AllSongsPage() {
     query,
     typeString: undefined,
     title: 'All Songs',
-    coverImageSrc: apiSongCoverImage(data.pages[0].items[0].id),
+    coverImageSrc: data.pages[0].items[0].coverImageSrc,
     totalCount: data.pages[0].totalCount,
     totalLength: data.pages[0].totalLength,
   };

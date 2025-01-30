@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import type prisma from '~pipra/server/lib/prisma';
 import { z } from 'zod';
+import { apiSongCoverImage } from '~pipra/constants';
 import { isUuid, type PlaylistId, type SongId, type UserId } from '~pipra/types/branded';
 
 export const PlaylistOutputSchema = z.object({
@@ -8,7 +9,7 @@ export const PlaylistOutputSchema = z.object({
   name: z.string(),
   ownerId: z.custom<UserId>(isUuid),
   ownerName: z.string(),
-  coverSongId: z.custom<SongId>(isUuid),
+  coverImageSrc: z.string().optional(),
   songCount: z.number(),
 });
 
@@ -24,7 +25,7 @@ export function convertPlaylistForOutput(
     name: playlist.name,
     ownerId: playlist.owner.id as UserId,
     ownerName: playlist.owner.displayName,
-    coverSongId: playlist.songs[0].songId as SongId,
+    coverImageSrc: playlist.songs.length > 0 ? apiSongCoverImage(playlist.songs[0].songId as SongId) : undefined,
     songCount: playlist.songs.length,
   };
 }

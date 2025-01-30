@@ -5,7 +5,6 @@ import { useRouter } from 'next/router';
 import { SongListFooter } from '~pipra/components/mainPanel/songList/footer';
 import { SongListHeader, type SongListHeaderProps } from '~pipra/components/mainPanel/songList/header';
 import { SongListTable } from '~pipra/components/mainPanel/songList/table';
-import { apiSongCoverImage } from '~pipra/constants';
 import { trpc } from '~pipra/lib/trpc';
 
 export default function PlaylistPage() {
@@ -27,7 +26,7 @@ export default function PlaylistPage() {
     query,
     typeString: 'Playlist',
     title: playlist.name,
-    coverImageSrc: apiSongCoverImage(playlist.coverSongId),
+    coverImageSrc: playlist.coverImageSrc,
     totalCount: data.pages[0].totalCount,
     totalLength: data.pages[0].totalLength,
   };

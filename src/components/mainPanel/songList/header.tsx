@@ -11,7 +11,7 @@ export interface SongListHeaderProps {
   query: QueryInfiniteSongsArg
   typeString: string | undefined
   title: string
-  coverImageSrc: string
+  coverImageSrc: string | undefined
   totalCount: number
   totalLength: number
   author?: {

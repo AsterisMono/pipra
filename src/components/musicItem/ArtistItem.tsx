@@ -1,7 +1,6 @@
 import type { ArtistOutput } from '~pipra/server/lib/musicRegistry/artist/artist.schema';
 import Link from 'next/link';
 import { MusicItem } from '~pipra/components/musicItem';
-import { apiArtistAvatarImage } from '~pipra/constants';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
@@ -15,7 +14,7 @@ export function ArtistItem({ artist }: { artist: ArtistOutput }) {
         className="p-2 hover:bg-muted rounded-sm cursor-pointer group/container"
         title={artist.name}
         subTitle="Artist"
-        avatarSrc={apiArtistAvatarImage(artist.id)}
+        avatarSrc={artist.avatarSrc}
         onAvatarClicked={async (e) => {
           e.preventDefault();
           e.stopPropagation();
