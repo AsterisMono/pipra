@@ -1,6 +1,6 @@
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
-import { SongItem } from '~pipra/components/musicItem/SongItem';
 import { SongContextMenu } from '~pipra/components/contextMenus/SongContextMenu';
+import { SongItem } from '~pipra/components/musicItem/SongItem';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~pipra/components/ui/table';

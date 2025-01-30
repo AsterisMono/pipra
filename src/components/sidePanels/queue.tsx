@@ -21,8 +21,8 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { Trash2, X } from 'lucide-react';
 import { useCallback, useRef } from 'react';
-import { MusicItemSkeleton } from '~pipra/components/musicItem';
 import { SongContextMenu } from '~pipra/components/contextMenus/SongContextMenu';
+import { MusicItemSkeleton } from '~pipra/components/musicItem';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';

@@ -4,10 +4,10 @@ import { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { LoadingButton } from '~pipra/components/ui/LoadingButton';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '~pipra/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '~pipra/components/ui/form';
 import { Input } from '~pipra/components/ui/input';
+import { LoadingButton } from '~pipra/components/ui/LoadingButton';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 
