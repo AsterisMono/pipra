@@ -61,6 +61,9 @@ export function LoginDialog({ onLoggedIn }: { onLoggedIn: () => void }) {
             onLoggedIn();
           }
         }}
+        onInteractOutside={(e) => {
+          e.preventDefault();
+        }}
       >
         <DialogHeader>
           <DialogTitle className="text-2xl">
