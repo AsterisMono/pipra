@@ -1,5 +1,4 @@
 import type { PipraNetworkStatus } from '~pipra/components/PipraNetworkConnector';
-import type { ClientId } from '~pipra/types/branded';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
@@ -11,7 +10,6 @@ export interface PipraGlobalState {
   accessToken: string | undefined
   isAuthenticated: boolean
   pipraNetworkStatus: PipraNetworkStatus
-  controllingClientId: ClientId | 'local'
 
   /**
    * UI States
@@ -21,7 +19,6 @@ export interface PipraGlobalState {
 
   login: (accessToken: string) => void
   logout: () => void
-  requestLogin: () => void
   setPipraNetworkStatus: (status: PipraNetworkStatus) => void
   toggleRightPanel: () => void
   setLeftPanelCategory: (category: 'playlists' | 'albums' | 'artists') => void
@@ -33,7 +30,6 @@ export const usePipraGlobalState = create<PipraGlobalState>()(
       accessToken: undefined,
       isAuthenticated: true,
       pipraNetworkStatus: 'inactive',
-      controllingClientId: 'local',
       isRightPanelOpen: false,
       leftPanelCategory: 'playlists',
       login: accessToken =>
@@ -44,10 +40,6 @@ export const usePipraGlobalState = create<PipraGlobalState>()(
       logout: () =>
         set((state) => {
           state.accessToken = undefined;
-          state.isAuthenticated = false;
-        }),
-      requestLogin: () =>
-        set((state) => {
           state.isAuthenticated = false;
         }),
       setPipraNetworkStatus: (status: PipraNetworkStatus) =>
