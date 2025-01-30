@@ -29,7 +29,7 @@ function PlaylistLibraryItems({ search }: { search: string }) {
   return (
     <>
       {isEmpty(search) && <AllSongsPlaylistItem />}
-      {data?.pages
+      {data.pages
         .flatMap(page => page.items)
         .map(playlist => <PlaylistItem key={playlist.id} playlist={playlist} />)}
     </>
@@ -43,7 +43,7 @@ function ArtistLibraryItems({ search }: { search: string }) {
       getNextPageParam: lastPage => lastPage.nextCursor,
     },
   );
-  return data?.pages
+  return data.pages
     .flatMap(page => page.items)
     .map(artist => <ArtistItem key={artist.id} artist={artist} />);
 }
