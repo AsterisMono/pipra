@@ -57,8 +57,10 @@ export function LoginDialog({ onLoggedIn }: { onLoggedIn: () => void }) {
         className="max-w-sm"
         onAnimationEnd={() => {
           if (!open) {
-            utils.invalidate();
-            onLoggedIn();
+            setTimeout(() => {
+              utils.invalidate();
+              onLoggedIn();
+            });
           }
         }}
         onInteractOutside={(e) => {
