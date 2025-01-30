@@ -1,6 +1,7 @@
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import { isNil } from 'lodash-es';
 import { CornerDownRight, DiscAlbum, ExternalLink, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
+import Link from 'next/link';
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -39,16 +40,27 @@ export function SongContextMenu({ song, queueIndex }: { song: SongOutput, queueI
         Play this next
       </ContextMenuItem>
       <ContextMenuSeparator />
-      {/* TODO: Implement artist page */}
-      <ContextMenuItem>
-        <UserRound size={16} className="mr-2" />
-        Go to Artist
-      </ContextMenuItem>
-      {/* TODO: Implement album page */}
-      <ContextMenuItem disabled={!song.album}>
-        <DiscAlbum size={16} className="mr-2" />
-        Go to Album
-      </ContextMenuItem>
+      <Link href={`/artist/${song.artists[0].id}`}>
+        <ContextMenuItem>
+          <UserRound size={16} className="mr-2" />
+          Go to Artist
+        </ContextMenuItem>
+      </Link>
+      {song.album
+        ? (
+            <Link href={`/album/${song.album.id}`}>
+              <ContextMenuItem>
+                <DiscAlbum size={16} className="mr-2" />
+                Go to Album
+              </ContextMenuItem>
+            </Link>
+          )
+        : (
+            <ContextMenuItem disabled>
+              <DiscAlbum size={16} className="mr-2" />
+              Go to Album
+            </ContextMenuItem>
+          )}
       <ContextMenuSeparator />
       {song.sourceUrl && (
         <ContextMenuItem onClick={() => window.open(song.sourceUrl!, '_blank')}>
