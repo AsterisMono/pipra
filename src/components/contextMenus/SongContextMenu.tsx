@@ -4,7 +4,8 @@ import type { SongId } from '~pipra/types/branded';
 import { isNil } from 'lodash-es';
 import { Check, CornerDownRight, DiscAlbum, ExternalLink, ListPlus, Loader, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { useCallback, useContext, useDeferredValue, useMemo, useState } from 'react';
+import { QueueIndexContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -121,12 +122,14 @@ function AddToPlaylistMenu({ song }: { song: SongOutput }) {
   );
 }
 
-export function SongContextMenu({ song, queueIndex }: { song: SongOutput, queueIndex?: number }) {
+export function SongContextMenu({ song }: { song: SongOutput }) {
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
   const appendToQueue = usePipraPlaybackState(state => state.append);
   const remove = usePipraPlaybackState(state => state.remove);
   const promote = usePipraPlaybackState(state => state.promote);
   const playNext = usePipraPlaybackState(state => state.playNext);
+
+  const queueIndex = useContext(QueueIndexContext);
 
   return (
     <ContextMenuContent className="w-64">
