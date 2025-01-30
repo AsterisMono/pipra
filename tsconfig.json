@@ -8,7 +8,6 @@
     "moduleResolution": "bundler",
     "paths": {
       "~pipra/*": ["./src/*"],
-      "~pipraPrisma/*": ["./prisma/*"],
       "~pipraAssets/*": ["./public/*"],
       "music-metadata": ["./node_modules/music-metadata"]
     },
