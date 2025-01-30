@@ -4,7 +4,7 @@ import { diff } from 'deep-object-diff';
 import { MonitorSpeaker, Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useErrorBoundary } from 'react-error-boundary';
-import { LoadingButton } from '~pipra/components/LoadingButton';
+import { LoadingButton } from '~pipra/components/ui/LoadingButton';
 import { Badge } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
 import { Textarea } from '~pipra/components/ui/textarea';

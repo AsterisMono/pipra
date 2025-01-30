@@ -7,7 +7,7 @@ import { ErrorDialog } from '~pipra/components/dialogs/ErrorDialog';
 import { LoginDialog } from '~pipra/components/dialogs/LoginDialog';
 import { MediaControlBar } from '~pipra/components/mediaControlBar';
 import { NavBar } from '~pipra/components/navBar';
-import { PipraNetworkConnector } from '~pipra/components/PipraNetworkConnector';
+import { PipraNetworkConnector } from '~pipra/components/headless/PipraNetworkConnector';
 import { PipraPlayer } from '~pipra/components/pipraPlayer';
 import { DummyPlayer } from '~pipra/components/pipraPlayer/dummyPlayer';
 import { LibraryPanel } from '~pipra/components/sidePanels/library';

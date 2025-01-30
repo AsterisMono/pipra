@@ -878,18 +878,35 @@ export const PlaylistSongOrderByWithRelationInputSchema: z.ZodType<Prisma.Playli
 export const PlaylistSongWhereUniqueInputSchema: z.ZodType<Prisma.PlaylistSongWhereUniqueInput> = z.union([
   z.object({
     id: z.string().uuid(),
-    playlistId_positionInPlaylist: z.lazy(() => PlaylistSongPlaylistIdPositionInPlaylistCompoundUniqueInputSchema)
+    playlistId_positionInPlaylist: z.lazy(() => PlaylistSongPlaylistIdPositionInPlaylistCompoundUniqueInputSchema),
+    playlist_song_unique: z.lazy(() => PlaylistSongPlaylist_song_uniqueCompoundUniqueInputSchema)
+  }),
+  z.object({
+    id: z.string().uuid(),
+    playlistId_positionInPlaylist: z.lazy(() => PlaylistSongPlaylistIdPositionInPlaylistCompoundUniqueInputSchema),
+  }),
+  z.object({
+    id: z.string().uuid(),
+    playlist_song_unique: z.lazy(() => PlaylistSongPlaylist_song_uniqueCompoundUniqueInputSchema),
   }),
   z.object({
     id: z.string().uuid(),
   }),
   z.object({
     playlistId_positionInPlaylist: z.lazy(() => PlaylistSongPlaylistIdPositionInPlaylistCompoundUniqueInputSchema),
+    playlist_song_unique: z.lazy(() => PlaylistSongPlaylist_song_uniqueCompoundUniqueInputSchema),
+  }),
+  z.object({
+    playlistId_positionInPlaylist: z.lazy(() => PlaylistSongPlaylistIdPositionInPlaylistCompoundUniqueInputSchema),
+  }),
+  z.object({
+    playlist_song_unique: z.lazy(() => PlaylistSongPlaylist_song_uniqueCompoundUniqueInputSchema),
   }),
 ])
 .and(z.object({
   id: z.string().uuid().optional(),
   playlistId_positionInPlaylist: z.lazy(() => PlaylistSongPlaylistIdPositionInPlaylistCompoundUniqueInputSchema).optional(),
+  playlist_song_unique: z.lazy(() => PlaylistSongPlaylist_song_uniqueCompoundUniqueInputSchema).optional(),
   AND: z.union([ z.lazy(() => PlaylistSongWhereInputSchema),z.lazy(() => PlaylistSongWhereInputSchema).array() ]).optional(),
   OR: z.lazy(() => PlaylistSongWhereInputSchema).array().optional(),
   NOT: z.union([ z.lazy(() => PlaylistSongWhereInputSchema),z.lazy(() => PlaylistSongWhereInputSchema).array() ]).optional(),
@@ -2186,6 +2203,11 @@ export const PlaylistScalarRelationFilterSchema: z.ZodType<Prisma.PlaylistScalar
 export const PlaylistSongPlaylistIdPositionInPlaylistCompoundUniqueInputSchema: z.ZodType<Prisma.PlaylistSongPlaylistIdPositionInPlaylistCompoundUniqueInput> = z.object({
   playlistId: z.string(),
   positionInPlaylist: z.number()
+}).strict();
+
+export const PlaylistSongPlaylist_song_uniqueCompoundUniqueInputSchema: z.ZodType<Prisma.PlaylistSongPlaylist_song_uniqueCompoundUniqueInput> = z.object({
+  playlistId: z.string(),
+  songId: z.string()
 }).strict();
 
 export const PlaylistSongCountOrderByAggregateInputSchema: z.ZodType<Prisma.PlaylistSongCountOrderByAggregateInput> = z.object({

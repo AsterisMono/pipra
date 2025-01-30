@@ -105,6 +105,8 @@ model PlaylistSong {
   addedAt DateTime @default(now())
 
   @@unique([playlistId, positionInPlaylist])
+  // One song can only be in one playlist once
+  @@unique([playlistId, songId], name: "playlist_song_unique")
 }
 
 model Playlist {

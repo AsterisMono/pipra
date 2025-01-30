@@ -73,7 +73,23 @@ export async function addSongsToPlaylist(playlistId: PlaylistId, songs: SongId[]
     },
   }))._max.positionInPlaylist ?? 0;
   await prisma.playlistSong.createMany({
-    data: songs.map((songId, index) => ({ songId, playlistId, positionInPlaylist: currentMaxPosition + index })),
+    data: songs.map((songId, index) => ({ songId, playlistId, positionInPlaylist: currentMaxPosition + 1 + index })),
   });
   return (await getPlaylist(playlistId))!;
+}
+
+export async function removeSongsFromPlaylist(playlistId: PlaylistId, songs: SongId[]): Promise<PlaylistOutput> {
+  await prisma.playlistSong.deleteMany({
+    where: { playlistId, songId: { in: songs } },
+  });
+  return (await getPlaylist(playlistId))!;
+}
+
+export async function isSongInPlaylist(playlistId: PlaylistId, songId: SongId): Promise<boolean> {
+  const playlistSong = await prisma.playlistSong.findUnique({
+    where: {
+      playlist_song_unique: { playlistId, songId },
+    },
+  });
+  return !!playlistSong;
 }
