@@ -32,6 +32,8 @@ function PlaylistSubmenuItem({
 
   const globalRefetch = useCallback(async () => {
     void utils.musicRegistry.getInfinitePlaylists.invalidate();
+    void utils.musicRegistry.queryInfiniteSongs.invalidate();
+    void utils.musicRegistry.getPlaylist.invalidate();
     return await refetch();
   }, [utils, refetch]);
 
