@@ -66,3 +66,8 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* removes the NextJS error toast. probably not a good idea. */
+nextjs-portal {
+  display: none;
+}

@@ -26,6 +26,10 @@ export const PipraNetworkConnector: React.FC = () => {
   const isAuthenticated = usePipraGlobalState(state => state.isAuthenticated);
   const pathname = usePathname();
 
+  if (!isAuthenticated) {
+    throw new Error('UNAUTHORIZED');
+  }
+
   const shouldConnect = isAuthenticated && !isNil(clientId);
   const input = useMemo(() => shouldConnect ? { clientId, clientName } : skipToken, [clientId, clientName, shouldConnect]);
 

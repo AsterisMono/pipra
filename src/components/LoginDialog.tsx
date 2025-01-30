@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Label } from '@radix-ui/react-label';
+import { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -7,7 +8,7 @@ import { LoadingButton } from '~pipra/components/LoadingButton';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '~pipra/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '~pipra/components/ui/form';
 import { Input } from '~pipra/components/ui/input';
-import { useLogin } from '~pipra/hooks/loginHooks';
+import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 
 const loginFormSchema = z.object({
@@ -17,9 +18,21 @@ const loginFormSchema = z.object({
 
 export function LoginDialog({ onLoggedIn }: { onLoggedIn: () => void }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(true);
 
-  const accessToken = usePipraGlobalState(state => state.accessToken);
-  const { login, isLoggingIn } = useLogin({ onLoggedIn });
+  const setAccessToken = usePipraGlobalState(state => state.login);
+  const [currentAccessToken] = useState(() => usePipraGlobalState.getState().accessToken);
+
+  const utils = trpc.useUtils();
+  const loginMutation = trpc.user.login.useMutation();
+
+  const login = useCallback(
+    async (userName: string, password: string) => {
+      const { accessToken } = await loginMutation.mutateAsync({ userName, password });
+      setAccessToken(accessToken);
+    },
+    [loginMutation, setAccessToken],
+  );
 
   const form = useForm<z.infer<typeof loginFormSchema>>({
     resolver: zodResolver(loginFormSchema),
@@ -28,19 +41,33 @@ export function LoginDialog({ onLoggedIn }: { onLoggedIn: () => void }) {
       password: '',
     },
   });
+
   function onSubmit({ username, password }: z.infer<typeof loginFormSchema>) {
-    login(username, password);
+    login(username, password).then(() => {
+      setOpen(false);
+    });
   }
 
   return (
-    <Dialog open>
-      <DialogContent className="max-w-sm">
+    <Dialog
+      open={open}
+      onOpenChange={setOpen}
+    >
+      <DialogContent
+        className="max-w-sm"
+        onAnimationEnd={() => {
+          if (!open) {
+            utils.invalidate();
+            onLoggedIn();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="text-2xl">
             {t('loginDialog.title')}
           </DialogTitle>
           <DialogDescription>
-            {accessToken
+            {currentAccessToken
               ? t('loginDialog.description.sessionExpired')
               : t('loginDialog.description.firstLogin')}
           </DialogDescription>
@@ -77,7 +104,7 @@ export function LoginDialog({ onLoggedIn }: { onLoggedIn: () => void }) {
                 </FormItem>
               )}
             />
-            <LoadingButton isLoading={isLoggingIn} type="submit">
+            <LoadingButton isLoading={loginMutation.isPending} type="submit">
               {t('loginDialog.loginButton')}
             </LoadingButton>
           </form>

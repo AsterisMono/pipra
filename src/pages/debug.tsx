@@ -3,6 +3,7 @@ import type { SongId } from '~pipra/types/branded';
 import { diff } from 'deep-object-diff';
 import { MonitorSpeaker, Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useErrorBoundary } from 'react-error-boundary';
 import { LoadingButton } from '~pipra/components/LoadingButton';
 import { Badge } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
@@ -47,6 +48,8 @@ export default function DebugPage() {
     return unsub;
   }, []);
 
+  const { showBoundary } = useErrorBoundary();
+
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
       <H1>
@@ -69,7 +72,13 @@ export default function DebugPage() {
       </div>
 
       <div className="flex flex-row gap-4">
-        <Button onClick={logout}>Logout</Button>
+        <Button onClick={() => {
+          logout();
+          showBoundary(new Error('UNAUTHORIZED'));
+        }}
+        >
+          Logout
+        </Button>
         <Button onClick={() => refetch()}>Refresh Clients</Button>
         <LoadingButton onClick={() => sync()} isLoading={isSyncing}>Start Music Sync</LoadingButton>
         <Button onClick={() => purgeCache()}>Purge Cache</Button>
