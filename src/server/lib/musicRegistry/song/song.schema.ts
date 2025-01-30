@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import type prisma from '~pipra/server/lib/prisma';
 import { z } from 'zod';
-import { apiSongCoverImage } from '~pipra/constants';
+import { apiAlbumCoverImage, apiArtistAvatarImage, apiSongCoverImage } from '~pipra/constants';
 import { type AlbumId, type ArtistId, isString, isUuid, type ProviderId, type ProviderToken, type SongId } from '~pipra/types/branded';
 
 export const SongOutputSchema = z.object({
@@ -15,12 +15,12 @@ export const SongOutputSchema = z.object({
   artists: z.array(z.object({
     id: z.custom<ArtistId>(isUuid),
     name: z.string(),
-    avatarPath: z.string().nullable(),
+    avatarSrc: z.string().optional(),
   })),
   album: z.object({
     id: z.custom<AlbumId>(isUuid),
     title: z.string(),
-    coverImagePath: z.string().nullable(),
+    coverImageSrc: z.string().optional(),
   }).nullable(),
   position: z.number().optional(),
 });
@@ -43,13 +43,13 @@ export function convertSongForOutput(
     artists: song.artists.map(it => ({
       id: it.id as ArtistId,
       name: it.name,
-      avatarPath: it.avatarPath,
+      avatarSrc: it.avatarPath ? apiArtistAvatarImage(it.id as ArtistId) : undefined,
     })),
     album: song.album
       ? {
           id: song.album.id as AlbumId,
           title: song.album.title,
-          coverImagePath: song.album.title,
+          coverImageSrc: apiAlbumCoverImage(song.album.id as AlbumId),
         }
       : null,
   };

@@ -24,6 +24,10 @@ export function convertArtistForOutput(
   return {
     id: artist.id as ArtistId,
     name: artist.name,
-    avatarSrc: artist.avatarPath ? apiArtistAvatarImage(artist.id as ArtistId) : apiSongCoverImage(artist.songs[0].id as SongId),
+    avatarSrc: artist.avatarPath
+      ? apiArtistAvatarImage(artist.id as ArtistId)
+      : artist.songs.length > 0
+        ? apiSongCoverImage(artist.songs[0].id as SongId)
+        : undefined,
   };
 };
