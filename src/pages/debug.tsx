@@ -17,17 +17,17 @@ import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export default function DebugPage() {
-  const { data, isLoading } = trpc.user.userInfo.useQuery();
-  const { data: songs, fetchNextPage } = trpc.musicRegistry.queryInfiniteSongs.useInfiniteQuery({
+  const [data] = trpc.user.userInfo.useSuspenseQuery();
+  const [songs, { fetchNextPage }] = trpc.musicRegistry.queryInfiniteSongs.useSuspenseInfiniteQuery({
     query: { type: 'all' },
     limit: 10,
   }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
-  const { data: activeClients, refetch } = trpc.pipraNetwork.getMyActiveClients.useQuery();
-  const status = usePipraGlobalState(state => state.pipraNetworkStatus);
+  const [activeClients, { refetch }] = trpc.pipraNetwork.getMyActiveClients.useSuspenseQuery();
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 
+  const status = usePipraGlobalState(state => state.pipraNetworkStatus);
   const queue = usePipraPlaybackState(state => state.queue);
   const queueIndex = usePipraPlaybackState(state => state.queueIndex);
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
@@ -53,9 +53,7 @@ export default function DebugPage() {
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
       <H1>
-        {isLoading
-          ? 'Loading...'
-          : `Welcome, ${data?.displayName}`}
+        {`Welcome, ${data?.displayName}`}
       </H1>
 
       <div className="flex flex-row items-center gap-2">
