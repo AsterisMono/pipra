@@ -64,7 +64,7 @@ export const SongScalarFieldEnumSchema = z.enum(['id','providerId','providerToke
 
 export const ArtistScalarFieldEnumSchema = z.enum(['id','name','avatarPath','createdAt','updatedAt']);
 
-export const AlbumScalarFieldEnumSchema = z.enum(['id','title','albumArtists','coverImagePath','createdAt','updatedAt']);
+export const AlbumScalarFieldEnumSchema = z.enum(['id','title','albumArtists','createdAt','updatedAt']);
 
 export const PlaylistSongScalarFieldEnumSchema = z.enum(['id','songId','playlistId','positionInPlaylist','addedAt']);
 
@@ -162,7 +162,6 @@ export const AlbumSchema = z.object({
   id: z.string(),
   title: z.string(),
   albumArtists: z.string(),
-  coverImagePath: z.string().nullable(),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
 })
@@ -364,7 +363,7 @@ export const ArtistSelectSchema: z.ZodType<Prisma.ArtistSelect> = z.object({
 //------------------------------------------------------
 
 export const AlbumIncludeSchema: z.ZodType<Prisma.AlbumInclude> = z.object({
-  song: z.union([z.boolean(),z.lazy(() => SongFindManyArgsSchema)]).optional(),
+  songs: z.union([z.boolean(),z.lazy(() => SongFindManyArgsSchema)]).optional(),
   _count: z.union([z.boolean(),z.lazy(() => AlbumCountOutputTypeArgsSchema)]).optional(),
 }).strict()
 
@@ -378,17 +377,16 @@ export const AlbumCountOutputTypeArgsSchema: z.ZodType<Prisma.AlbumCountOutputTy
 }).strict();
 
 export const AlbumCountOutputTypeSelectSchema: z.ZodType<Prisma.AlbumCountOutputTypeSelect> = z.object({
-  song: z.boolean().optional(),
+  songs: z.boolean().optional(),
 }).strict();
 
 export const AlbumSelectSchema: z.ZodType<Prisma.AlbumSelect> = z.object({
   id: z.boolean().optional(),
   title: z.boolean().optional(),
   albumArtists: z.boolean().optional(),
-  coverImagePath: z.boolean().optional(),
   createdAt: z.boolean().optional(),
   updatedAt: z.boolean().optional(),
-  song: z.union([z.boolean(),z.lazy(() => SongFindManyArgsSchema)]).optional(),
+  songs: z.union([z.boolean(),z.lazy(() => SongFindManyArgsSchema)]).optional(),
   _count: z.union([z.boolean(),z.lazy(() => AlbumCountOutputTypeArgsSchema)]).optional(),
 }).strict()
 
@@ -803,20 +801,18 @@ export const AlbumWhereInputSchema: z.ZodType<Prisma.AlbumWhereInput> = z.object
   id: z.union([ z.lazy(() => UuidFilterSchema),z.string() ]).optional(),
   title: z.union([ z.lazy(() => StringFilterSchema),z.string() ]).optional(),
   albumArtists: z.union([ z.lazy(() => StringFilterSchema),z.string() ]).optional(),
-  coverImagePath: z.union([ z.lazy(() => StringNullableFilterSchema),z.string() ]).optional().nullable(),
   createdAt: z.union([ z.lazy(() => DateTimeFilterSchema),z.coerce.date() ]).optional(),
   updatedAt: z.union([ z.lazy(() => DateTimeFilterSchema),z.coerce.date() ]).optional(),
-  song: z.lazy(() => SongListRelationFilterSchema).optional()
+  songs: z.lazy(() => SongListRelationFilterSchema).optional()
 }).strict();
 
 export const AlbumOrderByWithRelationInputSchema: z.ZodType<Prisma.AlbumOrderByWithRelationInput> = z.object({
   id: z.lazy(() => SortOrderSchema).optional(),
   title: z.lazy(() => SortOrderSchema).optional(),
   albumArtists: z.lazy(() => SortOrderSchema).optional(),
-  coverImagePath: z.union([ z.lazy(() => SortOrderSchema),z.lazy(() => SortOrderInputSchema) ]).optional(),
   createdAt: z.lazy(() => SortOrderSchema).optional(),
   updatedAt: z.lazy(() => SortOrderSchema).optional(),
-  song: z.lazy(() => SongOrderByRelationAggregateInputSchema).optional()
+  songs: z.lazy(() => SongOrderByRelationAggregateInputSchema).optional()
 }).strict();
 
 export const AlbumWhereUniqueInputSchema: z.ZodType<Prisma.AlbumWhereUniqueInput> = z.object({
@@ -829,17 +825,15 @@ export const AlbumWhereUniqueInputSchema: z.ZodType<Prisma.AlbumWhereUniqueInput
   NOT: z.union([ z.lazy(() => AlbumWhereInputSchema),z.lazy(() => AlbumWhereInputSchema).array() ]).optional(),
   title: z.union([ z.lazy(() => StringFilterSchema),z.string() ]).optional(),
   albumArtists: z.union([ z.lazy(() => StringFilterSchema),z.string() ]).optional(),
-  coverImagePath: z.union([ z.lazy(() => StringNullableFilterSchema),z.string() ]).optional().nullable(),
   createdAt: z.union([ z.lazy(() => DateTimeFilterSchema),z.coerce.date() ]).optional(),
   updatedAt: z.union([ z.lazy(() => DateTimeFilterSchema),z.coerce.date() ]).optional(),
-  song: z.lazy(() => SongListRelationFilterSchema).optional()
+  songs: z.lazy(() => SongListRelationFilterSchema).optional()
 }).strict());
 
 export const AlbumOrderByWithAggregationInputSchema: z.ZodType<Prisma.AlbumOrderByWithAggregationInput> = z.object({
   id: z.lazy(() => SortOrderSchema).optional(),
   title: z.lazy(() => SortOrderSchema).optional(),
   albumArtists: z.lazy(() => SortOrderSchema).optional(),
-  coverImagePath: z.union([ z.lazy(() => SortOrderSchema),z.lazy(() => SortOrderInputSchema) ]).optional(),
   createdAt: z.lazy(() => SortOrderSchema).optional(),
   updatedAt: z.lazy(() => SortOrderSchema).optional(),
   _count: z.lazy(() => AlbumCountOrderByAggregateInputSchema).optional(),
@@ -854,7 +848,6 @@ export const AlbumScalarWhereWithAggregatesInputSchema: z.ZodType<Prisma.AlbumSc
   id: z.union([ z.lazy(() => UuidWithAggregatesFilterSchema),z.string() ]).optional(),
   title: z.union([ z.lazy(() => StringWithAggregatesFilterSchema),z.string() ]).optional(),
   albumArtists: z.union([ z.lazy(() => StringWithAggregatesFilterSchema),z.string() ]).optional(),
-  coverImagePath: z.union([ z.lazy(() => StringNullableWithAggregatesFilterSchema),z.string() ]).optional().nullable(),
   createdAt: z.union([ z.lazy(() => DateTimeWithAggregatesFilterSchema),z.coerce.date() ]).optional(),
   updatedAt: z.union([ z.lazy(() => DateTimeWithAggregatesFilterSchema),z.coerce.date() ]).optional(),
 }).strict();
@@ -1274,7 +1267,7 @@ export const SongCreateInputSchema: z.ZodType<Prisma.SongCreateInput> = z.object
   provider: z.lazy(() => MusicProviderCreateNestedOneWithoutSongsInputSchema),
   artists: z.lazy(() => ArtistCreateNestedManyWithoutSongsInputSchema).optional(),
   asPlaylistSongs: z.lazy(() => PlaylistSongCreateNestedManyWithoutSongInputSchema).optional(),
-  album: z.lazy(() => AlbumCreateNestedOneWithoutSongInputSchema).optional()
+  album: z.lazy(() => AlbumCreateNestedOneWithoutSongsInputSchema).optional()
 }).strict();
 
 export const SongUncheckedCreateInputSchema: z.ZodType<Prisma.SongUncheckedCreateInput> = z.object({
@@ -1306,7 +1299,7 @@ export const SongUpdateInputSchema: z.ZodType<Prisma.SongUpdateInput> = z.object
   provider: z.lazy(() => MusicProviderUpdateOneRequiredWithoutSongsNestedInputSchema).optional(),
   artists: z.lazy(() => ArtistUpdateManyWithoutSongsNestedInputSchema).optional(),
   asPlaylistSongs: z.lazy(() => PlaylistSongUpdateManyWithoutSongNestedInputSchema).optional(),
-  album: z.lazy(() => AlbumUpdateOneWithoutSongNestedInputSchema).optional()
+  album: z.lazy(() => AlbumUpdateOneWithoutSongsNestedInputSchema).optional()
 }).strict();
 
 export const SongUncheckedUpdateInputSchema: z.ZodType<Prisma.SongUncheckedUpdateInput> = z.object({
@@ -1429,47 +1422,42 @@ export const AlbumCreateInputSchema: z.ZodType<Prisma.AlbumCreateInput> = z.obje
   id: z.string(),
   title: z.string(),
   albumArtists: z.string(),
-  coverImagePath: z.string().optional().nullable(),
   createdAt: z.coerce.date().optional(),
   updatedAt: z.coerce.date().optional(),
-  song: z.lazy(() => SongCreateNestedManyWithoutAlbumInputSchema).optional()
+  songs: z.lazy(() => SongCreateNestedManyWithoutAlbumInputSchema).optional()
 }).strict();
 
 export const AlbumUncheckedCreateInputSchema: z.ZodType<Prisma.AlbumUncheckedCreateInput> = z.object({
   id: z.string(),
   title: z.string(),
   albumArtists: z.string(),
-  coverImagePath: z.string().optional().nullable(),
   createdAt: z.coerce.date().optional(),
   updatedAt: z.coerce.date().optional(),
-  song: z.lazy(() => SongUncheckedCreateNestedManyWithoutAlbumInputSchema).optional()
+  songs: z.lazy(() => SongUncheckedCreateNestedManyWithoutAlbumInputSchema).optional()
 }).strict();
 
 export const AlbumUpdateInputSchema: z.ZodType<Prisma.AlbumUpdateInput> = z.object({
   id: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   title: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   albumArtists: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  coverImagePath: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
   createdAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
-  song: z.lazy(() => SongUpdateManyWithoutAlbumNestedInputSchema).optional()
+  songs: z.lazy(() => SongUpdateManyWithoutAlbumNestedInputSchema).optional()
 }).strict();
 
 export const AlbumUncheckedUpdateInputSchema: z.ZodType<Prisma.AlbumUncheckedUpdateInput> = z.object({
   id: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   title: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   albumArtists: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  coverImagePath: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
   createdAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
-  song: z.lazy(() => SongUncheckedUpdateManyWithoutAlbumNestedInputSchema).optional()
+  songs: z.lazy(() => SongUncheckedUpdateManyWithoutAlbumNestedInputSchema).optional()
 }).strict();
 
 export const AlbumCreateManyInputSchema: z.ZodType<Prisma.AlbumCreateManyInput> = z.object({
   id: z.string(),
   title: z.string(),
   albumArtists: z.string(),
-  coverImagePath: z.string().optional().nullable(),
   createdAt: z.coerce.date().optional(),
   updatedAt: z.coerce.date().optional()
 }).strict();
@@ -1478,7 +1466,6 @@ export const AlbumUpdateManyMutationInputSchema: z.ZodType<Prisma.AlbumUpdateMan
   id: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   title: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   albumArtists: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  coverImagePath: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
   createdAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
 }).strict();
@@ -1487,7 +1474,6 @@ export const AlbumUncheckedUpdateManyInputSchema: z.ZodType<Prisma.AlbumUnchecke
   id: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   title: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   albumArtists: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  coverImagePath: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
   createdAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
 }).strict();
@@ -2156,7 +2142,6 @@ export const AlbumCountOrderByAggregateInputSchema: z.ZodType<Prisma.AlbumCountO
   id: z.lazy(() => SortOrderSchema).optional(),
   title: z.lazy(() => SortOrderSchema).optional(),
   albumArtists: z.lazy(() => SortOrderSchema).optional(),
-  coverImagePath: z.lazy(() => SortOrderSchema).optional(),
   createdAt: z.lazy(() => SortOrderSchema).optional(),
   updatedAt: z.lazy(() => SortOrderSchema).optional()
 }).strict();
@@ -2165,7 +2150,6 @@ export const AlbumMaxOrderByAggregateInputSchema: z.ZodType<Prisma.AlbumMaxOrder
   id: z.lazy(() => SortOrderSchema).optional(),
   title: z.lazy(() => SortOrderSchema).optional(),
   albumArtists: z.lazy(() => SortOrderSchema).optional(),
-  coverImagePath: z.lazy(() => SortOrderSchema).optional(),
   createdAt: z.lazy(() => SortOrderSchema).optional(),
   updatedAt: z.lazy(() => SortOrderSchema).optional()
 }).strict();
@@ -2174,7 +2158,6 @@ export const AlbumMinOrderByAggregateInputSchema: z.ZodType<Prisma.AlbumMinOrder
   id: z.lazy(() => SortOrderSchema).optional(),
   title: z.lazy(() => SortOrderSchema).optional(),
   albumArtists: z.lazy(() => SortOrderSchema).optional(),
-  coverImagePath: z.lazy(() => SortOrderSchema).optional(),
   createdAt: z.lazy(() => SortOrderSchema).optional(),
   updatedAt: z.lazy(() => SortOrderSchema).optional()
 }).strict();
@@ -2495,9 +2478,9 @@ export const PlaylistSongCreateNestedManyWithoutSongInputSchema: z.ZodType<Prism
   connect: z.union([ z.lazy(() => PlaylistSongWhereUniqueInputSchema),z.lazy(() => PlaylistSongWhereUniqueInputSchema).array() ]).optional(),
 }).strict();
 
-export const AlbumCreateNestedOneWithoutSongInputSchema: z.ZodType<Prisma.AlbumCreateNestedOneWithoutSongInput> = z.object({
-  create: z.union([ z.lazy(() => AlbumCreateWithoutSongInputSchema),z.lazy(() => AlbumUncheckedCreateWithoutSongInputSchema) ]).optional(),
-  connectOrCreate: z.lazy(() => AlbumCreateOrConnectWithoutSongInputSchema).optional(),
+export const AlbumCreateNestedOneWithoutSongsInputSchema: z.ZodType<Prisma.AlbumCreateNestedOneWithoutSongsInput> = z.object({
+  create: z.union([ z.lazy(() => AlbumCreateWithoutSongsInputSchema),z.lazy(() => AlbumUncheckedCreateWithoutSongsInputSchema) ]).optional(),
+  connectOrCreate: z.lazy(() => AlbumCreateOrConnectWithoutSongsInputSchema).optional(),
   connect: z.lazy(() => AlbumWhereUniqueInputSchema).optional()
 }).strict();
 
@@ -2569,14 +2552,14 @@ export const PlaylistSongUpdateManyWithoutSongNestedInputSchema: z.ZodType<Prism
   deleteMany: z.union([ z.lazy(() => PlaylistSongScalarWhereInputSchema),z.lazy(() => PlaylistSongScalarWhereInputSchema).array() ]).optional(),
 }).strict();
 
-export const AlbumUpdateOneWithoutSongNestedInputSchema: z.ZodType<Prisma.AlbumUpdateOneWithoutSongNestedInput> = z.object({
-  create: z.union([ z.lazy(() => AlbumCreateWithoutSongInputSchema),z.lazy(() => AlbumUncheckedCreateWithoutSongInputSchema) ]).optional(),
-  connectOrCreate: z.lazy(() => AlbumCreateOrConnectWithoutSongInputSchema).optional(),
-  upsert: z.lazy(() => AlbumUpsertWithoutSongInputSchema).optional(),
+export const AlbumUpdateOneWithoutSongsNestedInputSchema: z.ZodType<Prisma.AlbumUpdateOneWithoutSongsNestedInput> = z.object({
+  create: z.union([ z.lazy(() => AlbumCreateWithoutSongsInputSchema),z.lazy(() => AlbumUncheckedCreateWithoutSongsInputSchema) ]).optional(),
+  connectOrCreate: z.lazy(() => AlbumCreateOrConnectWithoutSongsInputSchema).optional(),
+  upsert: z.lazy(() => AlbumUpsertWithoutSongsInputSchema).optional(),
   disconnect: z.union([ z.boolean(),z.lazy(() => AlbumWhereInputSchema) ]).optional(),
   delete: z.union([ z.boolean(),z.lazy(() => AlbumWhereInputSchema) ]).optional(),
   connect: z.lazy(() => AlbumWhereUniqueInputSchema).optional(),
-  update: z.union([ z.lazy(() => AlbumUpdateToOneWithWhereWithoutSongInputSchema),z.lazy(() => AlbumUpdateWithoutSongInputSchema),z.lazy(() => AlbumUncheckedUpdateWithoutSongInputSchema) ]).optional(),
+  update: z.union([ z.lazy(() => AlbumUpdateToOneWithWhereWithoutSongsInputSchema),z.lazy(() => AlbumUpdateWithoutSongsInputSchema),z.lazy(() => AlbumUncheckedUpdateWithoutSongsInputSchema) ]).optional(),
 }).strict();
 
 export const ArtistUncheckedUpdateManyWithoutSongsNestedInputSchema: z.ZodType<Prisma.ArtistUncheckedUpdateManyWithoutSongsNestedInput> = z.object({
@@ -3178,7 +3161,7 @@ export const SongCreateWithoutProviderInputSchema: z.ZodType<Prisma.SongCreateWi
   updatedAt: z.coerce.date().optional(),
   artists: z.lazy(() => ArtistCreateNestedManyWithoutSongsInputSchema).optional(),
   asPlaylistSongs: z.lazy(() => PlaylistSongCreateNestedManyWithoutSongInputSchema).optional(),
-  album: z.lazy(() => AlbumCreateNestedOneWithoutSongInputSchema).optional()
+  album: z.lazy(() => AlbumCreateNestedOneWithoutSongsInputSchema).optional()
 }).strict();
 
 export const SongUncheckedCreateWithoutProviderInputSchema: z.ZodType<Prisma.SongUncheckedCreateWithoutProviderInput> = z.object({
@@ -3386,27 +3369,25 @@ export const PlaylistSongCreateManySongInputEnvelopeSchema: z.ZodType<Prisma.Pla
   skipDuplicates: z.boolean().optional()
 }).strict();
 
-export const AlbumCreateWithoutSongInputSchema: z.ZodType<Prisma.AlbumCreateWithoutSongInput> = z.object({
+export const AlbumCreateWithoutSongsInputSchema: z.ZodType<Prisma.AlbumCreateWithoutSongsInput> = z.object({
   id: z.string(),
   title: z.string(),
   albumArtists: z.string(),
-  coverImagePath: z.string().optional().nullable(),
   createdAt: z.coerce.date().optional(),
   updatedAt: z.coerce.date().optional()
 }).strict();
 
-export const AlbumUncheckedCreateWithoutSongInputSchema: z.ZodType<Prisma.AlbumUncheckedCreateWithoutSongInput> = z.object({
+export const AlbumUncheckedCreateWithoutSongsInputSchema: z.ZodType<Prisma.AlbumUncheckedCreateWithoutSongsInput> = z.object({
   id: z.string(),
   title: z.string(),
   albumArtists: z.string(),
-  coverImagePath: z.string().optional().nullable(),
   createdAt: z.coerce.date().optional(),
   updatedAt: z.coerce.date().optional()
 }).strict();
 
-export const AlbumCreateOrConnectWithoutSongInputSchema: z.ZodType<Prisma.AlbumCreateOrConnectWithoutSongInput> = z.object({
+export const AlbumCreateOrConnectWithoutSongsInputSchema: z.ZodType<Prisma.AlbumCreateOrConnectWithoutSongsInput> = z.object({
   where: z.lazy(() => AlbumWhereUniqueInputSchema),
-  create: z.union([ z.lazy(() => AlbumCreateWithoutSongInputSchema),z.lazy(() => AlbumUncheckedCreateWithoutSongInputSchema) ]),
+  create: z.union([ z.lazy(() => AlbumCreateWithoutSongsInputSchema),z.lazy(() => AlbumUncheckedCreateWithoutSongsInputSchema) ]),
 }).strict();
 
 export const MusicProviderUpsertWithoutSongsInputSchema: z.ZodType<Prisma.MusicProviderUpsertWithoutSongsInput> = z.object({
@@ -3492,31 +3473,29 @@ export const PlaylistSongScalarWhereInputSchema: z.ZodType<Prisma.PlaylistSongSc
   addedAt: z.union([ z.lazy(() => DateTimeFilterSchema),z.coerce.date() ]).optional(),
 }).strict();
 
-export const AlbumUpsertWithoutSongInputSchema: z.ZodType<Prisma.AlbumUpsertWithoutSongInput> = z.object({
-  update: z.union([ z.lazy(() => AlbumUpdateWithoutSongInputSchema),z.lazy(() => AlbumUncheckedUpdateWithoutSongInputSchema) ]),
-  create: z.union([ z.lazy(() => AlbumCreateWithoutSongInputSchema),z.lazy(() => AlbumUncheckedCreateWithoutSongInputSchema) ]),
+export const AlbumUpsertWithoutSongsInputSchema: z.ZodType<Prisma.AlbumUpsertWithoutSongsInput> = z.object({
+  update: z.union([ z.lazy(() => AlbumUpdateWithoutSongsInputSchema),z.lazy(() => AlbumUncheckedUpdateWithoutSongsInputSchema) ]),
+  create: z.union([ z.lazy(() => AlbumCreateWithoutSongsInputSchema),z.lazy(() => AlbumUncheckedCreateWithoutSongsInputSchema) ]),
   where: z.lazy(() => AlbumWhereInputSchema).optional()
 }).strict();
 
-export const AlbumUpdateToOneWithWhereWithoutSongInputSchema: z.ZodType<Prisma.AlbumUpdateToOneWithWhereWithoutSongInput> = z.object({
+export const AlbumUpdateToOneWithWhereWithoutSongsInputSchema: z.ZodType<Prisma.AlbumUpdateToOneWithWhereWithoutSongsInput> = z.object({
   where: z.lazy(() => AlbumWhereInputSchema).optional(),
-  data: z.union([ z.lazy(() => AlbumUpdateWithoutSongInputSchema),z.lazy(() => AlbumUncheckedUpdateWithoutSongInputSchema) ]),
+  data: z.union([ z.lazy(() => AlbumUpdateWithoutSongsInputSchema),z.lazy(() => AlbumUncheckedUpdateWithoutSongsInputSchema) ]),
 }).strict();
 
-export const AlbumUpdateWithoutSongInputSchema: z.ZodType<Prisma.AlbumUpdateWithoutSongInput> = z.object({
+export const AlbumUpdateWithoutSongsInputSchema: z.ZodType<Prisma.AlbumUpdateWithoutSongsInput> = z.object({
   id: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   title: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   albumArtists: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  coverImagePath: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
   createdAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
 }).strict();
 
-export const AlbumUncheckedUpdateWithoutSongInputSchema: z.ZodType<Prisma.AlbumUncheckedUpdateWithoutSongInput> = z.object({
+export const AlbumUncheckedUpdateWithoutSongsInputSchema: z.ZodType<Prisma.AlbumUncheckedUpdateWithoutSongsInput> = z.object({
   id: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   title: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   albumArtists: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  coverImagePath: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
   createdAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
 }).strict();
@@ -3533,7 +3512,7 @@ export const SongCreateWithoutArtistsInputSchema: z.ZodType<Prisma.SongCreateWit
   updatedAt: z.coerce.date().optional(),
   provider: z.lazy(() => MusicProviderCreateNestedOneWithoutSongsInputSchema),
   asPlaylistSongs: z.lazy(() => PlaylistSongCreateNestedManyWithoutSongInputSchema).optional(),
-  album: z.lazy(() => AlbumCreateNestedOneWithoutSongInputSchema).optional()
+  album: z.lazy(() => AlbumCreateNestedOneWithoutSongsInputSchema).optional()
 }).strict();
 
 export const SongUncheckedCreateWithoutArtistsInputSchema: z.ZodType<Prisma.SongUncheckedCreateWithoutArtistsInput> = z.object({
@@ -3640,7 +3619,7 @@ export const SongCreateWithoutAsPlaylistSongsInputSchema: z.ZodType<Prisma.SongC
   updatedAt: z.coerce.date().optional(),
   provider: z.lazy(() => MusicProviderCreateNestedOneWithoutSongsInputSchema),
   artists: z.lazy(() => ArtistCreateNestedManyWithoutSongsInputSchema).optional(),
-  album: z.lazy(() => AlbumCreateNestedOneWithoutSongInputSchema).optional()
+  album: z.lazy(() => AlbumCreateNestedOneWithoutSongsInputSchema).optional()
 }).strict();
 
 export const SongUncheckedCreateWithoutAsPlaylistSongsInputSchema: z.ZodType<Prisma.SongUncheckedCreateWithoutAsPlaylistSongsInput> = z.object({
@@ -3709,7 +3688,7 @@ export const SongUpdateWithoutAsPlaylistSongsInputSchema: z.ZodType<Prisma.SongU
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   provider: z.lazy(() => MusicProviderUpdateOneRequiredWithoutSongsNestedInputSchema).optional(),
   artists: z.lazy(() => ArtistUpdateManyWithoutSongsNestedInputSchema).optional(),
-  album: z.lazy(() => AlbumUpdateOneWithoutSongNestedInputSchema).optional()
+  album: z.lazy(() => AlbumUpdateOneWithoutSongsNestedInputSchema).optional()
 }).strict();
 
 export const SongUncheckedUpdateWithoutAsPlaylistSongsInputSchema: z.ZodType<Prisma.SongUncheckedUpdateWithoutAsPlaylistSongsInput> = z.object({
@@ -4070,7 +4049,7 @@ export const SongUpdateWithoutProviderInputSchema: z.ZodType<Prisma.SongUpdateWi
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   artists: z.lazy(() => ArtistUpdateManyWithoutSongsNestedInputSchema).optional(),
   asPlaylistSongs: z.lazy(() => PlaylistSongUpdateManyWithoutSongNestedInputSchema).optional(),
-  album: z.lazy(() => AlbumUpdateOneWithoutSongNestedInputSchema).optional()
+  album: z.lazy(() => AlbumUpdateOneWithoutSongsNestedInputSchema).optional()
 }).strict();
 
 export const SongUncheckedUpdateWithoutProviderInputSchema: z.ZodType<Prisma.SongUncheckedUpdateWithoutProviderInput> = z.object({
@@ -4165,7 +4144,7 @@ export const SongUpdateWithoutArtistsInputSchema: z.ZodType<Prisma.SongUpdateWit
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   provider: z.lazy(() => MusicProviderUpdateOneRequiredWithoutSongsNestedInputSchema).optional(),
   asPlaylistSongs: z.lazy(() => PlaylistSongUpdateManyWithoutSongNestedInputSchema).optional(),
-  album: z.lazy(() => AlbumUpdateOneWithoutSongNestedInputSchema).optional()
+  album: z.lazy(() => AlbumUpdateOneWithoutSongsNestedInputSchema).optional()
 }).strict();
 
 export const SongUncheckedUpdateWithoutArtistsInputSchema: z.ZodType<Prisma.SongUncheckedUpdateWithoutArtistsInput> = z.object({

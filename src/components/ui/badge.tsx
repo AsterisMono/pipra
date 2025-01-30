@@ -23,9 +23,29 @@ const badgeVariants = cva(
   },
 );
 
+const badgeButtonVariants = cva(
+  'inline-flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 px-3 py-[6px] rounded-3xl font-normal text-sm cursor-pointer select-none',
+  {
+    variants: {
+      variant: {
+        default: 'bg-muted hover:bg-muted/80',
+        selected: 'bg-foreground text-background hover:bg-foreground/80',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
+  },
+);
+
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
-  VariantProps<typeof badgeVariants> {}
+  VariantProps<typeof badgeVariants> { }
+
+export interface BadgeButtonProps
+  extends React.HTMLAttributes<HTMLDivElement> {
+  selected: boolean
+}
 
 function Badge({ className, variant, ...props }: BadgeProps) {
   return (
@@ -33,4 +53,10 @@ function Badge({ className, variant, ...props }: BadgeProps) {
   );
 }
 
-export { Badge, badgeVariants };
+function BadgeButton({ className, selected, ...props }: BadgeButtonProps) {
+  return (
+    <div className={cn(badgeButtonVariants({ variant: selected ? 'selected' : 'default' }), className)} {...props} />
+  );
+}
+
+export { Badge, BadgeButton };

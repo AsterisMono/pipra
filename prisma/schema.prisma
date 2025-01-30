@@ -82,9 +82,8 @@ model Album {
   title          String
   // AlbumArtists is a single string separated by & , \\ ; or sometimes feat.
   albumArtists   String
-  coverImagePath String?
 
-  song Song[]
+  songs Song[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

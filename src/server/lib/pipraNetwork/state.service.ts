@@ -3,12 +3,13 @@ import { isNil } from 'lodash-es';
 import { z } from 'zod';
 import { SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import { logger } from '~pipra/server/lib/logger';
-import { getActiveClientById, getActiveClientsByUser } from '~pipra/server/lib/pipraNetwork/clientManager';
-import { sendEvent } from '~pipra/server/lib/pipraNetwork/eventChannel';
+import { getActiveClientById, getActiveClientsByUser } from '~pipra/server/lib/pipraNetwork/clientManager.service';
+import { sendEvent } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.service';
 
 export const ServerPlaybackStateSchema = z.object({
   timestamp: z.number(),
   state: SerializablePlaybackStateSchema,
+  version: z.number().optional(),
 });
 
 type ServerPlaybackState = z.infer<typeof ServerPlaybackStateSchema>;
@@ -20,8 +21,20 @@ function invalidateClientPlaybackState(clientId: ClientId) {
   client && sendEvent(client.clientId, 'general', { type: 'invalidatePlaybackState' });
 }
 
-export function getServerPlaybackState(userId: UserId) {
-  return stateMap.get(userId);
+export function getServerPlaybackState(userId: UserId): ServerPlaybackState {
+  const currentServerState = stateMap.get(userId);
+  if (currentServerState) {
+    return currentServerState;
+  }
+  else {
+    const blank: ServerPlaybackState = {
+      timestamp: new Date().getTime(),
+      state: SerializablePlaybackStateSchema.parse({}),
+      version: 0,
+    };
+    stateMap.set(userId, blank);
+    return blank;
+  }
 }
 
 export function setServerPlaybackState(userId: UserId, state: ServerPlaybackState, fromClientId?: ClientId) {
@@ -49,6 +62,6 @@ export function setServerPlaybackState(userId: UserId, state: ServerPlaybackStat
   clientsToNotify.forEach(invalidateClientPlaybackState);
 }
 
-export function deleteState(userId: UserId) {
+export function deleteServerPlaybackState(userId: UserId) {
   stateMap.delete(userId);
 }

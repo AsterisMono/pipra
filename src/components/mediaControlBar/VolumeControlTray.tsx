@@ -1,12 +1,14 @@
 import { AudioLines, ListMusic, Maximize2, MonitorSpeaker, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '~pipra/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '~pipra/components/ui/popover';
+import { Skeleton } from '~pipra/components/ui/skeleton';
 import { Slider } from '~pipra/components/ui/slider';
 import { Toggle } from '~pipra/components/ui/toggle';
 import { P } from '~pipra/components/ui/typography';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
+import { withStates } from '~pipra/lib/withStates';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
@@ -30,17 +32,16 @@ function VolumeSlider({ className }: { className?: string }) {
   );
 }
 
-function RemotePlayPopover() {
-  const { data: activeClients } = trpc.pipraNetwork.getActiveClients.useQuery();
-  const thisClientId = usePipraSessionState(state => state.clientId);
-  const setLeadingClient = usePipraPlaybackState(state => state.setLeadingClient);
-  const leadingClient = usePipraPlaybackState(state => state.leadingClient);
+const RemotePlayPopover = withStates({
+  Success: () => {
+    const [activeClients] = trpc.pipraNetwork.getMyActiveClients.useSuspenseQuery();
+    const thisClientId = usePipraSessionState(state => state.clientId);
+    const setLeadingClient = usePipraPlaybackState(state => state.setLeadingClient);
+    const leadingClient = usePipraPlaybackState(state => state.leadingClient);
 
-  return (
-    <>
-      <P className="text-sm font-bold mb-2">Play on</P>
+    return (
       <div className={`flex flex-col gap-2 ${geistMono.className}`}>
-        {activeClients?.map(client => (
+        {activeClients.map(client => (
           <Button
             key={client.clientId}
             variant="outline"
@@ -52,9 +53,15 @@ function RemotePlayPopover() {
           </Button>
         ))}
       </div>
-    </>
-  );
-}
+    );
+  },
+  Pending: (
+    <div className="flex flex-col gap-2">
+      <Skeleton className="w-full h-8" />
+      <Skeleton className="w-full h-8" />
+    </div>
+  ),
+});
 
 export function VolumeControlTray() {
   const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel);
@@ -68,6 +75,7 @@ export function VolumeControlTray() {
           </Button>
         </PopoverTrigger>
         <PopoverContent>
+          <P className="text-sm font-bold mb-2">Play on</P>
           <RemotePlayPopover />
         </PopoverContent>
       </Popover>

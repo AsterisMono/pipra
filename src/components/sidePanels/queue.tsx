@@ -10,6 +10,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import {
+  restrictToFirstScrollableAncestor,
   restrictToVerticalAxis,
 } from '@dnd-kit/modifiers';
 import {
@@ -18,74 +19,68 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { isNil } from 'lodash-es';
 import { Trash2, X } from 'lucide-react';
 import { useCallback, useRef } from 'react';
-import { Song } from '~pipra/components/Song';
+import { MusicItemSkeleton } from '~pipra/components/musicItem';
 import { SongContextMenu } from '~pipra/components/SongContextMenu';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
-import { Skeleton } from '~pipra/components/ui/skeleton';
+import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
+import { withStates } from '~pipra/lib/withStates';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
+import { SongItem } from '../musicItem/SongItem';
 
-function QueueItemSkeleton() {
-  return (
-    <div className="flex flex-row items-center gap-4 rounded-md px-2 py-2">
-      <Skeleton className="h-12 w-12 flex-shrink-0" />
-      <div className="flex-1 min-w-0 flex flex-col gap-2">
-        <Skeleton className="h-4 w-36" />
-        <Skeleton className="h-3 w-16" />
-      </div>
-    </div>
-  );
-}
+const QueueItem = withStates({
+  Success: ({ songId, index, renderKey, scrollToTop }: { songId: SongId, index: number, renderKey: UniqueIdentifier, scrollToTop?: () => void }) => {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+    } = useSortable({ id: renderKey });
 
-export function QueueItem({ songId, index, renderKey, scrollToTop }: { songId: SongId, index: number, renderKey: UniqueIdentifier, scrollToTop?: () => void }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-  } = useSortable({ id: renderKey });
+    const style = {
+      // https://github.com/clauderic/dnd-kit/issues/817
+      transform: CSS.Translate.toString(transform),
+      transition,
+    };
 
-  const style = {
-    // https://github.com/clauderic/dnd-kit/issues/817
-    transform: CSS.Translate.toString(transform),
-    transition,
-  };
+    const [data] = trpc.musicRegistry.getSong.useSuspenseQuery({ id: songId });
 
-  const { data, isLoading } = trpc.musicRegistry.getSong.useQuery({ id: songId });
+    // TODO: graceful error handling
+    if (!data)
+      throw new Error('Song not found');
 
-  const remove = usePipraPlaybackState(state => state.remove);
-  const jump = usePipraPlaybackState(state => state.jump);
+    const remove = usePipraPlaybackState(state => state.remove);
+    const jump = usePipraPlaybackState(state => state.jump);
 
-  return (isLoading || isNil(data))
-    ? <QueueItemSkeleton />
-    : (
-        <ContextMenu>
-          <ContextMenuTrigger asChild>
-            <div
-              className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container"
-              style={style}
-              onDoubleClick={() => {
-                jump(index);
-                scrollToTop?.();
-              }}
-            >
-              <Song song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
-              <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
-                <Trash2 />
-              </Button>
-            </div>
-          </ContextMenuTrigger>
-          <SongContextMenu song={data} queueIndex={index} />
-        </ContextMenu>
-      );
-}
+    return (
+      <ContextMenu>
+        <ContextMenuTrigger asChild>
+          <div
+            className="flex flex-row items-center group hover:bg-muted px-2 py-2 rounded-sm hover:z-10 group/container relative"
+            style={style}
+            onDoubleClick={() => {
+              jump(index);
+              scrollToTop?.();
+            }}
+          >
+            <SongItem song={data} className="flex-1" ref={setNodeRef} {...listeners} {...attributes} />
+            <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
+              <Trash2 />
+            </Button>
+          </div>
+        </ContextMenuTrigger>
+        <SongContextMenu song={data} queueIndex={index} />
+      </ContextMenu>
+    );
+  },
+  Pending: <MusicItemSkeleton className="px-2 py-2" />,
+});
 
 export function Queue({
   className,
@@ -100,7 +95,11 @@ export function Queue({
   const clearUnplayed = usePipraPlaybackState(state => state.clearUnplayed);
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
   );
 
   const queueItems = queue;
@@ -109,32 +108,32 @@ export function Queue({
   const scrollToTop = useCallback(() => headerRef.current?.scrollIntoView(), [headerRef]);
 
   return (
-    <div className={cn('px-2 py-2 flex flex-col', className)} ref={headerRef}>
-      <div className="h-12 px-2 flex flex-row items-center justify-between text-lg font-semibold">
+    <div className={cn('px-2 pt-2 flex flex-col min-h-0', className)} ref={headerRef}>
+      <div className="h-12 px-2 flex flex-row items-center justify-between text-lg font-semibold flex-shrink-0">
         Queue
         <Button variant="ghost" size="icon" onClick={toggleRightPanel}>
           <X />
         </Button>
       </div>
       {playState !== 'stopped' && (
-        <>
+        <div className="flex-shrink-0">
           <div className="mt-6 mb-2 font-semibold px-2">
             Now Playing
           </div>
           <QueueItem songId={queue[queueIndex].songId} index={queueIndex} renderKey={queue[queueIndex].renderKey} />
-        </>
+        </div>
       )}
-      <div className="mt-4 mb-2 px-2 flex flex-row justify-between items-center">
+      <div className="mt-4 mb-2 px-2 flex flex-row justify-between items-center flex-shrink-0">
         <div className="font-semibold">Next Up</div>
         {/* pb-0.5: Add bottom padding to align baseline. */}
         {/* As UI designers we should trust our own very eyes instead of relying on numbers */}
         <Button variant="solidLink" className="text-muted-foreground p-0 pb-0.5 pr-2" onClick={clearUnplayed}>Clear Queue</Button>
       </div>
-      <div className="flex flex-col">
+      <ScrollArea className="flex flex-col flex-1">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
-          modifiers={[restrictToVerticalAxis]}
+          modifiers={[restrictToVerticalAxis, restrictToFirstScrollableAncestor]}
           onDragEnd={({ active, over }) => {
             if (!over || active.id === over.id)
               return;
@@ -152,7 +151,7 @@ export function Queue({
             )).slice(playState === 'stopped' ? queueIndex : queueIndex + 1)}
           </SortableContext>
         </DndContext>
-      </div>
+      </ScrollArea>
     </div>
   );
 }

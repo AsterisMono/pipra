@@ -112,6 +112,7 @@ export const trpc = createTRPCNext<AppRouter>({
                 });
                 return {
                   headers: getHeaders({ accessToken, clientId }),
+                  heartbeatTimeout: 3 * 60 * 1000,
                 };
               },
             }),
@@ -132,7 +133,6 @@ export const trpc = createTRPCNext<AppRouter>({
           queries: {
             retry(failureCount, error) {
               if (error.message === 'UNAUTHORIZED') {
-                usePipraGlobalState.getState().requestLogin();
                 return false;
               }
               return failureCount < 3;

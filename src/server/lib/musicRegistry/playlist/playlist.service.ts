@@ -1,0 +1,79 @@
+import type { PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
+import type { PlaylistId, SongId, UserId } from '~pipra/types/branded';
+import type { PrismaPagination } from '~pipra/types/utilTypes';
+import { convertPlaylistForOutput, playlistInclude } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
+import { convertSongForOutput, songInclude, type SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
+import prisma from '~pipra/server/lib/prisma';
+
+export async function getSongsByPlaylist(playlistId: PlaylistId, prismaPagniation: PrismaPagination<SongId>): Promise<SongOutput[]> {
+  const { limit, cursor } = prismaPagniation;
+  const playlistSongs = await prisma.playlistSong.findMany({
+    take: limit + 1,
+    cursor: cursor ? { id: cursor } : undefined,
+    include: {
+      song: {
+        include: songInclude,
+      },
+    },
+    where: { playlistId },
+    orderBy: { positionInPlaylist: 'asc' },
+  });
+  return playlistSongs.map(it => convertSongForOutput(it.song));
+}
+
+// TODO: Extract
+export async function queryPlaylists(prismaPagniation: PrismaPagination<PlaylistId>, queryString: string | undefined): Promise<PlaylistOutput[]> {
+  const { limit, cursor } = prismaPagniation;
+  const playlists = await prisma.playlist.findMany({
+    take: limit + 1,
+    where: queryString ? { name: { contains: queryString, mode: 'insensitive' } } : undefined,
+    cursor: cursor ? { id: cursor } : undefined,
+    include: playlistInclude,
+  });
+  return playlists.map(convertPlaylistForOutput);
+}
+
+export async function getPlaylist(id: PlaylistId): Promise<PlaylistOutput | null> {
+  const playlist = await prisma.playlist.findUnique({
+    where: { id },
+    include: playlistInclude,
+  });
+  return playlist ? convertPlaylistForOutput(playlist) : null;
+}
+
+export async function createPlaylist(name: string, description: string, ownerId: UserId): Promise<PlaylistOutput> {
+  const newPlaylist = await prisma.playlist.create({
+    data: {
+      name,
+      description,
+      owner: {
+        connect: { id: ownerId },
+      },
+    },
+    include: playlistInclude,
+  });
+  return convertPlaylistForOutput(newPlaylist);
+}
+
+export async function deletePlaylist(id: PlaylistId): Promise<PlaylistOutput> {
+  const deleted = await prisma.playlist.delete({
+    where: { id },
+    include: playlistInclude,
+  });
+  return convertPlaylistForOutput(deleted);
+}
+
+export async function addSongsToPlaylist(playlistId: PlaylistId, songs: SongId[]): Promise<PlaylistOutput> {
+  const currentMaxPosition = (await prisma.playlistSong.aggregate({
+    _max: {
+      positionInPlaylist: true,
+    },
+    where: {
+      playlistId,
+    },
+  }))._max.positionInPlaylist ?? 0;
+  await prisma.playlistSong.createMany({
+    data: songs.map((songId, index) => ({ songId, playlistId, positionInPlaylist: currentMaxPosition + index })),
+  });
+  return (await getPlaylist(playlistId))!;
+}

@@ -21,6 +21,7 @@ export type ArtistId = Tagged<Uuid, 'ArtistId'>;
 export type AlbumId = Tagged<Uuid, 'AlbumId'>;
 export type ProviderId = Tagged<Uuid, 'ProviderId'>;
 export type EventId = Tagged<Uuid, 'EventId'>;
+export type PlaylistId = Tagged<Uuid, 'PlaylistId'>;
 
 export function isString(value: any) {
   return typeof value === 'string';

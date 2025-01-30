@@ -37,7 +37,7 @@ export function createYtdlpMusicProvider(
     }
 
     override async shouldInvalidateCache(_token: ProviderToken, _lastUpdatedAt: Date): Promise<boolean> {
-      return true;
+      return false;
     }
 
     override async fetchMetadata(token: ProviderToken, _cacheWriter: CacheWriter): Promise<MusicMetadata<'withOriginalId'>> {

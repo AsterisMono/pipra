@@ -31,7 +31,6 @@ export interface AlbumMetadata<T extends 'withOriginalId' | 'withStandardizedId'
   id: T extends 'withOriginalId' ? string : Uuid
   title: string
   albumArtists?: string
-  coverImage?: MetadataImage
   positionInAlbum?: number
 }
 

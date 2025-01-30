@@ -1,15 +1,14 @@
 import type { Role } from '@prisma/client';
 import type { CreateNextContextOptions, NextApiRequest } from '@trpc/server/adapters/next';
-import type { PipraClient } from '~pipra/server/lib/pipraNetwork/clientManager';
+import type { PipraClient } from '~pipra/server/lib/pipraNetwork/clientManager.service';
 import type { ClientId, UserId } from '~pipra/types/branded';
 import {
-  type inferProcedureBuilderResolverOptions,
   initTRPC,
   TRPCError,
 } from '@trpc/server';
 import { isNil } from 'lodash-es';
 import { CLIENT_ID_HEADER } from '~pipra/constants';
-import { getActiveClientById } from '~pipra/server/lib/pipraNetwork/clientManager';
+import { getActiveClientById } from '~pipra/server/lib/pipraNetwork/clientManager.service';
 import prisma from '~pipra/server/lib/prisma';
 
 interface Context {
@@ -69,7 +68,18 @@ export async function createContext({
  * Initialization of tRPC backend
  * Should be done only once per backend!
  */
-const t = initTRPC.context<Context>().create();
+const t = initTRPC.context<Context>().create({
+  sse: {
+    /**
+     * Looking for a reconnect timer? (spoiler: it's configured to 180s)
+     * See client-side implementations - we used a polyfill, and it's configured there
+     */
+    ping: {
+      enabled: true,
+      intervalMs: 60 * 1000,
+    },
+  },
+});
 
 /**
  * Export reusable router and procedure helpers
@@ -87,6 +97,3 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
     },
   });
 });
-export type ProtectedProcedureCtx = inferProcedureBuilderResolverOptions<
-  typeof protectedProcedure
->['ctx'];

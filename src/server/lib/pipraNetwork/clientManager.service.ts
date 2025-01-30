@@ -2,8 +2,8 @@ import type { ClientId, UserId } from '~pipra/types/branded';
 import { isNil, sortBy } from 'lodash-es';
 import { CLIENT_DISCONNECT_GRACE_PERIOD_MS } from '~pipra/constants';
 import { logger } from '~pipra/server/lib/logger';
-import { closeEventChannel } from '~pipra/server/lib/pipraNetwork/eventChannel';
-import { getServerPlaybackState, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state';
+import { closeEventChannel } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.service';
+import { getServerPlaybackState, setServerPlaybackState } from '~pipra/server/lib/pipraNetwork/state.service';
 
 /**
  * Should be serializable.
@@ -35,14 +35,21 @@ export function onClientConnect(info: {
   userId: UserId
 }) {
   const { clientId, clientName, userId } = info;
-  clearTimeout(deferredRemovals.get(clientId));
-  const client = {
+  if (deferredRemovals.has(clientId)) {
+    clearTimeout(deferredRemovals.get(clientId));
+    deferredRemovals.delete(clientId);
+    logger.info(`Client ${clientId} is back`);
+    return;
+  }
+  const newClient = {
     clientId,
     clientName,
     userId,
   } satisfies PipraClient;
-  activeClients.set(clientId, client);
-  logger.info(`Client ${clientId} connected to PipraNetwork`);
+  if (!activeClients.has(clientId)) {
+    logger.info(`Client ${clientId} connected to PipraNetwork`);
+  }
+  activeClients.set(clientId, newClient);
 }
 
 export function onClientDisconnect(userId: UserId, clientId: ClientId) {
@@ -52,6 +59,7 @@ export function onClientDisconnect(userId: UserId, clientId: ClientId) {
   const timer = setTimeout(() => {
     closeEventChannel(clientId);
     activeClients.delete(clientId);
+    deferredRemovals.delete(clientId);
 
     const serverPlaybackState = getServerPlaybackState(userId);
     if (!isNil(serverPlaybackState) && serverPlaybackState.state.leadingClient?.clientId === clientId) {
@@ -62,6 +70,7 @@ export function onClientDisconnect(userId: UserId, clientId: ClientId) {
           leadingClient: null,
           playState: serverPlaybackState.state.playState === 'stopped' ? 'stopped' : 'paused',
         },
+        version: serverPlaybackState.version,
       });
     }
 
@@ -69,7 +78,7 @@ export function onClientDisconnect(userId: UserId, clientId: ClientId) {
   }, CLIENT_DISCONNECT_GRACE_PERIOD_MS);
   deferredRemovals.set(clientId, timer);
   logger.info(
-    `Client ${clientId} disconnected, queued for removal. Timer: ${timer}`,
+    `Client ${clientId} disconnected, queued for removal`,
   );
 }
 

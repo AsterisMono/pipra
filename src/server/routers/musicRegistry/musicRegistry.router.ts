@@ -1,10 +1,26 @@
-import { syncRegistry } from '~pipra/server/lib/musicRegistry';
-import { protectedProcedure, router } from '~pipra/server/lib/trpc';
-import { getSong, purgeCache, querySongs } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
+import { router } from '~pipra/server/lib/trpc';
+import { getAlbumProcedure, getInfiniteAlbumsProcedure } from '~pipra/server/routers/musicRegistry/procedures/album.procedures';
+import { getArtistProcedure, getInfiniteArtistsProcedure } from '~pipra/server/routers/musicRegistry/procedures/artist.procedures';
+import { addSongsToPlaylistProcedure, createPlaylistProcedure, deletePlaylistProcedure, getInfinitePlaylistsProcedure, getPlaylistProcedure } from '~pipra/server/routers/musicRegistry/procedures/playlist.procedures';
+import { getSongProcedure, queryInfiniteSongsProcedure } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
+import { purgeCacheProcedure, syncRegistryProcedure } from '~pipra/server/routers/musicRegistry/procedures/util.procedures';
 
 export const musicRegistryRouter = router({
-  syncRegistry: protectedProcedure.mutation(opts => syncRegistry(opts.ctx.clientId)),
-  getSong,
-  querySongs,
-  purgeCache,
+  // Songs
+  queryInfiniteSongs: queryInfiniteSongsProcedure,
+  getSong: getSongProcedure,
+  // Playlists
+  getInfinitePlaylists: getInfinitePlaylistsProcedure,
+  getPlaylist: getPlaylistProcedure,
+  createPlaylist: createPlaylistProcedure,
+  deletePlaylist: deletePlaylistProcedure,
+  addSongsToPlaylist: addSongsToPlaylistProcedure,
+  // Artist & Album
+  getInfiniteArtists: getInfiniteArtistsProcedure,
+  getArtist: getArtistProcedure,
+  getInfiniteAlbums: getInfiniteAlbumsProcedure,
+  getAlbum: getAlbumProcedure,
+  // Utils
+  syncRegistry: syncRegistryProcedure,
+  purgeCache: purgeCacheProcedure,
 });

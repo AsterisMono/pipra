@@ -1,5 +1,6 @@
 import type { PipraClientSignature, PlaybackStore } from '~pipra/lib/zustandStores/playbackState/schema';
 import type { SongId, Uuid } from '~pipra/types/branded';
+import { isNil } from 'lodash-es';
 import shuffle from 'lodash-es/shuffle';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
@@ -8,6 +9,8 @@ import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { AudioEphemeralStateSchema, SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
+
+let isAppStartupHydration = true;
 
 export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set, get) => ({
   leadingClient: null,
@@ -217,4 +220,21 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
 })), {
   name: 'pipra-playback',
   partialize: state => SerializablePlaybackStateSchema.parse(state),
+  onRehydrateStorage: () => (state) => {
+    if (!state)
+      return;
+    if (isAppStartupHydration) {
+      /**
+       * If we don't have a leading client or we are the leading client when app is started,
+       * pause the playback.
+       *
+       * TODO: this pause wont propagate across the network. Find a way to flush it
+       */
+      const thisClientId = usePipraSessionState.getState().clientId;
+      if (state.playState === 'playing' && (isNil(state.leadingClient) || state.leadingClient.clientId === thisClientId)) {
+        state.pause();
+      }
+      isAppStartupHydration = false;
+    }
+  },
 }));

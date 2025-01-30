@@ -1,4 +1,4 @@
-import type { ProviderClassId } from '~pipra/types/branded';
+import type { AlbumId, ArtistId, ProviderClassId, SongId } from '~pipra/types/branded';
 
 export const SUPPORTED_FILE_TYPE_LIST = ['mp3', 'm4a', 'wav', 'flac'] as const;
 export type SUPPORTED_FILE_TYPE = (typeof SUPPORTED_FILE_TYPE_LIST)[number];
@@ -24,3 +24,10 @@ export const CLIENT_ID_HEADER = 'x-pipra-client-id';
  * See: persistEngine.ts
  */
 export const ELAPSED_TIME_REGISTER_DELTA = 1.5;
+
+export const REMOTE_PLAYBACK_STATE_RW_THROTTLE_MS = 50;
+
+export const apiSongCoverImage = (id: SongId) => `/api/song/${id}/coverImage`;
+export const apiSongStream = (id: SongId) => `/api/song/${id}/stream`;
+export const apiArtistAvatarImage = (id: ArtistId) => `/api/artist/${id}/avatar`;
+export const apiAlbumCoverImage = (id: AlbumId) => `/api/album/${id}/coverImage`;

@@ -6,7 +6,7 @@ import { faker } from '@faker-js/faker';
 import { vol } from 'memfs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalMusicProvider } from '~pipra/server/lib/musicProvider/localMusicProvider';
-import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager';
+import { writeGenericCache, writeMusicCache } from '~pipra/server/lib/musicRegistry/cacheManager/cacheManager.service';
 import prisma from '~pipra/server/lib/prisma';
 import { ENV } from '~pipra/server/utils/env';
 

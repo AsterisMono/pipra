@@ -1,6 +1,9 @@
+/* eslint-disable no-console */
 import type { SongId } from '~pipra/types/branded';
+import { diff } from 'deep-object-diff';
 import { MonitorSpeaker, Play, PlayIcon, PlusIcon, Trash2Icon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useErrorBoundary } from 'react-error-boundary';
 import { LoadingButton } from '~pipra/components/LoadingButton';
 import { Badge } from '~pipra/components/ui/badge';
 import { Button } from '~pipra/components/ui/button';
@@ -14,41 +17,43 @@ import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export default function DebugPage() {
-  const { data, isLoading } = trpc.user.userInfo.useQuery();
-  const { data: songs, fetchNextPage } = trpc.musicRegistry.querySongs.useInfiniteQuery({
-    query: {
-      orderBy: {
-        createdAt: 'desc',
-      },
-    },
+  const [data] = trpc.user.userInfo.useSuspenseQuery();
+  const [songs, { fetchNextPage }] = trpc.musicRegistry.queryInfiniteSongs.useSuspenseInfiniteQuery({
+    query: { type: 'all' },
     limit: 10,
   }, {
     getNextPageParam: lastPage => lastPage.nextCursor,
   });
-  const { data: activeClients, refetch } = trpc.pipraNetwork.getActiveClients.useQuery();
-  const status = usePipraGlobalState(state => state.pipraNetworkStatus);
+  const [activeClients, { refetch }] = trpc.pipraNetwork.getMyActiveClients.useSuspenseQuery();
   const { mutate: purgeCache } = trpc.musicRegistry.purgeCache.useMutation();
 
+  const status = usePipraGlobalState(state => state.pipraNetworkStatus);
   const queue = usePipraPlaybackState(state => state.queue);
   const queueIndex = usePipraPlaybackState(state => state.queueIndex);
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
   const append = usePipraPlaybackState(state => state.append);
   const remove = usePipraPlaybackState(state => state.remove);
-  const getSerializableState = usePipraPlaybackState(state => state.getSerializableState);
   const leadingClient = usePipraPlaybackState(state => state.leadingClient);
   const setLeadingClient = usePipraPlaybackState(state => state.setLeadingClient);
 
-  const [state, setState] = useState<string>(JSON.stringify(getSerializableState()));
+  const [state, setState] = useState<string>(JSON.stringify(usePipraPlaybackState.getInitialState()));
 
   const logout = usePipraGlobalState(state => state.logout);
   const { sync, isSyncing } = useSyncMusicRegistry();
 
+  useEffect(() => {
+    const unsub = usePipraPlaybackState.subscribe((state, prev) => {
+      console.log('Playback state changed: ', diff(prev, state));
+    });
+    return unsub;
+  }, []);
+
+  const { showBoundary } = useErrorBoundary();
+
   return (
     <div className="py-8 px-12 flex flex-col gap-4">
       <H1>
-        {isLoading
-          ? 'Loading...'
-          : `Welcome, ${data?.displayName}`}
+        {`Welcome, ${data?.displayName}`}
       </H1>
 
       <div className="flex flex-row items-center gap-2">
@@ -65,7 +70,13 @@ export default function DebugPage() {
       </div>
 
       <div className="flex flex-row gap-4">
-        <Button onClick={logout}>Logout</Button>
+        <Button onClick={() => {
+          logout();
+          showBoundary(new Error('UNAUTHORIZED'));
+        }}
+        >
+          Logout
+        </Button>
         <Button onClick={() => refetch()}>Refresh Clients</Button>
         <LoadingButton onClick={() => sync()} isLoading={isSyncing}>Start Music Sync</LoadingButton>
         <Button onClick={() => purgeCache()}>Purge Cache</Button>
@@ -109,7 +120,7 @@ export default function DebugPage() {
         <H2>Playback State</H2>
         <Textarea className={`mb-4 ${geistMono.className}`} placeholder="Enter a new state..." value={state} onChange={e => setState(e.target.value)} />
         <div className="flex flex-row gap-2">
-          <Button onClick={() => setState(JSON.stringify(getSerializableState()))}>Load current state</Button>
+          <Button onClick={() => setState(JSON.stringify(usePipraPlaybackState.getState()))}>Load current state</Button>
         </div>
       </div>
 

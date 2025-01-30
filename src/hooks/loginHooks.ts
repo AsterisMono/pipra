@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 
-export function useLogin() {
+export function useLogin({ onLoggedIn }: { onLoggedIn: () => void }) {
   const loginReducer = usePipraGlobalState(state => state.login);
   const utils = trpc.useUtils();
   const loginMutation = trpc.user.login.useMutation();
@@ -14,12 +14,13 @@ export function useLogin() {
         {
           onSuccess: ({ accessToken }) => {
             loginReducer(accessToken);
-            setTimeout(() => utils.invalidate());
+            utils.invalidate();
+            onLoggedIn();
           },
         },
       );
     },
-    [loginMutation, loginReducer, utils],
+    [loginMutation, loginReducer, onLoggedIn, utils],
   );
 
   return {

@@ -1,4 +1,4 @@
-import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
+import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import { isNil } from 'lodash-es';
 import { CornerDownRight, DiscAlbum, ExternalLink, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import {

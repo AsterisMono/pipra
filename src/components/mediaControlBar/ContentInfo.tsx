@@ -1,12 +1,12 @@
-import type { SongOutput } from '~pipra/server/routers/musicRegistry/musicRegistry.procedures';
-import { Avatar, AvatarFallback, SongCoverImage } from '~pipra/components/ui/avatar';
+import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
+import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar';
 
 export function ContentInfo({ nowPlaying }: { nowPlaying: SongOutput | null }) {
   return nowPlaying
     ? (
         <div className="flex flex-row items-center gap-4">
           <Avatar className="w-14 h-14">
-            <SongCoverImage songId={nowPlaying.id} />
+            <AvatarImage src={nowPlaying.coverImageSrc} />
             <AvatarFallback>{nowPlaying?.title.charAt(0)}</AvatarFallback>
           </Avatar>
           <div className="flex flex-col">

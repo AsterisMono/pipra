@@ -27,3 +27,4 @@ export interface EventData {
   general: GeneralEvent
   syncProgress: SyncProgressEvent
 }
+export type EventTopic = 'general' | 'syncProgress';
