@@ -1,4 +1,4 @@
-import type { PipraNetworkStatus } from '~pipra/components/PipraNetworkConnector';
+import type { PipraNetworkStatus } from '~pipra/components/headless/PipraNetworkConnector';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';

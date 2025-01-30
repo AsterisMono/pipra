@@ -4,7 +4,6 @@ import z from 'zod';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure, publicProcedure } from '~pipra/server/lib/trpc';
 import { comparePassword } from '~pipra/server/utils/passwordHash';
-import { UserSchema } from '~pipraPrisma/generated/zod';
 
 export const loginProcedure = publicProcedure
   .input(
@@ -45,10 +44,14 @@ export const loginProcedure = publicProcedure
 
 export const userInfoProcedure = protectedProcedure
   .output(
-    UserSchema.pick({
-      userName: true,
-      displayName: true,
-      role: true,
+    // TODO: Use UserSchema
+    z.object({
+      userName: z.string(),
+      displayName: z.string(),
+      role: z.union([
+        z.literal('ADMIN'),
+        z.literal('USER'),
+      ]),
     }),
   )
   .query(async ({ ctx }) => {

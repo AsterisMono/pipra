@@ -2,10 +2,6 @@ generator client {
   provider = "prisma-client-js"
 }
 
-generator zod {
-  provider = "zod-prisma-types"
-}
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -105,6 +101,8 @@ model PlaylistSong {
   addedAt DateTime @default(now())
 
   @@unique([playlistId, positionInPlaylist])
+  // One song can only be in one playlist once
+  @@unique([playlistId, songId], name: "playlist_song_unique")
 }
 
 model Playlist {

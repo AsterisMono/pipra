@@ -2,6 +2,7 @@ import type { QueryInfiniteSongsArg } from '~pipra/server/routers/musicRegistry/
 import type { PlaylistId } from '~pipra/types/branded';
 import { isNil } from 'lodash-es';
 import { useRouter } from 'next/router';
+import { PlaylistContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { SongListFooter } from '~pipra/components/mainPanel/songList/footer';
 import { SongListHeader, type SongListHeaderProps } from '~pipra/components/mainPanel/songList/header';
 import { SongListTable } from '~pipra/components/mainPanel/songList/table';
@@ -33,13 +34,15 @@ export default function PlaylistPage() {
 
   return (
     <div className="px-6">
-      <SongListHeader {...headerFooterProps} />
-      <SongListTable
-        songs={data.pages.flatMap(it => it.items)}
-        hasNextPage={hasNextPage}
-        fetchNextPage={fetchNextPage}
-      />
-      {!hasNextPage && <SongListFooter {...headerFooterProps} />}
+      <PlaylistContext value={playlistId}>
+        <SongListHeader {...headerFooterProps} />
+        <SongListTable
+          songs={data.pages.flatMap(it => it.items)}
+          hasNextPage={hasNextPage}
+          fetchNextPage={fetchNextPage}
+        />
+        {!hasNextPage && <SongListFooter {...headerFooterProps} />}
+      </PlaylistContext>
     </div>
   );
 }
