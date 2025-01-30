@@ -17,7 +17,7 @@ export default function AllSongsPage() {
     query,
     typeString: undefined,
     title: 'All Songs',
-    coverImageSrc: data.pages[0].items[0].coverImageSrc,
+    coverImageSrc: data.pages[0].items[0]?.coverImageSrc,
     totalCount: data.pages[0].totalCount,
     totalLength: data.pages[0].totalLength,
   };

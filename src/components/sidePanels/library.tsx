@@ -2,6 +2,7 @@ import { isEmpty } from 'lodash-es';
 import { Library, Plus, Search } from 'lucide-react';
 import { Suspense, useDeferredValue, useRef, useState } from 'react';
 import { MusicItemSkeleton } from '~pipra/components/musicItem';
+import { AlbumItem } from '~pipra/components/musicItem/AlbumItem';
 import { ArtistItem } from '~pipra/components/musicItem/ArtistItem';
 import { AllSongsPlaylistItem, PlaylistItem } from '~pipra/components/musicItem/PlaylistItem';
 import { BadgeButton } from '~pipra/components/ui/badge';
@@ -61,6 +62,24 @@ function ArtistLibraryItems({ search }: { search: string }) {
   );
 }
 
+function AlbumLibraryItems({ search }: { search: string }) {
+  const [data, { fetchNextPage, hasNextPage }] = trpc.musicRegistry.getInfiniteAlbums.useSuspenseInfiniteQuery(
+    { queryString: search },
+    {
+      getNextPageParam: lastPage => lastPage.nextCursor,
+    },
+  );
+
+  const skeletonRef = useInfiniteScroll(fetchNextPage);
+
+  return (
+    <>
+      {data.pages.flatMap(page => page.items).map(album => <AlbumItem key={album.id} album={album} />)}
+      {hasNextPage && <MusicItemSkeleton className="p-2" ref={skeletonRef} />}
+    </>
+  );
+}
+
 export function LibraryPanel({
   className,
 }: {
@@ -107,6 +126,7 @@ export function LibraryPanel({
         <Suspense fallback={<LibraryItemsSkeleton />}>
           {deferredCategory === 'playlists' && <PlaylistLibraryItems search={deferredSearch} />}
           {deferredCategory === 'artists' && <ArtistLibraryItems search={deferredSearch} />}
+          {deferredCategory === 'albums' && <AlbumLibraryItems search={deferredSearch} />}
         </Suspense>
       </ScrollArea>
     </div>

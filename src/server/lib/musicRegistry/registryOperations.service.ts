@@ -31,10 +31,6 @@ export async function writeArtist(tx: Prisma.TransactionClient, metadata: Artist
 }
 
 export async function writeAlbum(tx: Prisma.TransactionClient, metadata: AlbumMetadata<'withStandardizedId'>): Promise<Album> {
-  const cachedCoverImage
-    = !isNil(metadata.coverImage)
-      ? await writeGenericCache(metadata.coverImage.data, metadata.coverImage.mimeType)
-      : undefined;
   return await tx.album.upsert({
     where: {
       id: metadata.id,
@@ -43,12 +39,10 @@ export async function writeAlbum(tx: Prisma.TransactionClient, metadata: AlbumMe
       id: metadata.id,
       title: metadata.title,
       albumArtists: metadata.albumArtists ?? UNKNOWN_ARTIST_NAME,
-      coverImagePath: cachedCoverImage,
     },
     update: {
       title: metadata.title,
       albumArtists: metadata.albumArtists ?? UNKNOWN_ARTIST_NAME,
-      coverImagePath: cachedCoverImage,
     },
   });
 }
