@@ -1735,9 +1735,9 @@ export const JsonNullableFilterSchema: z.ZodType<Prisma.JsonNullableFilter> = z.
   string_contains: z.string().optional(),
   string_starts_with: z.string().optional(),
   string_ends_with: z.string().optional(),
-  array_contains: InputJsonValueSchema.optional().nullable(),
   array_starts_with: InputJsonValueSchema.optional().nullable(),
   array_ends_with: InputJsonValueSchema.optional().nullable(),
+  array_contains: InputJsonValueSchema.optional().nullable(),
   lt: InputJsonValueSchema.optional(),
   lte: InputJsonValueSchema.optional(),
   gt: InputJsonValueSchema.optional(),
@@ -1824,9 +1824,9 @@ export const JsonNullableWithAggregatesFilterSchema: z.ZodType<Prisma.JsonNullab
   string_contains: z.string().optional(),
   string_starts_with: z.string().optional(),
   string_ends_with: z.string().optional(),
-  array_contains: InputJsonValueSchema.optional().nullable(),
   array_starts_with: InputJsonValueSchema.optional().nullable(),
   array_ends_with: InputJsonValueSchema.optional().nullable(),
+  array_contains: InputJsonValueSchema.optional().nullable(),
   lt: InputJsonValueSchema.optional(),
   lte: InputJsonValueSchema.optional(),
   gt: InputJsonValueSchema.optional(),
@@ -2941,9 +2941,9 @@ export const NestedJsonNullableFilterSchema: z.ZodType<Prisma.NestedJsonNullable
   string_contains: z.string().optional(),
   string_starts_with: z.string().optional(),
   string_ends_with: z.string().optional(),
-  array_contains: InputJsonValueSchema.optional().nullable(),
   array_starts_with: InputJsonValueSchema.optional().nullable(),
   array_ends_with: InputJsonValueSchema.optional().nullable(),
+  array_contains: InputJsonValueSchema.optional().nullable(),
   lt: InputJsonValueSchema.optional(),
   lte: InputJsonValueSchema.optional(),
   gt: InputJsonValueSchema.optional(),
@@ -4916,10 +4916,18 @@ export const MusicProviderUpdateArgsSchema: z.ZodType<Prisma.MusicProviderUpdate
 export const MusicProviderUpdateManyArgsSchema: z.ZodType<Prisma.MusicProviderUpdateManyArgs> = z.object({
   data: z.union([ MusicProviderUpdateManyMutationInputSchema,MusicProviderUncheckedUpdateManyInputSchema ]),
   where: MusicProviderWhereInputSchema.optional(),
+  limit: z.number().optional(),
+}).strict() ;
+
+export const updateManyMusicProviderCreateManyAndReturnArgsSchema: z.ZodType<Prisma.updateManyMusicProviderCreateManyAndReturnArgs> = z.object({
+  data: z.union([ MusicProviderUpdateManyMutationInputSchema,MusicProviderUncheckedUpdateManyInputSchema ]),
+  where: MusicProviderWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const MusicProviderDeleteManyArgsSchema: z.ZodType<Prisma.MusicProviderDeleteManyArgs> = z.object({
   where: MusicProviderWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const MusicCacheCreateArgsSchema: z.ZodType<Prisma.MusicCacheCreateArgs> = z.object({
@@ -4962,10 +4970,18 @@ export const MusicCacheUpdateArgsSchema: z.ZodType<Prisma.MusicCacheUpdateArgs> 
 export const MusicCacheUpdateManyArgsSchema: z.ZodType<Prisma.MusicCacheUpdateManyArgs> = z.object({
   data: z.union([ MusicCacheUpdateManyMutationInputSchema,MusicCacheUncheckedUpdateManyInputSchema ]),
   where: MusicCacheWhereInputSchema.optional(),
+  limit: z.number().optional(),
+}).strict() ;
+
+export const updateManyMusicCacheCreateManyAndReturnArgsSchema: z.ZodType<Prisma.updateManyMusicCacheCreateManyAndReturnArgs> = z.object({
+  data: z.union([ MusicCacheUpdateManyMutationInputSchema,MusicCacheUncheckedUpdateManyInputSchema ]),
+  where: MusicCacheWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const MusicCacheDeleteManyArgsSchema: z.ZodType<Prisma.MusicCacheDeleteManyArgs> = z.object({
   where: MusicCacheWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const SongCreateArgsSchema: z.ZodType<Prisma.SongCreateArgs> = z.object({
@@ -5008,10 +5024,18 @@ export const SongUpdateArgsSchema: z.ZodType<Prisma.SongUpdateArgs> = z.object({
 export const SongUpdateManyArgsSchema: z.ZodType<Prisma.SongUpdateManyArgs> = z.object({
   data: z.union([ SongUpdateManyMutationInputSchema,SongUncheckedUpdateManyInputSchema ]),
   where: SongWhereInputSchema.optional(),
+  limit: z.number().optional(),
+}).strict() ;
+
+export const updateManySongCreateManyAndReturnArgsSchema: z.ZodType<Prisma.updateManySongCreateManyAndReturnArgs> = z.object({
+  data: z.union([ SongUpdateManyMutationInputSchema,SongUncheckedUpdateManyInputSchema ]),
+  where: SongWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const SongDeleteManyArgsSchema: z.ZodType<Prisma.SongDeleteManyArgs> = z.object({
   where: SongWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const ArtistCreateArgsSchema: z.ZodType<Prisma.ArtistCreateArgs> = z.object({
@@ -5054,10 +5078,18 @@ export const ArtistUpdateArgsSchema: z.ZodType<Prisma.ArtistUpdateArgs> = z.obje
 export const ArtistUpdateManyArgsSchema: z.ZodType<Prisma.ArtistUpdateManyArgs> = z.object({
   data: z.union([ ArtistUpdateManyMutationInputSchema,ArtistUncheckedUpdateManyInputSchema ]),
   where: ArtistWhereInputSchema.optional(),
+  limit: z.number().optional(),
+}).strict() ;
+
+export const updateManyArtistCreateManyAndReturnArgsSchema: z.ZodType<Prisma.updateManyArtistCreateManyAndReturnArgs> = z.object({
+  data: z.union([ ArtistUpdateManyMutationInputSchema,ArtistUncheckedUpdateManyInputSchema ]),
+  where: ArtistWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const ArtistDeleteManyArgsSchema: z.ZodType<Prisma.ArtistDeleteManyArgs> = z.object({
   where: ArtistWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const AlbumCreateArgsSchema: z.ZodType<Prisma.AlbumCreateArgs> = z.object({
@@ -5100,10 +5132,18 @@ export const AlbumUpdateArgsSchema: z.ZodType<Prisma.AlbumUpdateArgs> = z.object
 export const AlbumUpdateManyArgsSchema: z.ZodType<Prisma.AlbumUpdateManyArgs> = z.object({
   data: z.union([ AlbumUpdateManyMutationInputSchema,AlbumUncheckedUpdateManyInputSchema ]),
   where: AlbumWhereInputSchema.optional(),
+  limit: z.number().optional(),
+}).strict() ;
+
+export const updateManyAlbumCreateManyAndReturnArgsSchema: z.ZodType<Prisma.updateManyAlbumCreateManyAndReturnArgs> = z.object({
+  data: z.union([ AlbumUpdateManyMutationInputSchema,AlbumUncheckedUpdateManyInputSchema ]),
+  where: AlbumWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const AlbumDeleteManyArgsSchema: z.ZodType<Prisma.AlbumDeleteManyArgs> = z.object({
   where: AlbumWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const PlaylistSongCreateArgsSchema: z.ZodType<Prisma.PlaylistSongCreateArgs> = z.object({
@@ -5146,10 +5186,18 @@ export const PlaylistSongUpdateArgsSchema: z.ZodType<Prisma.PlaylistSongUpdateAr
 export const PlaylistSongUpdateManyArgsSchema: z.ZodType<Prisma.PlaylistSongUpdateManyArgs> = z.object({
   data: z.union([ PlaylistSongUpdateManyMutationInputSchema,PlaylistSongUncheckedUpdateManyInputSchema ]),
   where: PlaylistSongWhereInputSchema.optional(),
+  limit: z.number().optional(),
+}).strict() ;
+
+export const updateManyPlaylistSongCreateManyAndReturnArgsSchema: z.ZodType<Prisma.updateManyPlaylistSongCreateManyAndReturnArgs> = z.object({
+  data: z.union([ PlaylistSongUpdateManyMutationInputSchema,PlaylistSongUncheckedUpdateManyInputSchema ]),
+  where: PlaylistSongWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const PlaylistSongDeleteManyArgsSchema: z.ZodType<Prisma.PlaylistSongDeleteManyArgs> = z.object({
   where: PlaylistSongWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const PlaylistCreateArgsSchema: z.ZodType<Prisma.PlaylistCreateArgs> = z.object({
@@ -5192,10 +5240,18 @@ export const PlaylistUpdateArgsSchema: z.ZodType<Prisma.PlaylistUpdateArgs> = z.
 export const PlaylistUpdateManyArgsSchema: z.ZodType<Prisma.PlaylistUpdateManyArgs> = z.object({
   data: z.union([ PlaylistUpdateManyMutationInputSchema,PlaylistUncheckedUpdateManyInputSchema ]),
   where: PlaylistWhereInputSchema.optional(),
+  limit: z.number().optional(),
+}).strict() ;
+
+export const updateManyPlaylistCreateManyAndReturnArgsSchema: z.ZodType<Prisma.updateManyPlaylistCreateManyAndReturnArgs> = z.object({
+  data: z.union([ PlaylistUpdateManyMutationInputSchema,PlaylistUncheckedUpdateManyInputSchema ]),
+  where: PlaylistWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const PlaylistDeleteManyArgsSchema: z.ZodType<Prisma.PlaylistDeleteManyArgs> = z.object({
   where: PlaylistWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const UserCreateArgsSchema: z.ZodType<Prisma.UserCreateArgs> = z.object({
@@ -5238,10 +5294,18 @@ export const UserUpdateArgsSchema: z.ZodType<Prisma.UserUpdateArgs> = z.object({
 export const UserUpdateManyArgsSchema: z.ZodType<Prisma.UserUpdateManyArgs> = z.object({
   data: z.union([ UserUpdateManyMutationInputSchema,UserUncheckedUpdateManyInputSchema ]),
   where: UserWhereInputSchema.optional(),
+  limit: z.number().optional(),
+}).strict() ;
+
+export const updateManyUserCreateManyAndReturnArgsSchema: z.ZodType<Prisma.updateManyUserCreateManyAndReturnArgs> = z.object({
+  data: z.union([ UserUpdateManyMutationInputSchema,UserUncheckedUpdateManyInputSchema ]),
+  where: UserWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const UserDeleteManyArgsSchema: z.ZodType<Prisma.UserDeleteManyArgs> = z.object({
   where: UserWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const AccessTokenCreateArgsSchema: z.ZodType<Prisma.AccessTokenCreateArgs> = z.object({
@@ -5284,8 +5348,16 @@ export const AccessTokenUpdateArgsSchema: z.ZodType<Prisma.AccessTokenUpdateArgs
 export const AccessTokenUpdateManyArgsSchema: z.ZodType<Prisma.AccessTokenUpdateManyArgs> = z.object({
   data: z.union([ AccessTokenUpdateManyMutationInputSchema,AccessTokenUncheckedUpdateManyInputSchema ]),
   where: AccessTokenWhereInputSchema.optional(),
+  limit: z.number().optional(),
+}).strict() ;
+
+export const updateManyAccessTokenCreateManyAndReturnArgsSchema: z.ZodType<Prisma.updateManyAccessTokenCreateManyAndReturnArgs> = z.object({
+  data: z.union([ AccessTokenUpdateManyMutationInputSchema,AccessTokenUncheckedUpdateManyInputSchema ]),
+  where: AccessTokenWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
 
 export const AccessTokenDeleteManyArgsSchema: z.ZodType<Prisma.AccessTokenDeleteManyArgs> = z.object({
   where: AccessTokenWhereInputSchema.optional(),
+  limit: z.number().optional(),
 }).strict() ;
