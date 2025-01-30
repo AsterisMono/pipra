@@ -5,7 +5,7 @@ import { isNil } from 'lodash-es';
 import { Check, CornerDownRight, DiscAlbum, ExternalLink, ListPlus, Loader, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useContext, useDeferredValue, useMemo, useState } from 'react';
-import { QueueIndexContext } from '~pipra/components/contextMenus/SongContextMenu.context';
+import { PlaylistContext, QueueIndexContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -129,7 +129,18 @@ export function SongContextMenu({ song }: { song: SongOutput }) {
   const promote = usePipraPlaybackState(state => state.promote);
   const playNext = usePipraPlaybackState(state => state.playNext);
 
+  const utils = trpc.useUtils();
+  const { mutateAsync: removeFromPlaylist } = trpc.musicRegistry.removeSongsFromPlaylist.useMutation({
+    onSettled: async () => {
+      await utils.musicRegistry.getInfinitePlaylists.invalidate();
+      await utils.musicRegistry.isSongInPlaylist.invalidate();
+      await utils.musicRegistry.queryInfiniteSongs.invalidate();
+      await utils.musicRegistry.getPlaylist.invalidate();
+    },
+  });
+
   const queueIndex = useContext(QueueIndexContext);
+  const inPlaylistId = useContext(PlaylistContext);
 
   return (
     <ContextMenuContent className="w-64">
@@ -154,6 +165,17 @@ export function SongContextMenu({ song }: { song: SongOutput }) {
         <CornerDownRight size={16} className="mr-2" />
         Play this next
       </ContextMenuItem>
+      <ContextMenuSeparator />
+      {inPlaylistId && (
+        <ContextMenuItem onClick={() => removeFromPlaylist({
+          playlistId: inPlaylistId,
+          songs: [song.id],
+        })}
+        >
+          <Trash size={16} className="mr-2" />
+          Remove from Playlist
+        </ContextMenuItem>
+      )}
       <AddToPlaylistMenu song={song} />
       <ContextMenuSeparator />
       <Link href={`/artist/${song.artists[0].id}`}>
