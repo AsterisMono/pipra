@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { SongContextMenu } from '~pipra/components/contextMenus/SongContextMenu';
 import { SongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { columns } from '~pipra/components/mainPanel/songList/columnDef';
+import { SongRowRenderer } from '~pipra/components/mainPanel/songList/songRowRenderer';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { InfiniteDataTable } from '~pipra/components/ui/data-table';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
@@ -35,6 +36,7 @@ export function SongListTable({
             onRowDoubleClick={(song) => {
               replaceCurrentSong(song.id);
             }}
+            RowRenderer={SongRowRenderer}
           />
         </ContextMenuTrigger>
         <SongContextMenu />

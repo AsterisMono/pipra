@@ -1,5 +1,3 @@
-'use client';
-
 import type {
   ColumnDef,
   Row,
@@ -30,6 +28,7 @@ interface DataTableProps<TData, TValue, TRowId extends string> {
   hasNextPage?: boolean
   fetchNextPage?: () => void
   onRowDoubleClick?: (row: TData) => void
+  RowRenderer?: React.ComponentType<React.ComponentPropsWithRef<typeof TableRow>>
 }
 
 export function InfiniteDataTable<TData, TValue, TRowId extends string>({
@@ -41,6 +40,7 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
   fetchNextPage,
   hasNextPage,
   onRowDoubleClick,
+  RowRenderer = TableRow,
 }: DataTableProps<TData, TValue, TRowId>) {
   const table = useReactTable({
     data,
@@ -105,8 +105,9 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
         {table.getRowModel().rows?.length
           ? (
               table.getRowModel().rows.map(row => (
-                <TableRow
+                <RowRenderer
                   key={row.id}
+                  isSelected={row.getIsSelected()}
                   data-state={row.getIsSelected() && 'selected'}
                   onClick={e => handleRowClick(e, row)}
                   onContextMenu={e => handleRowContextMenu(e, row)}
@@ -117,7 +118,7 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
-                </TableRow>
+                </RowRenderer>
               ))
             )
           : (
