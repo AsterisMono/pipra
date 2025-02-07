@@ -68,6 +68,7 @@ function PlaylistSubmenu_SingleSongItem({
       }
       disabled={isMutating}
     >
+      {/* Equals to 'inset'. */}
       <IconComponent size={16} className="mr-2" />
       {playlist.name}
     </ContextMenuItem>
@@ -104,8 +105,8 @@ function PlaylistSubmenu_MultipleSongItem({
         );
       }}
       disabled={isMutating}
+      inset
     >
-      <div className="h-4 w-4" />
       {playlist.name}
     </ContextMenuItem>
   );
