@@ -6,6 +6,7 @@ import { SongContext } from '~pipra/components/contextMenus/SongContextMenu.cont
 import { columns } from '~pipra/components/mainPanel/songList/columnDef';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { InfiniteDataTable } from '~pipra/components/ui/data-table';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export function SongListTable({
   songs,
@@ -17,6 +18,7 @@ export function SongListTable({
   fetchNextPage: () => void
 }) {
   const [rowSelection, setRowSelection] = useState<Record<SongId, boolean>>({});
+  const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
 
   return (
     <SongContext value={songs.filter(it => rowSelection[it.id])}>
@@ -30,6 +32,9 @@ export function SongListTable({
             setRowSelection={setRowSelection}
             hasNextPage={hasNextPage}
             fetchNextPage={fetchNextPage}
+            onRowDoubleClick={(song) => {
+              replaceCurrentSong(song.id);
+            }}
           />
         </ContextMenuTrigger>
         <SongContextMenu />

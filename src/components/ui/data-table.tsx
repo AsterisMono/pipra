@@ -29,6 +29,7 @@ interface DataTableProps<TData, TValue, TRowId extends string> {
   setRowSelection: React.Dispatch<React.SetStateAction<Record<string, boolean>>>
   hasNextPage?: boolean
   fetchNextPage?: () => void
+  onRowDoubleClick?: (row: TData) => void
 }
 
 export function InfiniteDataTable<TData, TValue, TRowId extends string>({
@@ -39,6 +40,7 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
   setRowSelection,
   fetchNextPage,
   hasNextPage,
+  onRowDoubleClick,
 }: DataTableProps<TData, TValue, TRowId>) {
   const table = useReactTable({
     data,
@@ -73,6 +75,10 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
     }
   };
 
+  const handleRowDoubleClick = (row: Row<TData>) => {
+    onRowDoubleClick?.(row.original);
+  };
+
   const loaderRef = useInfiniteScroll(fetchNextPage);
 
   return (
@@ -104,6 +110,7 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
                   data-state={row.getIsSelected() && 'selected'}
                   onClick={e => handleRowClick(e, row)}
                   onContextMenu={e => handleRowContextMenu(e, row)}
+                  onDoubleClick={() => handleRowDoubleClick(row)}
                 >
                   {row.getVisibleCells().map(cell => (
                     <TableCell key={cell.id}>
