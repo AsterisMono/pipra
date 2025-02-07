@@ -1,23 +1,20 @@
 import type { AppProps, AppType } from 'next/app';
-import type { SongDraggableData } from '~pipra/components/mainPanel/songList/songRowRenderer';
-import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
-import { DndContext, DragOverlay, PointerSensor, pointerWithin, useSensor, useSensors } from '@dnd-kit/core';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import { ErrorDialog } from '~pipra/components/dialogs/ErrorDialog';
 import { LoginDialog } from '~pipra/components/dialogs/LoginDialog';
 import { DummyPlayer } from '~pipra/components/headless/DummyPlayer';
 import { PipraNetworkConnector } from '~pipra/components/headless/PipraNetworkConnector';
 import { PipraPlayer } from '~pipra/components/headless/PipraPlayer';
+import { SongDndContext } from '~pipra/components/headless/SongDndContext';
 import { MediaControlBar } from '~pipra/components/mediaControlBar';
 import { NavBar } from '~pipra/components/navBar';
 import { LibraryPanel } from '~pipra/components/sidePanels/library';
 import { Queue } from '~pipra/components/sidePanels/queue';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { Toaster } from '~pipra/components/ui/sonner';
-import { snapTopLeftToCursor } from '~pipra/lib/dndModifiers/snapTopLeftToCursor';
 import { geistSans } from '~pipra/lib/fonts';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
@@ -52,16 +49,6 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
 
   const isLeadingClient = leadingClient?.clientId === clientId;
 
-  const [draggingSongs, setDraggingSongs] = useState<SongOutput[]>([]);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 5,
-      },
-    }),
-  );
-
   return (
     <ThemeProvider defaultTheme="dark" attribute="class">
       <Toaster
@@ -73,14 +60,7 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
           <ErrorBoundary fallbackRender={fallbackRender} onReset={reset}>
             <PipraNetworkConnector />
             {isLeadingClient ? <PipraPlayer /> : <DummyPlayer />}
-            <DndContext
-              sensors={sensors}
-              onDragStart={(e) => {
-                setDraggingSongs((e.active.data.current as SongDraggableData | undefined)?.songs ?? []);
-              }}
-              onDragEnd={() => setDraggingSongs([])}
-              collisionDetection={pointerWithin}
-            >
+            <SongDndContext>
               <main className={geistSans.className}>
                 <div
                   className="grid h-screen w-screen gap-2 p-2"
@@ -100,20 +80,7 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
                   <MediaControlBar className="col-span-full" />
                 </div>
               </main>
-              <DragOverlay modifiers={[snapTopLeftToCursor]} dropAnimation={null}>
-                {draggingSongs.length > 0
-                && (
-                  <div
-                    className="flex flex-row"
-                  >
-                    <div className="cursor-copy h-8 w-8" />
-                    <div className="bg-muted rounded-md opacity-90 select-none px-2 py-1 mt-4 whitespace-normal max-w-64 break-words">
-                      {draggingSongs.length === 1 ? draggingSongs[0].title : `${draggingSongs.length} items`}
-                    </div>
-                  </div>
-                )}
-              </DragOverlay>
-            </DndContext>
+            </SongDndContext>
           </ErrorBoundary>
         )}
       </QueryErrorResetBoundary>
