@@ -2,18 +2,26 @@ import * as React from 'react';
 
 import { cn } from '~pipra/lib/utils';
 
-const Table = React.forwardRef<
-  HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto">
-    <table
-      ref={ref}
-      className={cn('w-full caption-bottom text-sm', className)}
-      {...props}
-    />
-  </div>
-));
+type TableProps = React.HTMLAttributes<HTMLTableElement> & {
+  containerRef?: React.RefObject<HTMLDivElement | null>
+  onScroll?: (event: React.UIEvent<HTMLDivElement>) => void
+};
+
+function Table({
+  className,
+  containerRef,
+  onScroll,
+  ...props
+}: TableProps) {
+  return (
+    <div ref={containerRef} className="relative w-full overflow-auto" onScroll={onScroll}>
+      <table
+        className={cn('w-full caption-bottom text-sm', className)}
+        {...props}
+      />
+    </div>
+  );
+}
 Table.displayName = 'Table';
 
 const TableHeader = React.forwardRef<

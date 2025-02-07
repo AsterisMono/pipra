@@ -9,6 +9,7 @@ import {
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table';
+import { Loader } from 'lucide-react';
 
 import {
   Table,
@@ -18,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '~pipra/components/ui/table';
+import { useInfiniteScroll } from '~pipra/hooks/useInfiniteScroll';
 
 interface DataTableProps<TData, TValue, TRowId extends string> {
   columns: ColumnDef<TData, TValue>[]
@@ -25,14 +27,18 @@ interface DataTableProps<TData, TValue, TRowId extends string> {
   getRowId: (row: TData) => TRowId
   rowSelection: Record<TRowId, boolean>
   setRowSelection: React.Dispatch<React.SetStateAction<Record<string, boolean>>>
+  hasNextPage?: boolean
+  fetchNextPage?: () => void
 }
 
-export function DataTable<TData, TValue, TRowId extends string>({
+export function InfiniteDataTable<TData, TValue, TRowId extends string>({
   columns,
   data,
   getRowId,
   rowSelection,
   setRowSelection,
+  fetchNextPage,
+  hasNextPage,
 }: DataTableProps<TData, TValue, TRowId>) {
   const table = useReactTable({
     data,
@@ -66,6 +72,8 @@ export function DataTable<TData, TValue, TRowId extends string>({
       setRowSelection({ [row.id]: true });
     }
   };
+
+  const loaderRef = useInfiniteScroll(fetchNextPage);
 
   return (
     <Table>
@@ -112,6 +120,15 @@ export function DataTable<TData, TValue, TRowId extends string>({
                 </TableCell>
               </TableRow>
             )}
+        {hasNextPage && (
+          <TableRow ref={loaderRef}>
+            <TableCell colSpan={columns.length}>
+              <div className="flex justify-center items-center">
+                <Loader className="animate-pulse text-muted-foreground" />
+              </div>
+            </TableCell>
+          </TableRow>
+        )}
       </TableBody>
     </Table>
   );

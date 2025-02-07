@@ -1,56 +1,51 @@
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
+import type { SongId } from '~pipra/types/branded';
+import { createColumnHelper } from '@tanstack/react-table';
+import { useState } from 'react';
 import { SongContextMenu } from '~pipra/components/contextMenus/SongContextMenu';
+import { SongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { SongItem } from '~pipra/components/musicItem/SongItem';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
-import { Skeleton } from '~pipra/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~pipra/components/ui/table';
-import { useInfiniteScroll } from '~pipra/hooks/useInfiniteScroll';
+import { InfiniteDataTable } from '~pipra/components/ui/data-table';
 import { formatMmSs } from '~pipra/lib/utils';
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
-function SongListTableItem({ song, index }: { song: SongOutput, index: number }) {
-  const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <TableRow onDoubleClick={() => replaceCurrentSong(song.id)} className="group/container">
-          <TableCell className="font-medium text-muted-foreground text-center">{index + 1}</TableCell>
-          <TableCell>
-            <SongItem song={song} />
-          </TableCell>
-          <TableCell className="text-muted-foreground">{song.album?.title}</TableCell>
-          <TableCell className="text-right text-muted-foreground">{formatMmSs(song.length)}</TableCell>
-        </TableRow>
-      </ContextMenuTrigger>
-      <SongContextMenu song={song} />
-    </ContextMenu>
-  );
-}
+const columnHelper = createColumnHelper<SongOutput>();
 
-export function SongTableItemSkeleton({ ref }: { ref?: React.Ref<HTMLTableRowElement> }) {
-  return (
-    <TableRow ref={ref}>
-      <TableCell className="font-medium text-muted-foreground text-center">
-        <Skeleton className="h-4 w-4 mx-auto" />
-      </TableCell>
-      <TableCell>
-        <div className="flex flex-row gap-4">
-          <Skeleton className="h-12 w-12" />
-          <div className="flex-1 min-w-0 flex flex-col justify-center gap-2">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-3 w-16" />
-          </div>
-        </div>
-      </TableCell>
-      <TableCell className="text-muted-foreground">
-        <Skeleton className="h-4 w-16" />
-      </TableCell>
-      <TableCell className="text-right text-muted-foreground">
-        <Skeleton className="h-4 w-12 ml-auto" />
-      </TableCell>
-    </TableRow>
-  );
-}
+export const columns = [
+  columnHelper.display({
+    id: 'index',
+    header: () => <div className="text-center">#</div>,
+    cell: ({ row }) => (
+      <div className="text-center font-medium text-muted-foreground">
+        {row.index + 1}
+      </div>
+    ),
+    size: 48,
+  }),
+  columnHelper.display({
+    id: 'title',
+    header: 'Title',
+    cell: ({ row }) => <SongItem song={row.original} />,
+  }),
+  columnHelper.display({
+    id: 'album',
+    header: 'Album',
+    cell: ({ row }) => (
+      <div className="text-muted-foreground">
+        {row.original.album?.title}
+      </div>
+    ),
+  }),
+  columnHelper.display({
+    id: 'length',
+    header: () => <div className="text-right">Length</div>,
+    cell: ({ row }) => (
+      <div className="text-right text-muted-foreground">
+        {formatMmSs(row.original.length)}
+      </div>
+    ),
+  }),
+];
 
 export function SongListTable({
   songs,
@@ -61,23 +56,24 @@ export function SongListTable({
   hasNextPage: boolean
   fetchNextPage: () => void
 }) {
-  const skeletonRef = useInfiniteScroll(fetchNextPage);
+  const [rowSelection, setRowSelection] = useState<Record<SongId, boolean>>({});
+
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="w-[48px] text-center">#</TableHead>
-          <TableHead>Title</TableHead>
-          <TableHead>Album</TableHead>
-          <TableHead className="text-right">Length</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {songs.map((song, index) => (
-          <SongListTableItem key={song.id} song={song} index={index} />
-        ))}
-        {hasNextPage && <SongTableItemSkeleton ref={skeletonRef} />}
-      </TableBody>
-    </Table>
+    <SongContext value={songs.filter(it => rowSelection[it.id])}>
+      <ContextMenu>
+        <ContextMenuTrigger>
+          <InfiniteDataTable
+            columns={columns}
+            data={songs}
+            getRowId={row => row.id}
+            rowSelection={rowSelection}
+            setRowSelection={setRowSelection}
+            hasNextPage={hasNextPage}
+            fetchNextPage={fetchNextPage}
+          />
+        </ContextMenuTrigger>
+        <SongContextMenu />
+      </ContextMenu>
+    </SongContext>
   );
 }
