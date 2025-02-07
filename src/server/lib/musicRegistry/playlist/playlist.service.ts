@@ -1,4 +1,4 @@
-import type { PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
+import type { AddSongsToPlaylistOutput, PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
 import type { PlaylistId, SongId, UserId } from '~pipra/types/branded';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
 import { convertPlaylistForOutput, playlistInclude } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
@@ -63,19 +63,46 @@ export async function deletePlaylist(id: PlaylistId): Promise<PlaylistOutput> {
   return convertPlaylistForOutput(deleted);
 }
 
-export async function addSongsToPlaylist(playlistId: PlaylistId, songs: SongId[]): Promise<PlaylistOutput> {
-  const currentMaxPosition = (await prisma.playlistSong.aggregate({
-    _max: {
-      positionInPlaylist: true,
-    },
+export async function addSongsToPlaylist(playlistId: PlaylistId, songs: SongId[]): Promise<AddSongsToPlaylistOutput> {
+  // Find songs that are already in the playlist
+  const existingSongs = await prisma.playlistSong.findMany({
     where: {
       playlistId,
+      songId: {
+        in: songs,
+      },
     },
-  }))._max.positionInPlaylist ?? 0;
-  await prisma.playlistSong.createMany({
-    data: songs.map((songId, index) => ({ songId, playlistId, positionInPlaylist: currentMaxPosition + 1 + index })),
+    select: {
+      songId: true,
+    },
   });
-  return (await getPlaylist(playlistId))!;
+
+  const existingSongIds = existingSongs.map(song => song.songId);
+  const songsToAdd = songs.filter(songId => !existingSongIds.includes(songId));
+
+  if (songsToAdd.length > 0) {
+    const currentMaxPosition = (await prisma.playlistSong.aggregate({
+      _max: {
+        positionInPlaylist: true,
+      },
+      where: {
+        playlistId,
+      },
+    }))._max.positionInPlaylist ?? 0;
+
+    await prisma.playlistSong.createMany({
+      data: songsToAdd.map((songId, index) => ({
+        songId,
+        playlistId,
+        positionInPlaylist: currentMaxPosition + 1 + index,
+      })),
+    });
+  }
+
+  return {
+    added: songsToAdd,
+    alreadyInPlaylist: existingSongIds as SongId[],
+  };
 }
 
 export async function removeSongsFromPlaylist(playlistId: PlaylistId, songs: SongId[]): Promise<PlaylistOutput> {

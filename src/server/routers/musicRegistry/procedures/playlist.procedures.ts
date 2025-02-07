@@ -1,7 +1,7 @@
 import type { PlaylistId, SongId } from '~pipra/types/branded';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
 import { z } from 'zod';
-import { PlaylistOutputSchema } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
+import { AddSongsToPlaylistOutputSchema, PlaylistOutputSchema } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
 import { addSongsToPlaylist, createPlaylist, deletePlaylist, getPlaylist, isSongInPlaylist, queryPlaylists, removeSongsFromPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
@@ -64,7 +64,7 @@ export const addSongsToPlaylistProcedure = protectedProcedure
     playlistId: z.custom<PlaylistId>(isUuid),
     songs: z.array(z.custom<SongId>(isUuid)),
   }))
-  .output(PlaylistOutputSchema)
+  .output(AddSongsToPlaylistOutputSchema)
   .mutation(async ({ input }) => {
     const { songs, playlistId } = input;
     return addSongsToPlaylist(playlistId, songs);

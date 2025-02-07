@@ -170,12 +170,14 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
     }
     state.moveInQueue(index, state.queueIndex + 1);
   },
-  playNext: (songId: SongId) => {
-    const state = get();
-    state.append(songId);
-    // +1 because we've appended the song to the queue
-    state.promote((state.queue.length - 1) + 1);
-  },
+  playNext: (songIds: SongId[]) => set((nextState) => {
+    const currentIndex = nextState.queueIndex;
+    const newSongs = songIds.map(id => ({
+      songId: id,
+      renderKey: uuidv4() as Uuid,
+    }));
+    nextState.queue.splice(currentIndex + 1, 0, ...newSongs);
+  }),
   setVolume: (volume: number) => set((nextState) => {
     nextState.volume = volume;
   }),

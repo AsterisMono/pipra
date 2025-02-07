@@ -65,7 +65,7 @@ export interface QueueActions {
   // (i.e. play this next when the current song ends)
   promote: (index: number) => void
   // Same as promote, but appends the song to the queue first
-  playNext: (songId: SongId) => void
+  playNext: (songIds: SongId[]) => void
 }
 
 export interface InternalActions {

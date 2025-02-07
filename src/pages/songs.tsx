@@ -1,7 +1,7 @@
 import type { QueryInfiniteSongsArg } from '~pipra/server/routers/musicRegistry/procedures/song.procedures';
 import { SongListFooter } from '~pipra/components/mainPanel/songList/footer';
 import { SongListHeader, type SongListHeaderProps } from '~pipra/components/mainPanel/songList/header';
-import { SongListTable } from '~pipra/components/mainPanel/songList/table';
+import { SongListTable } from '~pipra/components/mainPanel/songList/newTable';
 import { trpc } from '~pipra/lib/trpc';
 
 const query: QueryInfiniteSongsArg = { type: 'all' };
@@ -25,11 +25,7 @@ export default function AllSongsPage() {
   return (
     <div className="px-6">
       <SongListHeader {...headerFooterProps} />
-      <SongListTable
-        songs={data.pages.flatMap(it => it.items)}
-        hasNextPage={hasNextPage}
-        fetchNextPage={fetchNextPage}
-      />
+      <SongListTable songs={data.pages.flatMap(it => it.items)} />
       {!hasNextPage && <SongListFooter {...headerFooterProps} />}
     </div>
   );
