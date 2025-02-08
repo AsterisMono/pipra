@@ -6,8 +6,10 @@ export interface DraggableData {
   songs: SongOutput[]
 }
 
-export interface DroppableData {
+export type DroppableData = ({
   type: 'playlist'
   accepts: ['song']
   playlistId: PlaylistId
-}
+} | {
+  type: 'disableDrop'
+});

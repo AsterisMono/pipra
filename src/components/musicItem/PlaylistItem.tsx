@@ -3,6 +3,7 @@ import type { PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/pl
 import { useDroppable } from '@dnd-kit/core';
 import Link from 'next/link';
 import { MusicItem } from '~pipra/components/musicItem';
+import { useIsDroppable } from '~pipra/hooks/useIsDroppable';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
@@ -49,10 +50,12 @@ export function AllSongsPlaylistItem() {
     { query: { type: 'all' }, limit: 0 },
   );
 
+  const { isDragging } = useIsDroppable({ type: 'disableDrop' });
+
   return (
     <Link href="/songs">
       <MusicItem
-        className="p-2 hover:bg-muted rounded-sm cursor-pointer group/container"
+        className={cn('p-2 hover:bg-muted rounded-sm cursor-pointer group/container', isDragging ? 'opacity-50' : '')}
         title="All Songs"
         subTitle={`Playlist • ${totalCount} items`}
         avatarSrc={undefined}
