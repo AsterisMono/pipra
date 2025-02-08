@@ -9,7 +9,9 @@ export async function getSongsByPlaylist(playlistId: PlaylistId, prismaPagniatio
   const { limit, cursor } = prismaPagniation;
   const playlistSongs = await prisma.playlistSong.findMany({
     take: limit + 1,
-    cursor: cursor ? { id: cursor } : undefined,
+    // ooo spooky!
+    // Here cursor is of type SongId instead of PlaylistSongId
+    cursor: cursor ? { playlist_song_unique: { playlistId, songId: cursor } } : undefined,
     include: {
       song: {
         include: songInclude,
