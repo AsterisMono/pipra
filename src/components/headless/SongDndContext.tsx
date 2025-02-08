@@ -2,7 +2,7 @@ import type { DraggableData } from '~pipra/lib/dnd/draggableData.types';
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import { DndContext, DragOverlay, PointerSensor, pointerWithin, useSensor, useSensors } from '@dnd-kit/core';
 import { type ReactNode, useState } from 'react';
-import { snapTopLeftToCursor } from '~pipra/lib/dnd/snapTopLeftToCursor';
+import { snapTopLeftToCursor } from '~pipra/lib/dnd/snapTopLeftToCursor.dndModifier';
 
 interface SongDndContextProps {
   children: ReactNode
