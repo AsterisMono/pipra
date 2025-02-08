@@ -18,12 +18,6 @@ export function SongRowRenderer(
   const currentPlaylistId = useContext(PlaylistContext);
 
   /**
-   * If there are any song selected, only enable dragging if the row is selected
-   * Otherwise, enable dragging for all rows, and set the data to current row
-   */
-  const isDraggingEnabled = selectedSongs.length > 0 ? isSelected : true;
-
-  /**
    * Only enable dropping if we're in a playlist.
    */
   const isDroppingEnabled = !isNil(currentPlaylistId);
@@ -32,7 +26,7 @@ export function SongRowRenderer(
     throw new Error('originalData or index is missing in song row renderer');
   }
 
-  const songsToDrag = selectedSongs.length > 0 ? selectedSongs : [originalData];
+  const songsToDrag = isSelected ? selectedSongs : [originalData];
 
   const { attributes, listeners, setNodeRef: setDraggableRef } = useDraggable({
     id: songsToDrag.map(it => it.id).join(','),
@@ -40,7 +34,6 @@ export function SongRowRenderer(
       type: 'song',
       songs: songsToDrag,
     } satisfies DraggableData,
-    disabled: !isDraggingEnabled,
   });
 
   const { setNodeRef: setDroppableRef, isOver, rect } = useDroppable({
