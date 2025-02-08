@@ -4,9 +4,11 @@ import { DndContext, DragOverlay, PointerSensor, pointerWithin, useSensor, useSe
 import { isNil } from 'lodash-es';
 import { type ReactNode, useState } from 'react';
 import { useAddSongsToPlaylist } from '~pipra/hooks/useAddSongsToPlaylist';
+import { useInsertSongsToPlaylist } from '~pipra/hooks/useInsertSongsToPlaylist';
 import { useReorderPlaylistSongs } from '~pipra/hooks/useReorderPlaylistSongs';
-import { getUpperLowerPosition } from '~pipra/hooks/useUpperLowerPosition';
+import { getTargetIndex, getUpperLowerPosition } from '~pipra/hooks/useUpperLowerPosition';
 import { snapTopLeftToCursor } from '~pipra/lib/dnd/snapTopLeftToCursor.dndModifier';
+import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 interface SongDndContextProps {
   children: ReactNode
@@ -17,6 +19,8 @@ export function SongDndContext({ children }: SongDndContextProps) {
 
   const { addSongsToPlaylist } = useAddSongsToPlaylist();
   const { reorderPlaylistSongs } = useReorderPlaylistSongs();
+  const { insertSongsToPlaylist } = useInsertSongsToPlaylist();
+  const insertMany = usePipraPlaybackState(state => state.insertMany);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -30,31 +34,59 @@ export function SongDndContext({ children }: SongDndContextProps) {
     <DndContext
       sensors={sensors}
       onDragStart={(e) => {
-        setDraggingSongs((e.active.data.current as DraggableData | undefined)?.songs ?? []);
+        const activeData = e.active.data.current as DraggableData;
+        setDraggingSongs(activeData.songs);
       }}
       onDragEnd={async (e) => {
         if (e.active.data.current && e.over?.data.current) {
           const activeData = e.active.data.current as DraggableData;
           const overData = e.over.data.current as DroppableData;
-          // Drag event handler
-          if (overData.type === 'playlistItem' && activeData.type === 'song') {
+          /**
+           * From playlist to other playlist in the library panel.
+           * Append songs to the playlist
+           */
+          if ((activeData.type === 'playlistTableRow' || activeData.type === 'queueItem') && overData.type === 'playlistItem') {
             await addSongsToPlaylist(overData.playlistId, activeData.songs.map(it => it.id));
           }
-          if (overData.type === 'playlistTableRow' && activeData.type === 'song') {
+          /**
+           * From playlist to the same playlist.
+           * Reorder songs
+           */
+          if (activeData.type === 'playlistTableRow' && overData.type === 'playlistTableRow') {
             const upperLowerPosition = getUpperLowerPosition(e.over.rect);
-            const insertIndex
-              = upperLowerPosition === 'upper'
-                ? overData.thisRowIndex
-                : upperLowerPosition === 'lower'
-                  ? overData.thisRowIndex + 1
-                  : null;
+            const insertIndex = getTargetIndex(upperLowerPosition, overData.thisRowIndex);
             if (!isNil(insertIndex)) {
-              // Reorder
               reorderPlaylistSongs({
                 playlistId: overData.playlistId,
                 songIds: activeData.songs.map(it => it.id),
                 newPosition: insertIndex,
               });
+            }
+          }
+          /**
+           * From queue to playlist
+           */
+          if (activeData.type === 'queueItem' && overData.type === 'playlistTableRow') {
+            const upperLowerPosition = getUpperLowerPosition(e.over.rect);
+            const insertIndex = getTargetIndex(upperLowerPosition, overData.thisRowIndex);
+            if (!isNil(insertIndex)) {
+              insertSongsToPlaylist({
+                playlistId: overData.playlistId,
+                songIds: activeData.songs.map(it => it.id),
+                position: insertIndex,
+              });
+            }
+          }
+          /**
+           * From playlist to queue
+           * Insert songs into queue at the target index
+           */
+          if (activeData.type === 'playlistTableRow' && overData.type === 'queueItem') {
+            const upperLowerPosition = getUpperLowerPosition(e.over.rect);
+            const insertIndex = getTargetIndex(upperLowerPosition, overData.queueIndex);
+            if (!isNil(insertIndex)) {
+              // Add to queue
+              insertMany(activeData.songs.map(it => it.id), insertIndex);
             }
           }
         }

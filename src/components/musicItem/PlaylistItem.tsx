@@ -16,7 +16,6 @@ export function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
     id: `playlist-${playlist.id}`,
     data: {
       type: 'playlistItem',
-      accepts: ['song'],
       playlistId: playlist.id,
     } satisfies DroppableData,
   });

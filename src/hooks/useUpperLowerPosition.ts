@@ -26,3 +26,11 @@ export function getUpperLowerPosition(rect: ClientRect | null) {
   }
   return null;
 }
+export function getTargetIndex(upperLowerPosition: 'upper' | 'lower' | null, thisIndex: number) {
+  const insertIndex = upperLowerPosition === 'upper'
+    ? thisIndex
+    : upperLowerPosition === 'lower'
+      ? thisIndex + 1
+      : null;
+  return insertIndex;
+}

@@ -121,93 +121,107 @@ export async function isSongInPlaylist(playlistId: PlaylistId, songId: SongId): 
   return !!playlistSong;
 }
 
-async function normalizePositionInPlaylist(playlistId: PlaylistId) {
-  return await prisma.$transaction(async (tx) => {
-    const allPlaylistSongs = await tx.playlistSong.findMany({
-      where: { playlistId },
-      orderBy: { positionInPlaylist: 'asc' },
-    });
-
-    await tx.playlistSong.updateMany({
-      where: { playlistId },
-      data: { positionInPlaylist: { increment: 10000 } },
-    });
-
-    await Promise.all(
-      allPlaylistSongs.map((ps, index) =>
-        tx.playlistSong.update({
-          where: { id: ps.id },
-          data: { positionInPlaylist: index },
-        }),
-      ),
-    );
-  });
-}
-
 export async function reorderPlaylistSongs(
   playlistId: PlaylistId,
   songIdsToMove: SongId[],
   newPosition: number,
 ): Promise<PlaylistOutput> {
-  await prisma.$transaction(async (tx) => {
-    // 获取播放列表中所有歌曲的当前顺序
-    const allPlaylistSongs = await tx.playlistSong.findMany({
+  return await prisma.$transaction(async (tx) => {
+    // 1. Get all existing songs
+    const existingPlaylistSongs = await tx.playlistSong.findMany({
       where: { playlistId },
       orderBy: { positionInPlaylist: 'asc' },
     });
 
-    // 验证所有要移动的歌曲都在播放列表中
-    const songsToMove = allPlaylistSongs.filter(ps => songIdsToMove.includes(ps.songId as SongId));
-    if (songsToMove.length !== songIdsToMove.length) {
+    // 2. Convert to ID array
+    const currentSongIds = existingPlaylistSongs.map(ps => ps.songId) as SongId[];
+
+    // 3. Validate that all songs to move exist
+    if (!songIdsToMove.every(id => currentSongIds.includes(id))) {
       throw new Error('Some songs are not in the playlist');
     }
 
-    // 找到当前最大位置值
-    const maxPosition = Math.max(...allPlaylistSongs.map(ps => ps.positionInPlaylist));
-    const basePosition = maxPosition + 1; // 使用比当前最大值更大的基准值
+    // 4. Insert placeholders at specified position
+    const withPlaceholders: (SongId | number)[] = currentSongIds;
+    const placeholders: number[] = Array.from({ length: songIdsToMove.length }, (_, i) => i);
+    withPlaceholders.splice(newPosition, 0, ...placeholders);
 
-    // 计算所有歌曲的新位置
-    const updates = allPlaylistSongs.map((ps) => {
-      const currentPos = ps.positionInPlaylist;
-      let newPos: number;
+    // 5. Remove songs to be reordered
+    const withoutMovedSongs = withPlaceholders.filter(
+      id => typeof id === 'number' || !songIdsToMove.includes(id as SongId),
+    );
 
-      if (songIdsToMove.includes(ps.songId as SongId)) {
-        // 要移动的歌曲
-        const indexInMoveList = songIdsToMove.indexOf(ps.songId as SongId);
-        newPos = basePosition + newPosition + indexInMoveList;
-      }
-      else if (currentPos < newPosition) {
-        // 在目标位置之前的歌曲
-        newPos = basePosition + currentPos;
-      }
-      else {
-        // 在目标位置之后的歌曲
-        newPos = basePosition + currentPos + songIdsToMove.length;
-      }
+    // 6. Replace placeholders
+    const finalSongIds = withoutMovedSongs.map(id =>
+      typeof id === 'number' ? songIdsToMove[id] : id,
+    ) as SongId[];
 
-      return {
-        songId: ps.songId,
-        newPosition: newPos,
-      };
+    // 7. Rebuild playlist-song associations
+    await tx.playlistSong.deleteMany({
+      where: { playlistId },
     });
 
-    await Promise.all(
-      updates.map(update =>
-        tx.playlistSong.update({
-          where: {
-            playlist_song_unique: { playlistId, songId: update.songId },
-          },
-          data: { positionInPlaylist: update.newPosition },
-        }),
-      ),
+    await tx.playlistSong.createMany({
+      data: finalSongIds.map((songId, index) => ({
+        songId,
+        playlistId,
+        positionInPlaylist: index,
+      })),
+    });
+
+    const updatedPlaylist = await tx.playlist.findUnique({
+      where: { id: playlistId },
+      include: playlistInclude,
+    });
+
+    return convertPlaylistForOutput(updatedPlaylist!);
+  });
+}
+
+export async function insertSongsToPlaylist(playlistId: PlaylistId, songIds: SongId[], position: number): Promise<PlaylistOutput> {
+  return await prisma.$transaction(async (tx) => {
+    // 1. Get all existing songs
+    const existingPlaylistSongs = await tx.playlistSong.findMany({
+      where: { playlistId },
+      orderBy: { positionInPlaylist: 'asc' },
+    });
+
+    // 2. Convert to ID array
+    const currentSongIds = existingPlaylistSongs.map(ps => ps.songId) as SongId[];
+
+    // 3. Insert placeholders at specified position
+    const withPlaceholders: (SongId | number)[] = currentSongIds;
+    const placeholders: number[] = Array.from({ length: songIds.length }, (_, i) => i);
+    withPlaceholders.splice(position, 0, ...placeholders);
+
+    // 4. Remove existing songs that will be inserted
+    const withoutDuplicates = withPlaceholders.filter(
+      id => typeof id === 'number' || !songIds.includes(id as SongId),
     );
-  });
 
-  await normalizePositionInPlaylist(playlistId);
-  const updatedPlaylist = await prisma.playlist.findUnique({
-    where: { id: playlistId },
-    include: playlistInclude,
-  });
+    // 5. Replace placeholders
+    const finalSongIds = withoutDuplicates.map(id =>
+      typeof id === 'number' ? songIds[id] : id,
+    );
 
-  return convertPlaylistForOutput(updatedPlaylist!);
+    // 6. Rebuild playlist-song associations
+    await tx.playlistSong.deleteMany({
+      where: { playlistId },
+    });
+
+    await tx.playlistSong.createMany({
+      data: finalSongIds.map((songId, index) => ({
+        songId,
+        playlistId,
+        positionInPlaylist: index,
+      })),
+    });
+
+    const updatedPlaylist = await tx.playlist.findUnique({
+      where: { id: playlistId },
+      include: playlistInclude,
+    });
+
+    return convertPlaylistForOutput(updatedPlaylist!);
+  });
 }
