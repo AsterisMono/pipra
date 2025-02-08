@@ -32,10 +32,11 @@ export function SongDndContext({ children }: SongDndContextProps) {
         if (e.active.data.current && e.over?.data.current) {
           const activeData = e.active.data.current as DraggableData;
           const overData = e.over.data.current as DroppableData;
-          if (overData.type === 'playlist' && activeData.type === 'song') {
+          if (overData.type === 'playlistItem' && activeData.type === 'song') {
             await addSongsToPlaylist(overData.playlistId, activeData.songs.map(it => it.id));
           }
         }
+        console.log('drag end: active', e.active, 'over', e.over);
         setDraggingSongs([]);
       }}
       collisionDetection={pointerWithin}

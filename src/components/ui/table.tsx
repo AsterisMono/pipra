@@ -60,6 +60,7 @@ const TableFooter = React.forwardRef<
 TableFooter.displayName = 'TableFooter';
 
 type TableRowProps<T> = {
+  index?: number
   className?: string
   isSelected?: boolean
   originalData?: T
@@ -74,7 +75,14 @@ function TableRow<T>({ className, ref, ...props }: TableRowProps<T>) {
         'transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted',
         className,
       )}
-      {...props}
+      // FIXME: this is ugly
+      {...(
+        Object.fromEntries(
+          Object.entries(props).filter(([key]) =>
+            !['index', 'isSelected', 'originalData'].includes(key),
+          ),
+        ) as React.HTMLAttributes<HTMLTableRowElement>
+      )}
     />
   );
 }

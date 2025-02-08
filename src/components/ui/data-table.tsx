@@ -107,6 +107,7 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
               table.getRowModel().rows.map(row => (
                 <RowRenderer
                   key={row.id}
+                  index={row.index}
                   isSelected={row.getIsSelected()}
                   data-state={row.getIsSelected() && 'selected'}
                   onClick={e => handleRowClick(e, row)}

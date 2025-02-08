@@ -3,7 +3,7 @@ import type { PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/pl
 import { useDroppable } from '@dnd-kit/core';
 import Link from 'next/link';
 import { MusicItem } from '~pipra/components/musicItem';
-import { useIsDroppable } from '~pipra/hooks/useIsDroppable';
+import { useIsDragging } from '~pipra/hooks/useIsDragging';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
@@ -15,7 +15,7 @@ export function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
   const { isOver, setNodeRef } = useDroppable({
     id: `playlist-${playlist.id}`,
     data: {
-      type: 'playlist',
+      type: 'playlistItem',
       accepts: ['song'],
       playlistId: playlist.id,
     } satisfies DroppableData,
@@ -50,7 +50,7 @@ export function AllSongsPlaylistItem() {
     { query: { type: 'all' }, limit: 0 },
   );
 
-  const { isDragging } = useIsDroppable();
+  const isDragging = useIsDragging();
 
   return (
     <Link href="/songs">
