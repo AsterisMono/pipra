@@ -55,7 +55,7 @@ export function AllSongsPlaylistItem() {
   return (
     <Link href="/songs">
       <MusicItem
-        className={cn('p-2 hover:bg-muted rounded-sm cursor-pointer group/container', isDragging ? 'opacity-50' : '')}
+        className={cn('p-2 hover:bg-muted rounded-sm cursor-pointer group/container', isDragging && 'opacity-50')}
         title="All Songs"
         subTitle={`Playlist • ${totalCount} items`}
         avatarSrc={undefined}
