@@ -90,7 +90,7 @@ export function SongDndContext({ children }: SongDndContextProps) {
             }
           }
         }
-        // console.log('drag end: active', e.active, 'over', e.over);
+        console.log('drag end: active', e.active, 'over', e.over);
         setDraggingSongs([]);
       }}
       collisionDetection={pointerWithin}

@@ -25,7 +25,7 @@ export const QueueItem = withStates({
       throw new Error('Song not found');
 
     const { attributes, listeners, setNodeRef: setDraggableRef } = useDraggable({
-      id: songId,
+      id: `queueItemDraggable-${index}-${data.id}`,
       data: {
         type: 'queueItem',
         songs: [data],
@@ -34,7 +34,7 @@ export const QueueItem = withStates({
     });
 
     const { setNodeRef: setDroppableRef, isOver, rect } = useDroppable({
-      id: `queueItem-${index}-${data.id}`,
+      id: `queueItemDroppable-${index}-${data.id}`,
       data: {
         type: 'queueItem',
         queueIndex: index,

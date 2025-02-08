@@ -13,7 +13,7 @@ export function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
   const replaceQueue = usePipraPlaybackState(state => state.replaceQueue);
 
   const { isOver, setNodeRef } = useDroppable({
-    id: `playlist-${playlist.id}`,
+    id: `playlistDroppable-${playlist.id}`,
     data: {
       type: 'playlistItem',
       playlistId: playlist.id,
