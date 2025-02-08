@@ -4,7 +4,6 @@ import { isNil } from 'lodash-es';
 import { Check, CornerDownRight, DiscAlbum, ExternalLink, ListPlus, Loader, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useContext, useDeferredValue, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 import { PlaylistContext, QueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import {
   ContextMenuContent,
@@ -17,6 +16,7 @@ import {
 import { Input } from '~pipra/components/ui/input';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { Skeleton } from '~pipra/components/ui/skeleton';
+import { useAddSongsToPlaylist } from '~pipra/hooks/useAddSongsToPlaylist';
 import { useInfiniteScroll } from '~pipra/hooks/useInfiniteScroll';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
@@ -79,31 +79,11 @@ function PlaylistSubmenu_MultipleSongItem({
   songIds,
   playlist,
 }: { songIds: SongId[], playlist: PlaylistOutput }) {
-  const utils = trpc.useUtils();
-
-  const globalRefetch = useCallback(async () => {
-    void utils.musicRegistry.getInfinitePlaylists.invalidate();
-    void utils.musicRegistry.queryInfiniteSongs.invalidate();
-    void utils.musicRegistry.getPlaylist.invalidate();
-  }, [utils]);
-
-  const { mutateAsync: addAsync, isPending: isMutating } = trpc.musicRegistry.addSongsToPlaylist.useMutation({
-    onSettled: async () => await globalRefetch(),
-  });
+  const { addSongsToPlaylist, isMutating } = useAddSongsToPlaylist();
   return (
     <ContextMenuItem
       key={playlist.id}
-      onClick={async () => {
-        const result = await addAsync({ playlistId: playlist.id, songs: songIds });
-        toast.success(
-          `Added ${result.added.length} items`,
-          {
-            description: result.alreadyInPlaylist.length > 0
-              ? `${result.alreadyInPlaylist.length} items already in playlist`
-              : undefined,
-          },
-        );
-      }}
+      onClick={() => addSongsToPlaylist(playlist.id, songIds)}
       disabled={isMutating}
       inset
     >

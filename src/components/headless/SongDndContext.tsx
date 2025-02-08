@@ -1,7 +1,8 @@
-import type { DraggableData } from '~pipra/lib/dnd/draggableData.types';
+import type { DraggableData, DroppableData } from '~pipra/lib/dnd/draggableData.types';
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import { DndContext, DragOverlay, PointerSensor, pointerWithin, useSensor, useSensors } from '@dnd-kit/core';
 import { type ReactNode, useState } from 'react';
+import { useAddSongsToPlaylist } from '~pipra/hooks/useAddSongsToPlaylist';
 import { snapTopLeftToCursor } from '~pipra/lib/dnd/snapTopLeftToCursor.dndModifier';
 
 interface SongDndContextProps {
@@ -10,6 +11,8 @@ interface SongDndContextProps {
 
 export function SongDndContext({ children }: SongDndContextProps) {
   const [draggingSongs, setDraggingSongs] = useState<SongOutput[]>([]);
+
+  const { addSongsToPlaylist } = useAddSongsToPlaylist();
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -25,7 +28,16 @@ export function SongDndContext({ children }: SongDndContextProps) {
       onDragStart={(e) => {
         setDraggingSongs((e.active.data.current as DraggableData | undefined)?.songs ?? []);
       }}
-      onDragEnd={() => setDraggingSongs([])}
+      onDragEnd={async (e) => {
+        if (e.active.data.current && e.over?.data.current) {
+          const activeData = e.active.data.current as DraggableData;
+          const overData = e.over.data.current as DroppableData;
+          if (overData.type === 'playlist' && activeData.type === 'song') {
+            await addSongsToPlaylist(overData.playlistId, activeData.songs.map(it => it.id));
+          }
+        }
+        setDraggingSongs([]);
+      }}
       collisionDetection={pointerWithin}
     >
       {children}

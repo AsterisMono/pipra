@@ -1,17 +1,30 @@
+import type { DroppableData } from '~pipra/lib/dnd/draggableData.types';
 import type { PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
+import { useDroppable } from '@dnd-kit/core';
 import Link from 'next/link';
 import { MusicItem } from '~pipra/components/musicItem';
 import { trpc } from '~pipra/lib/trpc';
+import { cn } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
   const utils = trpc.useUtils();
   const replaceQueue = usePipraPlaybackState(state => state.replaceQueue);
 
+  const { isOver, setNodeRef } = useDroppable({
+    id: `playlist-${playlist.id}`,
+    data: {
+      type: 'playlist',
+      accepts: ['song'],
+      playlistId: playlist.id,
+    } satisfies DroppableData,
+  });
+
   return (
     <Link href={`/playlist/${playlist.id}`}>
       <MusicItem
-        className="p-2 hover:bg-muted rounded-sm cursor-pointer group/container"
+        ref={setNodeRef}
+        className={cn('p-2 hover:bg-muted rounded-sm cursor-pointer group/container', isOver ? 'bg-muted' : '')}
         title={playlist.name}
         subTitle={`Playlist • ${playlist.ownerName} • ${playlist.songCount} items`}
         avatarSrc={playlist.coverImageSrc}
