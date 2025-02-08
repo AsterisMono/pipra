@@ -5,7 +5,7 @@ import { Check, CornerDownRight, DiscAlbum, ExternalLink, ListPlus, Loader, Play
 import Link from 'next/link';
 import { useCallback, useContext, useDeferredValue, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { PlaylistContext, QueueIndexContext, SongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
+import { PlaylistContext, QueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -113,7 +113,7 @@ function PlaylistSubmenu_MultipleSongItem({
 }
 
 function AddToPlaylistMenu() {
-  const songs = useContext(SongContext);
+  const songs = useContext(SelectedSongContext);
   const songIds = songs.map(it => it.id);
   const isSingleSelection = songs.length === 1;
 
@@ -168,7 +168,7 @@ function AddToPlaylistMenu() {
 }
 
 function PlaySection() {
-  const songs = useContext(SongContext);
+  const songs = useContext(SelectedSongContext);
   const songIds = songs.map(it => it.id);
 
   const queueIndex = useContext(QueueIndexContext);
@@ -212,7 +212,7 @@ function PlaySection() {
 }
 
 function PlaylistSection() {
-  const songs = useContext(SongContext);
+  const songs = useContext(SelectedSongContext);
   const inPlaylistId = useContext(PlaylistContext);
 
   const utils = trpc.useUtils();
@@ -244,7 +244,7 @@ function PlaylistSection() {
 }
 
 function SourceSection() {
-  const songs = useContext(SongContext);
+  const songs = useContext(SelectedSongContext);
   const song = songs[0];
 
   return (
@@ -284,7 +284,7 @@ function SourceSection() {
 }
 
 function ShareSection() {
-  const songs = useContext(SongContext);
+  const songs = useContext(SelectedSongContext);
   const isSingleSelection = songs.length === 1;
 
   return (
@@ -301,7 +301,7 @@ function ShareSection() {
 }
 
 export function SongContextMenu() {
-  const songs = useContext(SongContext);
+  const songs = useContext(SelectedSongContext);
   const songIds = songs.map(it => it.id);
   const isSingleSelection = songs.length === 1;
 

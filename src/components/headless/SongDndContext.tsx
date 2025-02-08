@@ -1,8 +1,8 @@
-import type { SongDraggableData } from '~pipra/components/mainPanel/songList/songRowRenderer';
+import type { DraggableData } from '~pipra/lib/dnd/draggableData.types';
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import { DndContext, DragOverlay, PointerSensor, pointerWithin, useSensor, useSensors } from '@dnd-kit/core';
 import { type ReactNode, useState } from 'react';
-import { snapTopLeftToCursor } from '~pipra/lib/dndModifiers/snapTopLeftToCursor';
+import { snapTopLeftToCursor } from '~pipra/lib/dnd/snapTopLeftToCursor';
 
 interface SongDndContextProps {
   children: ReactNode
@@ -23,7 +23,7 @@ export function SongDndContext({ children }: SongDndContextProps) {
     <DndContext
       sensors={sensors}
       onDragStart={(e) => {
-        setDraggingSongs((e.active.data.current as SongDraggableData | undefined)?.songs ?? []);
+        setDraggingSongs((e.active.data.current as DraggableData | undefined)?.songs ?? []);
       }}
       onDragEnd={() => setDraggingSongs([])}
       collisionDetection={pointerWithin}

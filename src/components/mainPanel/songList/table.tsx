@@ -2,7 +2,7 @@ import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schem
 import type { SongId } from '~pipra/types/branded';
 import { useState } from 'react';
 import { SongContextMenu } from '~pipra/components/contextMenus/SongContextMenu';
-import { SongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
+import { SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { columns } from '~pipra/components/mainPanel/songList/columnDef';
 import { SongRowRenderer } from '~pipra/components/mainPanel/songList/songRowRenderer';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
@@ -22,7 +22,7 @@ export function SongListTable({
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
 
   return (
-    <SongContext value={songs.filter(it => rowSelection[it.id])}>
+    <SelectedSongContext value={songs.filter(it => rowSelection[it.id])}>
       <ContextMenu>
         <ContextMenuTrigger>
           <InfiniteDataTable
@@ -41,6 +41,6 @@ export function SongListTable({
         </ContextMenuTrigger>
         <SongContextMenu />
       </ContextMenu>
-    </SongContext>
+    </SelectedSongContext>
   );
 }

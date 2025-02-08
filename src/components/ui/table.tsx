@@ -59,13 +59,14 @@ const TableFooter = React.forwardRef<
 ));
 TableFooter.displayName = 'TableFooter';
 
-type TableRowProps = {
+type TableRowProps<T> = {
   className?: string
   isSelected?: boolean
+  originalData?: T
   ref?: React.Ref<HTMLTableRowElement>
 } & React.HTMLAttributes<HTMLTableRowElement>;
 
-function TableRow({ className, ref, ...props }: TableRowProps) {
+function TableRow<T>({ className, ref, ...props }: TableRowProps<T>) {
   return (
     <tr
       ref={ref}

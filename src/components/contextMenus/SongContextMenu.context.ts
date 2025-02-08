@@ -5,6 +5,6 @@ import { createContext } from 'react';
 /**
  * Contexts
  */
-export const SongContext = createContext<SongOutput[]>([]);
+export const SelectedSongContext = createContext<SongOutput[]>([]);
 export const QueueIndexContext = createContext<number | undefined>(undefined);
 export const PlaylistContext = createContext<PlaylistId | undefined>(undefined);

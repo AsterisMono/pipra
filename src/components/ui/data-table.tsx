@@ -28,7 +28,7 @@ interface DataTableProps<TData, TValue, TRowId extends string> {
   hasNextPage?: boolean
   fetchNextPage?: () => void
   onRowDoubleClick?: (row: TData) => void
-  RowRenderer?: React.ComponentType<React.ComponentPropsWithRef<typeof TableRow>>
+  RowRenderer?: React.ComponentType<React.ComponentPropsWithRef<typeof TableRow<TData>>>
 }
 
 export function InfiniteDataTable<TData, TValue, TRowId extends string>({
@@ -112,6 +112,7 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
                   onClick={e => handleRowClick(e, row)}
                   onContextMenu={e => handleRowContextMenu(e, row)}
                   onDoubleClick={() => handleRowDoubleClick(row)}
+                  originalData={row.original}
                 >
                   {row.getVisibleCells().map(cell => (
                     <TableCell key={cell.id}>

@@ -22,7 +22,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Trash2, X } from 'lucide-react';
 import { useCallback, useRef } from 'react';
 import { SongContextMenu } from '~pipra/components/contextMenus/SongContextMenu';
-import { QueueIndexContext, SongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
+import { QueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { MusicItemSkeleton } from '~pipra/components/musicItem';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
@@ -77,9 +77,9 @@ const QueueItem = withStates({
           </div>
         </ContextMenuTrigger>
         <QueueIndexContext value={index}>
-          <SongContext value={[data]}>
+          <SelectedSongContext value={[data]}>
             <SongContextMenu />
-          </SongContext>
+          </SelectedSongContext>
         </QueueIndexContext>
       </ContextMenu>
     );
