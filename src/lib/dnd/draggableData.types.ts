@@ -16,5 +16,5 @@ export type DroppableData = {
   type: 'playlistTableRow'
   accepts: ['song']
   playlistId: PlaylistId
-  index: number
+  thisRowIndex: number
 };

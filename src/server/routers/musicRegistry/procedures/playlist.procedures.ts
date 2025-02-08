@@ -2,7 +2,7 @@ import type { PlaylistId, SongId } from '~pipra/types/branded';
 import type { PrismaPagination } from '~pipra/types/utilTypes';
 import { z } from 'zod';
 import { AddSongsToPlaylistOutputSchema, PlaylistOutputSchema } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
-import { addSongsToPlaylist, createPlaylist, deletePlaylist, getPlaylist, isSongInPlaylist, queryPlaylists, removeSongsFromPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
+import { addSongsToPlaylist, createPlaylist, deletePlaylist, getPlaylist, isSongInPlaylist, queryPlaylists, removeSongsFromPlaylist, reorderPlaylistSongs } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { isUuid } from '~pipra/types/branded';
@@ -85,3 +85,15 @@ export const isSongInPlaylistProcedure = protectedProcedure
   }))
   .output(z.boolean())
   .query(async ({ input }) => isSongInPlaylist(input.playlistId, input.songId));
+
+export const reorderPlaylistSongsProcedure = protectedProcedure
+  .input(z.object({
+    playlistId: z.custom<PlaylistId>(isUuid),
+    songIds: z.array(z.custom<SongId>(isUuid)),
+    newPosition: z.number().min(0),
+  }))
+  .output(PlaylistOutputSchema)
+  .mutation(async ({ input }) => {
+    const { playlistId, songIds, newPosition } = input;
+    return reorderPlaylistSongs(playlistId, songIds, newPosition);
+  });

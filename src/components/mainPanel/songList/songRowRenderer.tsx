@@ -7,7 +7,7 @@ import { type ComponentPropsWithRef, useContext } from 'react';
 import { PlaylistContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { TableRow } from '~pipra/components/ui/table';
 import { useIsDroppable } from '~pipra/hooks/useIsDroppable';
-import { useMousePosition } from '~pipra/hooks/useMousePosition';
+import { useUpperLowerPosition } from '~pipra/hooks/useUpperLowerPosition';
 import { cn } from '~pipra/lib/utils';
 
 export function SongRowRenderer(
@@ -43,40 +43,30 @@ export function SongRowRenderer(
     disabled: !isDraggingEnabled,
   });
 
-  const { setNodeRef: setDroppableRef, rect, isOver } = useDroppable({
+  const { setNodeRef: setDroppableRef, isOver, rect } = useDroppable({
     id: originalData.id,
     data: {
       type: 'playlistTableRow',
       accepts: ['song'],
       playlistId: currentPlaylistId!,
-      index,
+      thisRowIndex: index,
     } satisfies DroppableData,
     disabled: !isDroppingEnabled,
   });
 
   const isDroppable = useIsDroppable(['song']);
 
-  const { y } = useMousePosition(isDroppable && isOver);
+  const upperLowerPosition = useUpperLowerPosition(isDroppable && isOver, rect?.current);
 
-  let dropIndicatorClassName = '';
-  if (!isNil(y) && !isNil(rect.current)) {
-    const currentRect = rect.current;
-    const middleY = currentRect.top + currentRect.height / 2;
-
-    const shouldShowTopIndicator = y > currentRect.top && y < middleY;
-    const shouldShowBottomIndicator = y > middleY && y < currentRect.top + currentRect.height;
-
-    dropIndicatorClassName = cn(
-      // Witchcraft by LLM.
-      isDroppable && isOver && (
-        shouldShowTopIndicator
-          ? '[&>td]:before:absolute [&>td]:before:left-0 [&>td]:before:right-0 [&>td]:before:top-[0px] [&>td]:before:h-0.5 [&>td]:before:bg-primary [&>td]:relative'
-          : shouldShowBottomIndicator
-            ? '[&:not(:last-child)>td]:after:absolute [&:not(:last-child)>td]:after:left-0 [&:not(:last-child)>td]:after:right-0 [&:not(:last-child)>td]:after:top-[100%] [&:not(:last-child)>td]:after:h-0.5 [&:not(:last-child)>td]:after:bg-primary [&:not(:last-child)>td]:relative'
-            : ''
-      ),
-    );
-  }
+  const dropIndicatorClassName = cn(
+    // Witchcraft by LLM.
+    isDroppable && isOver && (
+      upperLowerPosition === 'upper'
+        ? '[&>td]:before:absolute [&>td]:before:left-0 [&>td]:before:right-0 [&>td]:before:top-[0px] [&>td]:before:h-0.5 [&>td]:before:bg-primary [&>td]:relative'
+        : upperLowerPosition === 'lower'
+          ? '[&:not(:last-child)>td]:after:absolute [&:not(:last-child)>td]:after:left-0 [&:not(:last-child)>td]:after:right-0 [&:not(:last-child)>td]:after:top-[100%] [&:not(:last-child)>td]:after:h-0.5 [&:not(:last-child)>td]:after:bg-primary [&:not(:last-child)>td]:relative'
+          : ''),
+  );
 
   const combinedRefs = useCombinedRefs(setDraggableRef, setDroppableRef);
 
