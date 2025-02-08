@@ -6,7 +6,7 @@ import { isNil } from 'lodash-es';
  * @param thisDroppable - The droppable to check against
  * @returns true if the droppable is compatible with the active draggable, false otherwise. undefined if nothing is being dragged
  */
-export function useIsDroppable(thisDroppable: DroppableData) {
+export function useIsDroppable(thisDroppable?: DroppableData) {
   const { active } = useDndContext();
 
   if (!active || !active.data.current) {
@@ -18,7 +18,7 @@ export function useIsDroppable(thisDroppable: DroppableData) {
 
   const activeData = active.data.current as DraggableData;
 
-  if (thisDroppable.type === 'disableDrop') {
+  if (isNil(thisDroppable)) {
     return {
       isDragging: !isNil(active),
       isDroppable: false,

@@ -50,7 +50,7 @@ export function AllSongsPlaylistItem() {
     { query: { type: 'all' }, limit: 0 },
   );
 
-  const { isDragging } = useIsDroppable({ type: 'disableDrop' });
+  const { isDragging } = useIsDroppable();
 
   return (
     <Link href="/songs">
