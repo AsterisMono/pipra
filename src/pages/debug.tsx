@@ -10,7 +10,7 @@ import { LoadingButton } from '~pipra/components/ui/LoadingButton';
 import { Textarea } from '~pipra/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~pipra/components/ui/tooltip';
 import { H1, H2, P } from '~pipra/components/ui/typography';
-import { useSyncMusicRegistry } from '~pipra/hooks/queryWrapper/useSyncMusicRegistry';
+import { useSyncMusicRegistry } from '~pipra/hooks/mutationWrapper/useSyncMusicRegistry';
 import { geistMono } from '~pipra/lib/fonts';
 import { trpc } from '~pipra/lib/trpc';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
