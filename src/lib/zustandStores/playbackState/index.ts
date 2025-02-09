@@ -1,4 +1,4 @@
-import type { PipraClientSignature, PlaybackStore } from '~pipra/lib/zustandStores/playbackState/schema';
+import type { PipraClientSignature, PlaybackStore, QueueObject } from '~pipra/lib/zustandStores/playbackState/schema';
 import type { SongId, Uuid } from '~pipra/types/branded';
 import { isNil } from 'lodash-es';
 import shuffle from 'lodash-es/shuffle';
@@ -103,6 +103,18 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
     }
     nextState.queue.splice(to, 0, nextState.queue.splice(from, 1)[0]);
   }),
+  moveManyInQueue: (from: number[], to: number) => set((nextState) => {
+    const currentState = get();
+    if (from.some(it => it <= currentState.queueIndex) || to <= currentState.queueIndex) {
+      return;
+    }
+    const renderKeysToRemove = from.map(it => currentState.queue[it].renderKey);
+    let nextQueue: (QueueObject | number)[] = [...currentState.queue];
+    nextQueue.splice(to, 0, ...from);
+    nextQueue = nextQueue.filter(it => typeof it === 'number' || !renderKeysToRemove.includes(it.renderKey));
+    const finalQueue = nextQueue.map(it => typeof it === 'number' ? currentState.queue[it] : it);
+    nextState.queue = finalQueue;
+  }),
   replaceQueue: (newQueue: SongId[], resetIndex?: number) => {
     const state = get();
     set((nextState) => {
@@ -123,6 +135,12 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
     });
     playback.play();
   },
+  insertManyIntoQueue: (songIds: SongId[], index: number) => set((nextState) => {
+    nextState.queue.splice(index, 0, ...songIds.map(id => ({
+      songId: id,
+      renderKey: uuidv4() as Uuid,
+    })));
+  }),
   append: (id: SongId) => set((nextState) => {
     nextState.queue.push({
       songId: id,
@@ -163,6 +181,10 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       });
     }
   },
+  removeMany: (indexes: number[]) => {
+    const state = get();
+    indexes.forEach(state.remove);
+  },
   promote: (index: number) => {
     const state = get();
     if (index === state.queueIndex) {
@@ -170,12 +192,14 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
     }
     state.moveInQueue(index, state.queueIndex + 1);
   },
-  playNext: (songId: SongId) => {
-    const state = get();
-    state.append(songId);
-    // +1 because we've appended the song to the queue
-    state.promote((state.queue.length - 1) + 1);
-  },
+  playNext: (songIds: SongId[]) => set((nextState) => {
+    const currentIndex = nextState.queueIndex;
+    const newSongs = songIds.map(id => ({
+      songId: id,
+      renderKey: uuidv4() as Uuid,
+    }));
+    nextState.queue.splice(currentIndex + 1, 0, ...newSongs);
+  }),
   setVolume: (volume: number) => set((nextState) => {
     nextState.volume = volume;
   }),

@@ -6,7 +6,7 @@ import { getSongsByAlbum } from '~pipra/server/lib/musicRegistry/album/album.ser
 import { getSongsByArtist } from '~pipra/server/lib/musicRegistry/artist/artist.service';
 import { getSongsByPlaylist } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
 import { SongOutputSchema } from '~pipra/server/lib/musicRegistry/song/song.schema';
-import { getAllSongs, getSong } from '~pipra/server/lib/musicRegistry/song/song.service';
+import { getAllSongs, getManySongs, getSong } from '~pipra/server/lib/musicRegistry/song/song.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
 import { type AlbumId, type ArtistId, isUuid, type PlaylistId, type SongId } from '~pipra/types/branded';
@@ -18,6 +18,15 @@ export const getSongProcedure = protectedProcedure
   .output(SongOutputSchema.nullable())
   .query(async ({ input }) => {
     return getSong(input.id);
+  });
+
+export const getManySongsProcedure = protectedProcedure
+  .input(z.object({
+    ids: z.array(z.custom<SongId>(isUuid)),
+  }))
+  .output(z.array(SongOutputSchema))
+  .query(async ({ input }) => {
+    return await getManySongs(input.ids);
   });
 
 export const queryInfiniteSongsArgSchema = z.discriminatedUnion('type', [

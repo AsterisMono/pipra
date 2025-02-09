@@ -2,18 +2,26 @@ import * as React from 'react';
 
 import { cn } from '~pipra/lib/utils';
 
-const Table = React.forwardRef<
-  HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto">
-    <table
-      ref={ref}
-      className={cn('w-full caption-bottom text-sm', className)}
-      {...props}
-    />
-  </div>
-));
+type TableProps = React.HTMLAttributes<HTMLTableElement> & {
+  containerRef?: React.RefObject<HTMLDivElement | null>
+  onScroll?: (event: React.UIEvent<HTMLDivElement>) => void
+};
+
+function Table({
+  className,
+  containerRef,
+  onScroll,
+  ...props
+}: TableProps) {
+  return (
+    <div ref={containerRef} className="relative w-full overflow-auto" onScroll={onScroll}>
+      <table
+        className={cn('w-full caption-bottom text-sm', className)}
+        {...props}
+      />
+    </div>
+  );
+}
 Table.displayName = 'Table';
 
 const TableHeader = React.forwardRef<
@@ -51,19 +59,33 @@ const TableFooter = React.forwardRef<
 ));
 TableFooter.displayName = 'TableFooter';
 
-const TableRow = React.forwardRef<
-  HTMLTableRowElement,
-  React.HTMLAttributes<HTMLTableRowElement>
->(({ className, ...props }, ref) => (
-  <tr
-    ref={ref}
-    className={cn(
-      'transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted',
-      className,
-    )}
-    {...props}
-  />
-));
+type TableRowProps<T> = {
+  index?: number
+  className?: string
+  isSelected?: boolean
+  originalData?: T
+  ref?: React.Ref<HTMLTableRowElement>
+} & React.HTMLAttributes<HTMLTableRowElement>;
+
+function TableRow<T>({ className, ref, ...props }: TableRowProps<T>) {
+  return (
+    <tr
+      ref={ref}
+      className={cn(
+        'transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted',
+        className,
+      )}
+      // FIXME: this is ugly
+      {...(
+        Object.fromEntries(
+          Object.entries(props).filter(([key]) =>
+            !['index', 'isSelected', 'originalData'].includes(key),
+          ),
+        ) as React.HTMLAttributes<HTMLTableRowElement>
+      )}
+    />
+  );
+}
 TableRow.displayName = 'TableRow';
 
 const TableHead = React.forwardRef<

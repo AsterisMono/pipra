@@ -34,3 +34,10 @@ export const playlistInclude = {
   songs: true,
   owner: true,
 } as const satisfies Prisma.Args<typeof prisma.playlist, 'findFirst'>['include'];
+
+export const AddSongsToPlaylistOutputSchema = z.object({
+  added: z.array(z.custom<SongId>(isUuid)),
+  alreadyInPlaylist: z.array(z.custom<SongId>(isUuid)),
+});
+
+export type AddSongsToPlaylistOutput = z.infer<typeof AddSongsToPlaylistOutputSchema>;

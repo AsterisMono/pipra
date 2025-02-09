@@ -8,6 +8,7 @@ import { LoginDialog } from '~pipra/components/dialogs/LoginDialog';
 import { DummyPlayer } from '~pipra/components/headless/DummyPlayer';
 import { PipraNetworkConnector } from '~pipra/components/headless/PipraNetworkConnector';
 import { PipraPlayer } from '~pipra/components/headless/PipraPlayer';
+import { SongDndContext } from '~pipra/components/headless/SongDndContext';
 import { MediaControlBar } from '~pipra/components/mediaControlBar';
 import { NavBar } from '~pipra/components/navBar';
 import { LibraryPanel } from '~pipra/components/sidePanels/library';
@@ -59,25 +60,27 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
           <ErrorBoundary fallbackRender={fallbackRender} onReset={reset}>
             <PipraNetworkConnector />
             {isLeadingClient ? <PipraPlayer /> : <DummyPlayer />}
-            <main className={geistSans.className}>
-              <div
-                className="grid h-screen w-screen gap-2 p-2"
-                style={{
-                  gridTemplateColumns: 'auto 1fr auto',
-                  gridTemplateRows: 'auto 1fr auto',
-                }}
-              >
-                <NavBar className="col-span-full" />
-                <LibraryPanel className="bg-[#121212] rounded-lg col-start-1 col-span-1 xl:w-[420px] lg:w-[280px]" />
-                <ScrollArea className="bg-[#121212] rounded-lg col-start-2">
-                  <Component {...pageProps} />
-                </ScrollArea>
-                {isRightPanelOpen && (
-                  <Queue className="bg-[#121212] rounded-lg col-start-3 col-span-1 xl:w-[420px] lg:w-[280px]" />
-                )}
-                <MediaControlBar className="col-span-full" />
-              </div>
-            </main>
+            <SongDndContext>
+              <main className={geistSans.className}>
+                <div
+                  className="grid h-screen w-screen gap-2 p-2"
+                  style={{
+                    gridTemplateColumns: 'auto 1fr auto',
+                    gridTemplateRows: 'auto 1fr auto',
+                  }}
+                >
+                  <NavBar className="col-span-full" />
+                  <LibraryPanel className="bg-[#121212] rounded-lg col-start-1 col-span-1 xl:w-[420px] lg:w-[280px]" />
+                  <ScrollArea className="bg-[#121212] rounded-lg col-start-2">
+                    <Component {...pageProps} />
+                  </ScrollArea>
+                  {isRightPanelOpen && (
+                    <Queue className="bg-[#121212] rounded-lg col-start-3 col-span-1 xl:w-[420px] lg:w-[280px]" />
+                  )}
+                  <MediaControlBar className="col-span-full" />
+                </div>
+              </main>
+            </SongDndContext>
           </ErrorBoundary>
         )}
       </QueryErrorResetBoundary>

@@ -24,3 +24,17 @@ export async function getSong(id: SongId): Promise<SongOutput | null> {
   });
   return song ? convertSongForOutput(song) : null;
 }
+
+export async function getManySongs(ids: SongId[]): Promise<SongOutput[]> {
+  const songs = await prisma.song.findMany({
+    where: {
+      id: {
+        in: ids,
+      },
+    },
+    include: songInclude,
+  });
+  if (songs.length !== ids.length)
+    throw new Error('Some songs were not found');
+  return songs.map(convertSongForOutput);
+}

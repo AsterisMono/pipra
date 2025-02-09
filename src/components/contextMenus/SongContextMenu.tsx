@@ -1,11 +1,10 @@
 import type { PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
-import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import type { SongId } from '~pipra/types/branded';
-import { isNil } from 'lodash-es';
+import { isEmpty, isNil } from 'lodash-es';
 import { Check, CornerDownRight, DiscAlbum, ExternalLink, ListPlus, Loader, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useContext, useDeferredValue, useMemo, useState } from 'react';
-import { PlaylistContext, QueueIndexContext } from '~pipra/components/contextMenus/SongContextMenu.context';
+import { CurrentPlaylistContext, SelectedQueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -17,12 +16,13 @@ import {
 import { Input } from '~pipra/components/ui/input';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { Skeleton } from '~pipra/components/ui/skeleton';
+import { useAddSongsToPlaylist } from '~pipra/hooks/useAddSongsToPlaylist';
 import { useInfiniteScroll } from '~pipra/hooks/useInfiniteScroll';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
-function PlaylistSubmenuItem({
+function PlaylistSubmenu_SingleSongItem({
   songId,
   playlist,
 }: { songId: SongId, playlist: PlaylistOutput }) {
@@ -68,13 +68,35 @@ function PlaylistSubmenuItem({
       }
       disabled={isMutating}
     >
+      {/* Equals to 'inset'. */}
       <IconComponent size={16} className="mr-2" />
       {playlist.name}
     </ContextMenuItem>
   );
 }
 
-function AddToPlaylistMenu({ song }: { song: SongOutput }) {
+function PlaylistSubmenu_MultipleSongItem({
+  songIds,
+  playlist,
+}: { songIds: SongId[], playlist: PlaylistOutput }) {
+  const { addSongsToPlaylist, isMutating } = useAddSongsToPlaylist();
+  return (
+    <ContextMenuItem
+      key={playlist.id}
+      onClick={() => addSongsToPlaylist(playlist.id, songIds)}
+      disabled={isMutating}
+      inset
+    >
+      {playlist.name}
+    </ContextMenuItem>
+  );
+}
+
+function AddToPlaylistMenu() {
+  const songs = useContext(SelectedSongContext);
+  const songIds = songs.map(it => it.id);
+  const isSingleSelection = songs.length === 1;
+
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search);
   const isSearchStale = search !== deferredSearch;
@@ -108,9 +130,10 @@ function AddToPlaylistMenu({ song }: { song: SongOutput }) {
           <>
             <ContextMenuSeparator />
             <ScrollArea className={cn('h-24', isSearchStale && 'transition-[opacity] opacity-50 delay-300')}>
-              {playlists.map(playlist => (
-                <PlaylistSubmenuItem key={playlist.id} songId={song.id} playlist={playlist} />
-              ))}
+              {playlists.map(playlist => isSingleSelection
+                ? <PlaylistSubmenu_SingleSongItem key={playlist.id} songId={songIds[0]} playlist={playlist} />
+                : <PlaylistSubmenu_MultipleSongItem key={playlist.id} songIds={songIds} playlist={playlist} />,
+              )}
               {hasNextPage && (
                 <ContextMenuItem disabled ref={skeletonRef}>
                   <Skeleton className="h-4 w-full" />
@@ -124,12 +147,54 @@ function AddToPlaylistMenu({ song }: { song: SongOutput }) {
   );
 }
 
-export function SongContextMenu({ song }: { song: SongOutput }) {
+function PlaySection() {
+  const songs = useContext(SelectedSongContext);
+  const songIds = songs.map(it => it.id);
+
+  const selectedQueueIndexes = useContext(SelectedQueueIndexContext);
+  const isSingleSelection = songs.length === 1;
+
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
-  const appendToQueue = usePipraPlaybackState(state => state.append);
-  const remove = usePipraPlaybackState(state => state.remove);
-  const promote = usePipraPlaybackState(state => state.promote);
+  const appendToQueue = usePipraPlaybackState(state => state.appendMany);
+  const removeMany = usePipraPlaybackState(state => state.removeMany);
   const playNext = usePipraPlaybackState(state => state.playNext);
+
+  return (
+    <>
+      {isSingleSelection && (
+        <ContextMenuItem onClick={() => replaceCurrentSong(songIds[0])}>
+          <Play size={16} className="mr-2" />
+          Play
+        </ContextMenuItem>
+      )}
+      {selectedQueueIndexes && isEmpty(selectedQueueIndexes)
+        ? (
+            <ContextMenuItem onClick={() => appendToQueue(songIds)}>
+              <Plus size={16} fill="white" className="mr-2" />
+              Add to Queue
+            </ContextMenuItem>
+          )
+        : (
+            <ContextMenuItem onClick={() => removeMany(selectedQueueIndexes)}>
+              <Trash size={16} className="mr-2" />
+              Remove from Queue
+            </ContextMenuItem>
+          )}
+      {isNil(selectedQueueIndexes) && (
+        <ContextMenuItem onClick={() => playNext(songIds)}>
+          <CornerDownRight size={16} className="mr-2" />
+          Play
+          {isSingleSelection ? ' this ' : ' these '}
+          next
+        </ContextMenuItem>
+      )}
+    </>
+  );
+}
+
+function PlaylistSection() {
+  const songs = useContext(SelectedSongContext);
+  const inPlaylistId = useContext(CurrentPlaylistContext);
 
   const utils = trpc.useUtils();
   const { mutateAsync: removeFromPlaylist } = trpc.musicRegistry.removeSongsFromPlaylist.useMutation({
@@ -141,44 +206,30 @@ export function SongContextMenu({ song }: { song: SongOutput }) {
     },
   });
 
-  const queueIndex = useContext(QueueIndexContext);
-  const inPlaylistId = useContext(PlaylistContext);
-
   return (
-    <ContextMenuContent className="w-64">
-      <ContextMenuItem onClick={() => replaceCurrentSong(song.id)}>
-        <Play size={16} className="mr-2" />
-        Play
-      </ContextMenuItem>
-      {isNil(queueIndex)
-        ? (
-            <ContextMenuItem onClick={() => appendToQueue(song.id)}>
-              <Plus size={16} fill="white" className="mr-2" />
-              Add to Queue
-            </ContextMenuItem>
-          )
-        : (
-            <ContextMenuItem onClick={() => remove(queueIndex)}>
-              <Trash size={16} className="mr-2" />
-              Remove from Queue
-            </ContextMenuItem>
-          )}
-      <ContextMenuItem onClick={() => isNil(queueIndex) ? playNext(song.id) : promote(queueIndex)}>
-        <CornerDownRight size={16} className="mr-2" />
-        Play this next
-      </ContextMenuItem>
+    <>
       <ContextMenuSeparator />
       {inPlaylistId && (
         <ContextMenuItem onClick={() => removeFromPlaylist({
           playlistId: inPlaylistId,
-          songs: [song.id],
+          songs: songs.map(it => it.id),
         })}
         >
           <Trash size={16} className="mr-2" />
           Remove from Playlist
         </ContextMenuItem>
       )}
-      <AddToPlaylistMenu song={song} />
+      <AddToPlaylistMenu />
+    </>
+  );
+}
+
+function SourceSection() {
+  const songs = useContext(SelectedSongContext);
+  const song = songs[0];
+
+  return (
+    <>
       <ContextMenuSeparator />
       <Link href={`/artist/${song.artists[0].id}`}>
         <ContextMenuItem>
@@ -186,33 +237,71 @@ export function SongContextMenu({ song }: { song: SongOutput }) {
           Go to Artist
         </ContextMenuItem>
       </Link>
-      {song.album
-        ? (
-            <Link href={`/album/${song.album.id}`}>
-              <ContextMenuItem>
+      {
+        song.album
+          ? (
+              <Link href={`/album/${song.album.id}`}>
+                <ContextMenuItem>
+                  <DiscAlbum size={16} className="mr-2" />
+                  Go to Album
+                </ContextMenuItem>
+              </Link>
+            )
+          : (
+              <ContextMenuItem disabled>
                 <DiscAlbum size={16} className="mr-2" />
                 Go to Album
               </ContextMenuItem>
-            </Link>
-          )
-        : (
-            <ContextMenuItem disabled>
-              <DiscAlbum size={16} className="mr-2" />
-              Go to Album
-            </ContextMenuItem>
-          )}
-      <ContextMenuSeparator />
+            )
+      }
       {song.sourceUrl && (
         <ContextMenuItem onClick={() => window.open(song.sourceUrl!, '_blank')}>
           <ExternalLink size={16} className="mr-2" />
           Go to Source...
         </ContextMenuItem>
       )}
-      {/* TODO: Implement share */}
-      <ContextMenuItem>
-        <Share size={16} className="mr-2" />
-        Share
-      </ContextMenuItem>
+    </>
+  );
+}
+
+function ShareSection() {
+  const songs = useContext(SelectedSongContext);
+  const isSingleSelection = songs.length === 1;
+
+  return (
+    <>
+      <ContextMenuSeparator />
+      {isSingleSelection && (
+        <ContextMenuItem>
+          <Share size={16} className="mr-2" />
+          Share
+        </ContextMenuItem>
+      )}
+    </>
+  );
+}
+
+export function SongContextMenu() {
+  const songs = useContext(SelectedSongContext);
+  const songIds = songs.map(it => it.id);
+  const isSingleSelection = songs.length === 1;
+
+  return (
+    <ContextMenuContent className="w-64">
+      {!isSingleSelection && (
+        <>
+          <ContextMenuItem className="h-5" disabled>
+            {songIds.length}
+            {' '}
+            items
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+        </>
+      )}
+      <PlaySection />
+      <PlaylistSection />
+      {isSingleSelection && <SourceSection />}
+      {isSingleSelection && <ShareSection />}
     </ContextMenuContent>
   );
 }

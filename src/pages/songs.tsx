@@ -25,11 +25,7 @@ export default function AllSongsPage() {
   return (
     <div className="px-6">
       <SongListHeader {...headerFooterProps} />
-      <SongListTable
-        songs={data.pages.flatMap(it => it.items)}
-        hasNextPage={hasNextPage}
-        fetchNextPage={fetchNextPage}
-      />
+      <SongListTable songs={data.pages.flatMap(it => it.items)} hasNextPage={hasNextPage} fetchNextPage={fetchNextPage} />
       {!hasNextPage && <SongListFooter {...headerFooterProps} />}
     </div>
   );
