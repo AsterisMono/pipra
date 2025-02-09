@@ -20,10 +20,13 @@ export type DroppableData = {
 } | {
   type: 'queueItem'
   queueIndex: number
+} | {
+  type: 'emptyQueue'
 };
 
 export const droppableAccepts: Record<DroppableData['type'], DraggableData['type'][]> = {
   playlistItem: ['playlistTableRow', 'queueItem'],
   playlistTableRow: ['playlistTableRow', 'queueItem'],
   queueItem: ['playlistTableRow', 'queueItem'],
+  emptyQueue: ['playlistTableRow'],
 };

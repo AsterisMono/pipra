@@ -6,6 +6,7 @@ import { useCallback, useRef, useState } from 'react';
 import { SongContextMenu } from '~pipra/components/contextMenus/SongContextMenu';
 import { SelectedQueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { QueueItem } from '~pipra/components/musicItem/QueueItem';
+import { QueueEmpty } from '~pipra/components/sidePanels/queue/QueueEmpty';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
@@ -110,6 +111,7 @@ export function Queue({
                 <SongContextMenu />
               </ContextMenu>
             )).slice(queueIndex + 1)}
+            {queueSongs.length <= 1 && <QueueEmpty /> }
           </ScrollArea>
         </div>
       </SelectedQueueIndexContext>
