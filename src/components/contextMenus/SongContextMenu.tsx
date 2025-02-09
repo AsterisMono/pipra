@@ -3,6 +3,7 @@ import type { SongId } from '~pipra/types/branded';
 import { isEmpty, isNil } from 'lodash-es';
 import { Check, CornerDownRight, DiscAlbum, ExternalLink, ListPlus, Loader, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { useContext, useDeferredValue, useMemo, useState } from 'react';
 import { CurrentPlaylistContext, SelectedQueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import {
@@ -17,6 +18,7 @@ import { Input } from '~pipra/components/ui/input';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { Skeleton } from '~pipra/components/ui/skeleton';
 import { useAddSongsToPlaylist } from '~pipra/hooks/mutationWrapper/useAddSongsToPlaylist';
+import { useCreateNewPlaylist } from '~pipra/hooks/mutationWrapper/useCreatePlaylist';
 import { useRemoveSongsFromPlaylist } from '~pipra/hooks/mutationWrapper/useRemoveSongsFromPlaylist';
 import { useInfiniteScroll } from '~pipra/hooks/useInfiniteScroll';
 import { trpc } from '~pipra/lib/trpc';
@@ -96,6 +98,10 @@ function AddToPlaylistMenu() {
   const playlists = playlistResult.pages.flatMap(page => page.items);
   const skeletonRef = useInfiniteScroll(fetchNextPage);
 
+  const { createNewPlaylist } = useCreateNewPlaylist();
+
+  const router = useRouter();
+
   return (
     <ContextMenuSub>
       <ContextMenuSubTrigger>
@@ -110,7 +116,11 @@ function AddToPlaylistMenu() {
           onChange={e => setSearch(e.target.value)}
           onKeyDown={e => e.stopPropagation()}
         />
-        <ContextMenuItem>
+        <ContextMenuItem onClick={async () => {
+          const newPlaylist = await createNewPlaylist(songIds);
+          router.push(`/playlist/${newPlaylist.id}`);
+        }}
+        >
           <Plus />
           Create new playlist
         </ContextMenuItem>
