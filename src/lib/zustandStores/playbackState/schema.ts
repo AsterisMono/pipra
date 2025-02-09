@@ -66,6 +66,7 @@ export interface QueueActions {
   append: (songId: SongId) => void
   appendMany: (songIds: SongId[]) => void
   remove: (index: number) => void
+  removeMany: (indexes: number[]) => void
   // Move the song given by index to the front of the queue
   // (i.e. play this next when the current song ends)
   promote: (index: number) => void

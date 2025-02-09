@@ -181,6 +181,10 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       });
     }
   },
+  removeMany: (indexes: number[]) => {
+    const state = get();
+    indexes.forEach(state.remove);
+  },
   promote: (index: number) => {
     const state = get();
     if (index === state.queueIndex) {

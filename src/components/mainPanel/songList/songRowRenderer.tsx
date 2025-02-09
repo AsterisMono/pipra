@@ -4,7 +4,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useCombinedRefs } from '@dnd-kit/utilities';
 import { isNil } from 'lodash-es';
 import { type ComponentPropsWithRef, useContext } from 'react';
-import { PlaylistContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
+import { CurrentPlaylistContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { TableRow } from '~pipra/components/ui/table';
 import { useIsDroppable } from '~pipra/hooks/useIsDroppable';
 import { useUpperLowerPosition } from '~pipra/hooks/useUpperLowerPosition';
@@ -15,7 +15,7 @@ export function SongRowRenderer(
 ) {
   const { isSelected, originalData, index } = props;
   const selectedSongs = useContext(SelectedSongContext);
-  const currentPlaylistId = useContext(PlaylistContext);
+  const currentPlaylistId = useContext(CurrentPlaylistContext);
 
   /**
    * Only enable dropping if we're in a playlist.

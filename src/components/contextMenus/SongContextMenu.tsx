@@ -1,10 +1,10 @@
 import type { PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
 import type { SongId } from '~pipra/types/branded';
-import { isNil } from 'lodash-es';
+import { isEmpty, isNil } from 'lodash-es';
 import { Check, CornerDownRight, DiscAlbum, ExternalLink, ListPlus, Loader, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useContext, useDeferredValue, useMemo, useState } from 'react';
-import { PlaylistContext, QueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
+import { CurrentPlaylistContext, SelectedQueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -151,13 +151,12 @@ function PlaySection() {
   const songs = useContext(SelectedSongContext);
   const songIds = songs.map(it => it.id);
 
-  const queueIndex = useContext(QueueIndexContext);
+  const selectedQueueIndexes = useContext(SelectedQueueIndexContext);
   const isSingleSelection = songs.length === 1;
 
   const replaceCurrentSong = usePipraPlaybackState(state => state.replaceCurrentSong);
   const appendToQueue = usePipraPlaybackState(state => state.appendMany);
-  const remove = usePipraPlaybackState(state => state.remove);
-  const promote = usePipraPlaybackState(state => state.promote);
+  const removeMany = usePipraPlaybackState(state => state.removeMany);
   const playNext = usePipraPlaybackState(state => state.playNext);
 
   return (
@@ -168,7 +167,7 @@ function PlaySection() {
           Play
         </ContextMenuItem>
       )}
-      {isNil(queueIndex)
+      {selectedQueueIndexes && isEmpty(selectedQueueIndexes)
         ? (
             <ContextMenuItem onClick={() => appendToQueue(songIds)}>
               <Plus size={16} fill="white" className="mr-2" />
@@ -176,24 +175,26 @@ function PlaySection() {
             </ContextMenuItem>
           )
         : (
-            <ContextMenuItem onClick={() => remove(queueIndex)}>
+            <ContextMenuItem onClick={() => removeMany(selectedQueueIndexes)}>
               <Trash size={16} className="mr-2" />
               Remove from Queue
             </ContextMenuItem>
           )}
-      <ContextMenuItem onClick={() => isNil(queueIndex) ? playNext(songIds) : promote(queueIndex)}>
-        <CornerDownRight size={16} className="mr-2" />
-        Play
-        {isSingleSelection ? ' this ' : ' these '}
-        next
-      </ContextMenuItem>
+      {isNil(selectedQueueIndexes) && (
+        <ContextMenuItem onClick={() => playNext(songIds)}>
+          <CornerDownRight size={16} className="mr-2" />
+          Play
+          {isSingleSelection ? ' this ' : ' these '}
+          next
+        </ContextMenuItem>
+      )}
     </>
   );
 }
 
 function PlaylistSection() {
   const songs = useContext(SelectedSongContext);
-  const inPlaylistId = useContext(PlaylistContext);
+  const inPlaylistId = useContext(CurrentPlaylistContext);
 
   const utils = trpc.useUtils();
   const { mutateAsync: removeFromPlaylist } = trpc.musicRegistry.removeSongsFromPlaylist.useMutation({
