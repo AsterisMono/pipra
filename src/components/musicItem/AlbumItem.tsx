@@ -15,7 +15,7 @@ export function AlbumItem({ album }: { album: AlbumOutput }) {
       <MusicItem
         className={cn('p-2 hover:bg-muted rounded-sm cursor-pointer group/container', isDragging && 'opacity-50')}
         title={album.title}
-        subTitle="Album"
+        subTitle={`Album • ${album.albumArtists}`}
         avatarSrc={album.coverImageSrc}
         onAvatarClicked={async (e) => {
           e.preventDefault();
