@@ -3,7 +3,7 @@ import type { SongId } from '~pipra/types/branded';
 import { isEmpty, isNil } from 'lodash-es';
 import { Check, CornerDownRight, DiscAlbum, ExternalLink, ListPlus, Loader, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useContext, useDeferredValue, useMemo, useState } from 'react';
+import { useContext, useDeferredValue, useMemo, useState } from 'react';
 import { CurrentPlaylistContext, SelectedQueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import {
   ContextMenuContent,
@@ -16,7 +16,8 @@ import {
 import { Input } from '~pipra/components/ui/input';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { Skeleton } from '~pipra/components/ui/skeleton';
-import { useAddSongsToPlaylist } from '~pipra/hooks/useAddSongsToPlaylist';
+import { useAddSongsToPlaylist } from '~pipra/hooks/queryWrapper/useAddSongsToPlaylist';
+import { useRemoveSongsFromPlaylist } from '~pipra/hooks/queryWrapper/useRemoveSongsFromPlaylist';
 import { useInfiniteScroll } from '~pipra/hooks/useInfiniteScroll';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
@@ -26,23 +27,10 @@ function PlaylistSubmenu_SingleSongItem({
   songId,
   playlist,
 }: { songId: SongId, playlist: PlaylistOutput }) {
-  const [isInPlaylist, { refetch }] = trpc.musicRegistry.isSongInPlaylist.useSuspenseQuery({ playlistId: playlist.id, songId });
+  const [isInPlaylist] = trpc.musicRegistry.isSongInPlaylist.useSuspenseQuery({ playlistId: playlist.id, songId });
 
-  const utils = trpc.useUtils();
-
-  const globalRefetch = useCallback(async () => {
-    void utils.musicRegistry.getInfinitePlaylists.invalidate();
-    void utils.musicRegistry.queryInfiniteSongs.invalidate();
-    void utils.musicRegistry.getPlaylist.invalidate();
-    return await refetch();
-  }, [utils, refetch]);
-
-  const { mutateAsync: addAsync, isPending: isAdding } = trpc.musicRegistry.addSongsToPlaylist.useMutation({
-    onSettled: async () => await globalRefetch(),
-  });
-  const { mutateAsync: removeAsync, isPending: isRemoving } = trpc.musicRegistry.removeSongsFromPlaylist.useMutation({
-    onSettled: async () => await globalRefetch(),
-  });
+  const { removeSongsFromPlaylist, isMutating: isRemoving } = useRemoveSongsFromPlaylist();
+  const { addSongsToPlaylist, isMutating: isAdding } = useAddSongsToPlaylist();
 
   const isMutating = isAdding || isRemoving;
 
@@ -58,12 +46,12 @@ function PlaylistSubmenu_SingleSongItem({
     <ContextMenuItem
       key={playlist.id}
       onClick={
-        (e) => {
+        async (e) => {
           e.stopPropagation();
           e.preventDefault();
-          isInPlaylist
-            ? removeAsync({ playlistId: playlist.id, songs: [songId] })
-            : addAsync({ playlistId: playlist.id, songs: [songId] });
+          await (isInPlaylist
+            ? removeSongsFromPlaylist({ playlistId: playlist.id, songs: [songId] })
+            : addSongsToPlaylist(playlist.id, [songId]));
         }
       }
       disabled={isMutating}
@@ -196,21 +184,13 @@ function PlaylistSection() {
   const songs = useContext(SelectedSongContext);
   const inPlaylistId = useContext(CurrentPlaylistContext);
 
-  const utils = trpc.useUtils();
-  const { mutateAsync: removeFromPlaylist } = trpc.musicRegistry.removeSongsFromPlaylist.useMutation({
-    onSettled: async () => {
-      await utils.musicRegistry.getInfinitePlaylists.invalidate();
-      await utils.musicRegistry.isSongInPlaylist.invalidate();
-      await utils.musicRegistry.queryInfiniteSongs.invalidate();
-      await utils.musicRegistry.getPlaylist.invalidate();
-    },
-  });
+  const { removeSongsFromPlaylist } = useRemoveSongsFromPlaylist();
 
   return (
     <>
       <ContextMenuSeparator />
       {inPlaylistId && (
-        <ContextMenuItem onClick={() => removeFromPlaylist({
+        <ContextMenuItem onClick={() => removeSongsFromPlaylist({
           playlistId: inPlaylistId,
           songs: songs.map(it => it.id),
         })}
