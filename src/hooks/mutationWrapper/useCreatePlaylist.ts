@@ -7,7 +7,13 @@ import { trpc } from '~pipra/lib/trpc';
 export function useCreateNewPlaylist() {
   const getPlaylistCount = useGetPlaylistCount();
   const { addSongsToPlaylist } = useAddSongsToPlaylist();
-  const { mutateAsync, isPending } = trpc.musicRegistry.createPlaylist.useMutation();
+  const utils = trpc.useUtils();
+  const { mutateAsync, isPending } = trpc.musicRegistry.createPlaylist.useMutation({
+    onSuccess: async () => {
+      await utils.musicRegistry.getInfinitePlaylists.invalidate();
+      await utils.musicRegistry.isSongInPlaylist.invalidate();
+    },
+  });
 
   const createNewPlaylist = useCallback(async (withInitialSongIds?: SongId[]) => {
     const nextIndex = await getPlaylistCount() + 1;
