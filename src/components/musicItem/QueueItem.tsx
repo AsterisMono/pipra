@@ -4,8 +4,10 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useCombinedRefs } from '@dnd-kit/utilities';
 import { Trash2 } from 'lucide-react';
 import { type ComponentPropsWithRef, useContext } from 'react';
+import { SongContextMenu } from '~pipra/components/contextMenus/SongContextMenu';
 import { SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { Button } from '~pipra/components/ui/button';
+import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { useIsDroppable } from '~pipra/hooks/useIsDroppable';
 import { useUpperLowerPosition } from '~pipra/hooks/useUpperLowerPosition';
 import { cn } from '~pipra/lib/utils';
@@ -14,7 +16,7 @@ import { SongItem } from '../musicItem/SongItem';
 export function QueueItem({
   song,
   index,
-  disableDrop,
+  disableInteraction,
   isSelected,
   onClick,
   onContextMenu,
@@ -24,7 +26,7 @@ export function QueueItem({
   song: SongOutput
   index: number
   scrollToTop?: () => void
-  disableDrop?: boolean
+  disableInteraction?: boolean
   isSelected?: boolean
   onTrashCanClick?: () => void
 } & ComponentPropsWithRef<'div'>) {
@@ -46,7 +48,7 @@ export function QueueItem({
       type: 'queueItem',
       queueIndex: index,
     } satisfies DroppableData,
-    disabled: disableDrop,
+    disabled: disableInteraction,
   });
 
   const isDroppable = useIsDroppable('queueItem');
@@ -67,19 +69,24 @@ export function QueueItem({
   const combinedRefs = useCombinedRefs(setDraggableRef, setDroppableRef);
 
   return (
-    <div
-      className={cn('flex flex-row items-center group transition-colors hover:bg-muted/50 px-2 py-2 rounded-sm group/container cursor-default', dropIndicatorClassName, isSelected && 'bg-muted hover:bg-muted')}
-      ref={combinedRefs}
-      onClick={onClick}
-      onContextMenu={onContextMenu}
-      onDoubleClick={onDoubleClick}
-      {...attributes}
-      {...listeners}
-    >
-      <SongItem song={song} className="flex-1" />
-      <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={onTrashCanClick}>
-        <Trash2 />
-      </Button>
-    </div>
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div
+          className={cn('flex flex-row items-center group transition-colors hover:bg-muted/50 px-2 py-2 rounded-sm group/container cursor-default', dropIndicatorClassName, isSelected && 'bg-muted hover:bg-muted')}
+          ref={combinedRefs}
+          onClick={onClick}
+          onContextMenu={onContextMenu}
+          onDoubleClick={onDoubleClick}
+          {...attributes}
+          {...listeners}
+        >
+          <SongItem song={song} className="flex-1" />
+          <Button variant="ghost" size="icon" className={cn('opacity-0 group-hover:opacity-100', disableInteraction && 'group-hover:opacity-0 pointer-events-none')} onClick={onTrashCanClick}>
+            <Trash2 />
+          </Button>
+        </div>
+      </ContextMenuTrigger>
+      <SongContextMenu />
+    </ContextMenu>
   );
 }

@@ -3,12 +3,10 @@ import type { SongId } from '~pipra/types/branded';
 import { uniq } from 'lodash-es';
 import { X } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
-import { SongContextMenu } from '~pipra/components/contextMenus/SongContextMenu';
 import { SelectedQueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { QueueItem } from '~pipra/components/musicItem/QueueItem';
 import { QueueEmpty } from '~pipra/components/sidePanels/queue/QueueEmpty';
 import { Button } from '~pipra/components/ui/button';
-import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { useClickOutside } from '~pipra/hooks/useClickOutside';
 import { trpc } from '~pipra/lib/trpc';
@@ -68,53 +66,53 @@ export function Queue({
   });
 
   return (
-    <SelectedSongContext value={selectedSongs}>
-      <SelectedQueueIndexContext value={selectedQueueIndexes}>
-        <div className={cn('px-2 pt-2 flex flex-col min-h-0', className)} ref={headerRef}>
-          <div className="h-12 px-2 flex flex-row items-center justify-between text-lg font-semibold flex-shrink-0">
-            Queue
-            <Button variant="ghost" size="icon" onClick={toggleRightPanel}>
-              <X />
-            </Button>
+
+    <div className={cn('px-2 pt-2 flex flex-col min-h-0', className)} ref={headerRef}>
+      <div className="h-12 px-2 flex flex-row items-center justify-between text-lg font-semibold flex-shrink-0">
+        Queue
+        <Button variant="ghost" size="icon" onClick={toggleRightPanel}>
+          <X />
+        </Button>
+      </div>
+      {queueSongs[queueIndex] && (
+        <div className="flex-shrink-0">
+          <div className="mt-6 mb-2 font-semibold px-2">
+            Now Playing
           </div>
-          {queueSongs[queueIndex] && (
-            <div className="flex-shrink-0">
-              <div className="mt-6 mb-2 font-semibold px-2">
-                Now Playing
-              </div>
-              <QueueItem song={queueSongs[queueIndex]} index={queueIndex} disableDrop />
-            </div>
-          )}
-          <div className="mt-4 mb-2 px-2 flex flex-row justify-between items-center flex-shrink-0">
-            <div className="font-semibold">Next Up</div>
-            {/* pb-0.5: Add bottom padding to align baseline. */}
-            <Button variant="solidLink" className="text-muted-foreground p-0 pb-0.5 pr-2" onClick={clearUnplayed}>Clear Queue</Button>
-          </div>
+          <SelectedSongContext value={[queueSongs[queueIndex]]}>
+            <QueueItem song={queueSongs[queueIndex]} index={queueIndex} disableInteraction />
+          </SelectedSongContext>
+        </div>
+      )}
+      <div className="mt-4 mb-2 px-2 flex flex-row justify-between items-center flex-shrink-0">
+        <div className="font-semibold">Next Up</div>
+        {/* pb-0.5: Add bottom padding to align baseline. */}
+        <Button variant="solidLink" className="text-muted-foreground p-0 pb-0.5 pr-2" onClick={clearUnplayed}>Clear Queue</Button>
+      </div>
+      <SelectedSongContext value={selectedSongs}>
+        <SelectedQueueIndexContext value={selectedQueueIndexes}>
           <ScrollArea className="flex flex-col flex-1" ref={queueRef}>
             {queueSongs.map((song, index) => (
-              <ContextMenu key={queue[index].renderKey}>
-                <ContextMenuTrigger asChild>
-                  <QueueItem
-                    song={song}
-                    index={index}
-                    scrollToTop={scrollToTop}
-                    onClick={handleQueueItemClick(index)}
-                    onContextMenu={handleQueueItemContextMenu(index)}
-                    isSelected={selectedQueueIndexes.includes(index)}
-                    onDoubleClick={() => {
-                      jump(index);
-                      scrollToTop();
-                    }}
-                    onTrashCanClick={() => remove(index)}
-                  />
-                </ContextMenuTrigger>
-                <SongContextMenu />
-              </ContextMenu>
+              <QueueItem
+                key={queue[index].renderKey}
+                song={song}
+                index={index}
+                scrollToTop={scrollToTop}
+                onClick={handleQueueItemClick(index)}
+                onContextMenu={handleQueueItemContextMenu(index)}
+                isSelected={selectedQueueIndexes.includes(index)}
+                onDoubleClick={() => {
+                  jump(index);
+                  scrollToTop();
+                }}
+                onTrashCanClick={() => remove(index)}
+              />
             )).slice(queueIndex + 1)}
             {queueSongs.length <= 1 && <QueueEmpty /> }
           </ScrollArea>
-        </div>
-      </SelectedQueueIndexContext>
-    </SelectedSongContext>
+        </SelectedQueueIndexContext>
+      </SelectedSongContext>
+    </div>
+
   );
 }
