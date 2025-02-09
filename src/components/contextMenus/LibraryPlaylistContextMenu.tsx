@@ -1,6 +1,7 @@
 import type { PlaylistOutput } from '~pipra/server/lib/musicRegistry/playlist/playlist.schema';
 import { Pencil, Play, Plus, Share, Trash } from 'lucide-react';
 import { ContextMenuContent, ContextMenuItem, ContextMenuSeparator } from '~pipra/components/ui/context-menu';
+import { useDeletePlaylist } from '~pipra/hooks/mutationWrapper/useDeletePlaylist';
 import { useFetchAllSongs } from '~pipra/hooks/queryWrapper/useFetchAllSongs';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
@@ -8,6 +9,7 @@ export function LibraryPlaylistContextMenu({ playlist }: { playlist: PlaylistOut
   const replaceQueue = usePipraPlaybackState(state => state.replaceQueue);
   const appendMany = usePipraPlaybackState(state => state.appendMany);
   const fetchAllSongs = useFetchAllSongs({ type: 'playlist', playlistId: playlist.id });
+  const { deletePlaylist, isMutating } = useDeletePlaylist();
 
   return (
     <ContextMenuContent className="w-64">
@@ -32,7 +34,12 @@ export function LibraryPlaylistContextMenu({ playlist }: { playlist: PlaylistOut
         <Pencil />
         Edit details
       </ContextMenuItem>
-      <ContextMenuItem>
+      <ContextMenuItem
+        onClick={async () => {
+          await deletePlaylist(playlist.id);
+        }}
+        disabled={isMutating}
+      >
         <Trash />
         Delete
       </ContextMenuItem>
