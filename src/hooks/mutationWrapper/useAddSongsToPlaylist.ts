@@ -10,6 +10,7 @@ export function useAddSongsToPlaylist() {
     void utils.musicRegistry.getInfinitePlaylists.invalidate();
     void utils.musicRegistry.queryInfiniteSongs.invalidate();
     void utils.musicRegistry.getPlaylist.invalidate();
+    void utils.musicRegistry.isSongInPlaylist.invalidate();
   }, [utils]);
 
   const { mutateAsync, isPending: isMutating } = trpc.musicRegistry.addSongsToPlaylist.useMutation({
