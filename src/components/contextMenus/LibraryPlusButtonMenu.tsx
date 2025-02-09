@@ -2,21 +2,22 @@ import { FolderPlus, Settings } from 'lucide-react';
 import { useRouter } from 'next/router';
 import { type ReactNode, useCallback } from 'react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '~pipra/components/ui/dropdown-menu';
+import { useCreatePlaylist } from '~pipra/hooks/mutationWrapper/useCreatePlaylist';
 import { trpc } from '~pipra/lib/trpc';
 
 export function LibraryPlusButtonMenu({ children }: { children: ReactNode }) {
   const utils = trpc.useUtils();
-  const { mutateAsync } = trpc.musicRegistry.createPlaylist.useMutation();
   const router = useRouter();
+  const { createPlaylist } = useCreatePlaylist();
 
   const createNewPlaylist = useCallback(async () => {
     const { totalCount } = await utils.musicRegistry.getInfinitePlaylists.fetch({ limit: 1 });
     const nextIndex = totalCount + 1;
-    const newPlaylist = await mutateAsync({ name: `New Playlist #${nextIndex}`, description: '' });
+    const newPlaylist = await createPlaylist({ name: `New Playlist #${nextIndex}`, description: '' });
     await utils.musicRegistry.getInfinitePlaylists.invalidate();
 
     return newPlaylist;
-  }, [mutateAsync, utils]);
+  }, [createPlaylist, utils]);
 
   return (
     <DropdownMenu>
