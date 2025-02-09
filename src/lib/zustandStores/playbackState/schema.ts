@@ -7,13 +7,16 @@ export const PipraClientSignatureSchema = z.object({
 });
 export type PipraClientSignature = z.infer<typeof PipraClientSignatureSchema>;
 
+export const QueueObjectSchema = z.object({
+  songId: z.custom<SongId>(isUuid),
+  renderKey: z.custom<Uuid>(isUuid),
+});
+export type QueueObject = z.infer<typeof QueueObjectSchema>;
+
 export const NowPlayingStateSchema = z.object({
   leadingClient: PipraClientSignatureSchema.nullable().default(null),
   playState: z.enum(['playing', 'paused', 'stopped']).default('stopped'),
-  queue: z.array(z.object({
-    songId: z.custom<SongId>(isUuid),
-    renderKey: z.custom<Uuid>(isUuid),
-  })).default([]),
+  queue: z.array(QueueObjectSchema).default([]),
   queueIndex: z.number().default(0),
   repeat: z.enum(['none', 'all', 'one']).default('none'),
   volume: z.number().min(0).max(1).default(0.5),
@@ -56,6 +59,7 @@ export interface QueueActions {
   jump: (index: number) => void
   clearUnplayed: () => void
   moveInQueue: (from: number, to: number) => void
+  moveManyInQueue: (from: number[], to: number) => void
   replaceQueue: (newQueue: SongId[], resetIndex?: number) => void
   replaceCurrentSong: (songId: SongId) => void
   insertMany: (songIds: SongId[], index: number) => void

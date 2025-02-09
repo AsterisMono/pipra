@@ -1,4 +1,4 @@
-import type { PipraClientSignature, PlaybackStore } from '~pipra/lib/zustandStores/playbackState/schema';
+import type { PipraClientSignature, PlaybackStore, QueueObject } from '~pipra/lib/zustandStores/playbackState/schema';
 import type { SongId, Uuid } from '~pipra/types/branded';
 import { isNil } from 'lodash-es';
 import shuffle from 'lodash-es/shuffle';
@@ -102,6 +102,18 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       return;
     }
     nextState.queue.splice(to, 0, nextState.queue.splice(from, 1)[0]);
+  }),
+  moveManyInQueue: (from: number[], to: number) => set((nextState) => {
+    const currentState = get();
+    if (from.some(it => it <= currentState.queueIndex) || to <= currentState.queueIndex) {
+      return;
+    }
+    const renderKeysToRemove = from.map(it => currentState.queue[it].renderKey);
+    let nextQueue: (QueueObject | number)[] = [...currentState.queue];
+    nextQueue.splice(to, 0, ...from);
+    nextQueue = nextQueue.filter(it => typeof it === 'number' || !renderKeysToRemove.includes(it.renderKey));
+    const finalQueue = nextQueue.map(it => typeof it === 'number' ? currentState.queue[it] : it);
+    nextState.queue = finalQueue;
   }),
   replaceQueue: (newQueue: SongId[], resetIndex?: number) => {
     const state = get();
