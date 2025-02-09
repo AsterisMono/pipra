@@ -69,7 +69,7 @@ function PlaylistSubmenu_SingleSongItem({
       disabled={isMutating}
     >
       {/* Equals to 'inset'. */}
-      <IconComponent size={16} className="mr-2" />
+      <IconComponent />
       {playlist.name}
     </ContextMenuItem>
   );
@@ -123,7 +123,7 @@ function AddToPlaylistMenu() {
           onKeyDown={e => e.stopPropagation()}
         />
         <ContextMenuItem>
-          <Plus size={16} className="mr-2" />
+          <Plus />
           Create new playlist
         </ContextMenuItem>
         {playlists.length > 0 && (
@@ -163,26 +163,26 @@ function PlaySection() {
     <>
       {isSingleSelection && (
         <ContextMenuItem onClick={() => replaceCurrentSong(songIds[0])}>
-          <Play size={16} className="mr-2" />
+          <Play />
           Play
         </ContextMenuItem>
       )}
       {selectedQueueIndexes && isEmpty(selectedQueueIndexes)
         ? (
             <ContextMenuItem onClick={() => appendToQueue(songIds)}>
-              <Plus size={16} fill="white" className="mr-2" />
+              <Plus fill="white" />
               Add to Queue
             </ContextMenuItem>
           )
         : (
             <ContextMenuItem onClick={() => removeMany(selectedQueueIndexes)}>
-              <Trash size={16} className="mr-2" />
+              <Trash />
               Remove from Queue
             </ContextMenuItem>
           )}
       {isNil(selectedQueueIndexes) && (
         <ContextMenuItem onClick={() => playNext(songIds)}>
-          <CornerDownRight size={16} className="mr-2" />
+          <CornerDownRight />
           Play
           {isSingleSelection ? ' this ' : ' these '}
           next
@@ -215,7 +215,7 @@ function PlaylistSection() {
           songs: songs.map(it => it.id),
         })}
         >
-          <Trash size={16} className="mr-2" />
+          <Trash />
           Remove from Playlist
         </ContextMenuItem>
       )}
@@ -233,7 +233,7 @@ function SourceSection() {
       <ContextMenuSeparator />
       <Link href={`/artist/${song.artists[0].id}`}>
         <ContextMenuItem>
-          <UserRound size={16} className="mr-2" />
+          <UserRound />
           Go to Artist
         </ContextMenuItem>
       </Link>
@@ -242,21 +242,21 @@ function SourceSection() {
           ? (
               <Link href={`/album/${song.album.id}`}>
                 <ContextMenuItem>
-                  <DiscAlbum size={16} className="mr-2" />
+                  <DiscAlbum />
                   Go to Album
                 </ContextMenuItem>
               </Link>
             )
           : (
               <ContextMenuItem disabled>
-                <DiscAlbum size={16} className="mr-2" />
+                <DiscAlbum />
                 Go to Album
               </ContextMenuItem>
             )
       }
       {song.sourceUrl && (
         <ContextMenuItem onClick={() => window.open(song.sourceUrl!, '_blank')}>
-          <ExternalLink size={16} className="mr-2" />
+          <ExternalLink />
           Go to Source...
         </ContextMenuItem>
       )}
@@ -273,7 +273,7 @@ function ShareSection() {
       <ContextMenuSeparator />
       {isSingleSelection && (
         <ContextMenuItem>
-          <Share size={16} className="mr-2" />
+          <Share />
           Share
         </ContextMenuItem>
       )}

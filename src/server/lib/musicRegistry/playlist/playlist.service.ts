@@ -31,6 +31,7 @@ export async function queryPlaylists(prismaPagniation: PrismaPagination<Playlist
     where: queryString ? { name: { contains: queryString, mode: 'insensitive' } } : undefined,
     cursor: cursor ? { id: cursor } : undefined,
     include: playlistInclude,
+    orderBy: { createdAt: 'desc' },
   });
   return playlists.map(convertPlaylistForOutput);
 }
