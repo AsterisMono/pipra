@@ -41,7 +41,7 @@ export type QueryInfiniteSongsArg = z.infer<typeof queryInfiniteSongsArgSchema>;
 export const queryInfiniteSongsProcedure = protectedProcedure
   .input(z.object({
     query: queryInfiniteSongsArgSchema,
-    limit: z.number().min(0).max(1000).default(10),
+    limit: z.number().min(0).max(10000).default(10),
     cursor: z.custom<SongId>(isUuid).optional(),
   }))
   .output(z.object({

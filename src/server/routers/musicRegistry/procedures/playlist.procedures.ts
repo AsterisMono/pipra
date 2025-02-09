@@ -5,17 +5,14 @@ import { AddSongsToPlaylistOutputSchema, PlaylistOutputSchema } from '~pipra/ser
 import { addSongsToPlaylist, createPlaylist, deletePlaylist, getPlaylist, insertSongsToPlaylist, isSongInPlaylist, queryPlaylists, removeSongsFromPlaylist, reorderPlaylistSongs } from '~pipra/server/lib/musicRegistry/playlist/playlist.service';
 import prisma from '~pipra/server/lib/prisma';
 import { protectedProcedure } from '~pipra/server/lib/trpc';
+import { getInfiniteQueryInputSchema, getInfiniteQueryOutputSchema } from '~pipra/server/utils/infiniteUtils';
 import { isUuid } from '~pipra/types/branded';
 
-export const getInfinitePlaylistsProcedure = protectedProcedure.input(z.object({
-  queryString: z.string().optional(),
-  limit: z.number().min(1).max(1000).default(10),
-  cursor: z.custom<PlaylistId>(isUuid).optional(),
-})).output(z.object({
-  items: z.array(PlaylistOutputSchema),
-  totalCount: z.number(),
-  nextCursor: z.custom<PlaylistId>(isUuid).optional(),
-})).query(async ({ input }) => {
+export const getInfinitePlaylistsProcedure = protectedProcedure.input(
+  getInfiniteQueryInputSchema<PlaylistId>(),
+).output(
+  getInfiniteQueryOutputSchema<typeof PlaylistOutputSchema, PlaylistId>(PlaylistOutputSchema),
+).query(async ({ input }) => {
   const pagination: PrismaPagination<PlaylistId> = input;
   const items = await queryPlaylists(pagination, input.queryString);
   const totalCount = await prisma.playlist.count();

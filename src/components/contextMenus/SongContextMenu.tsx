@@ -99,7 +99,7 @@ function AddToPlaylistMenu() {
   return (
     <ContextMenuSub>
       <ContextMenuSubTrigger>
-        <ListPlus size={16} className="mr-2" />
+        <ListPlus />
         Add to Playlist
       </ContextMenuSubTrigger>
       <ContextMenuSubContent className="w-64">
