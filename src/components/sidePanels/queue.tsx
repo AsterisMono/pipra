@@ -15,7 +15,6 @@ export function Queue({
   const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel);
   const queue = usePipraPlaybackState(state => state.queue);
   const queueIndex = usePipraPlaybackState(state => state.queueIndex);
-  const playState = usePipraPlaybackState(state => state.playState);
   const clearUnplayed = usePipraPlaybackState(state => state.clearUnplayed);
 
   const queueItems = queue;
@@ -31,14 +30,12 @@ export function Queue({
           <X />
         </Button>
       </div>
-      {playState !== 'stopped' && (
-        <div className="flex-shrink-0">
-          <div className="mt-6 mb-2 font-semibold px-2">
-            Now Playing
-          </div>
-          <QueueItem songId={queue[queueIndex].songId} index={queueIndex} disableDrop />
+      <div className="flex-shrink-0">
+        <div className="mt-6 mb-2 font-semibold px-2">
+          Now Playing
         </div>
-      )}
+        <QueueItem songId={queue[queueIndex].songId} index={queueIndex} disableDrop />
+      </div>
       <div className="mt-4 mb-2 px-2 flex flex-row justify-between items-center flex-shrink-0">
         <div className="font-semibold">Next Up</div>
         {/* pb-0.5: Add bottom padding to align baseline. */}
@@ -48,7 +45,7 @@ export function Queue({
       <ScrollArea className="flex flex-col flex-1">
         {queueItems.map(({ songId, renderKey }, index) => (
           <QueueItem key={renderKey} songId={songId} index={index} scrollToTop={scrollToTop} />
-        )).slice(playState === 'stopped' ? queueIndex : queueIndex + 1)}
+        )).slice(queueIndex + 1)}
       </ScrollArea>
     </div>
   );
