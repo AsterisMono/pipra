@@ -8,12 +8,10 @@ import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-me
 import { useFetchAllSongs } from '~pipra/hooks/queryWrapper/useFetchAllSongs';
 import { useSongCount } from '~pipra/hooks/queryWrapper/useSongCount';
 import { useIsDragging } from '~pipra/hooks/useIsDragging';
-import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
-  const utils = trpc.useUtils();
   const replaceQueue = usePipraPlaybackState(state => state.replaceQueue);
 
   const { isOver, setNodeRef } = useDroppable({
@@ -23,6 +21,8 @@ export function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
       playlistId: playlist.id,
     } satisfies DroppableData,
   });
+
+  const getAllSongs = useFetchAllSongs({ type: 'playlist', playlistId: playlist.id });
 
   return (
     <ContextMenu>
@@ -37,11 +37,8 @@ export function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
             onAvatarClicked={async (e) => {
               e.preventDefault();
               e.stopPropagation();
-              const result = await utils.client.musicRegistry.queryInfiniteSongs.query({
-                query: { type: 'playlist', playlistId: playlist.id },
-                limit: 1000,
-              });
-              replaceQueue(result.items.map(it => it.id));
+              const result = await getAllSongs();
+              replaceQueue(result.map(it => it.id));
             }}
           />
         </Link>
