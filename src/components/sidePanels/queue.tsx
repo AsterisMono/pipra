@@ -61,6 +61,7 @@ export function Queue({
   const queueRef = useRef<HTMLDivElement>(null);
 
   useClickOutside([queueRef], () => {
+    // To prevent clearing the selection immediately when clicking on context menu items.
     setTimeout(() => setSelectedQueueIndexes([]));
   });
 

@@ -29,7 +29,7 @@ export function SongRowRenderer(
   const songsToDrag = isSelected ? selectedSongs : [originalData];
 
   const { attributes, listeners, setNodeRef: setDraggableRef } = useDraggable({
-    id: `playlistTableRowDraggable-${songsToDrag.map(it => it.id).join(',')}`,
+    id: `playlistTableRowDraggable-${index}-${originalData.id}`,
     data: {
       type: 'playlistTableRow',
       songs: songsToDrag,

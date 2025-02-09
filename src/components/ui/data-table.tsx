@@ -8,6 +8,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { Loader } from 'lucide-react';
+import { useRef } from 'react';
 
 import {
   Table,
@@ -17,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '~pipra/components/ui/table';
+import { useClickOutside } from '~pipra/hooks/useClickOutside';
 import { useInfiniteScroll } from '~pipra/hooks/useInfiniteScroll';
 
 interface DataTableProps<TData, TValue, TRowId extends string> {
@@ -79,6 +81,13 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
     onRowDoubleClick?.(row.original);
   };
 
+  const tableBodyRef = useRef<HTMLTableSectionElement>(null);
+
+  useClickOutside([tableBodyRef], () => {
+    // To prevent clearing the selection immediately when clicking on context menu items.
+    setTimeout(() => setRowSelection({}));
+  });
+
   const loaderRef = useInfiniteScroll(fetchNextPage);
 
   return (
@@ -101,7 +110,7 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
           </TableRow>
         ))}
       </TableHeader>
-      <TableBody>
+      <TableBody ref={tableBodyRef}>
         {table.getRowModel().rows?.length
           ? (
               table.getRowModel().rows.map(row => (

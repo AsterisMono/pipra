@@ -1,9 +1,10 @@
-import type { ComponentPropsWithRef } from 'react';
 import type { DraggableData, DroppableData } from '~pipra/lib/dnd/draggableData.types';
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useCombinedRefs } from '@dnd-kit/utilities';
 import { Trash2 } from 'lucide-react';
+import { type ComponentPropsWithRef, useContext } from 'react';
+import { SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { Button } from '~pipra/components/ui/button';
 import { useIsDroppable } from '~pipra/hooks/useIsDroppable';
 import { useUpperLowerPosition } from '~pipra/hooks/useUpperLowerPosition';
@@ -11,12 +12,15 @@ import { cn } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { SongItem } from '../musicItem/SongItem';
 
-export function QueueItem({ song, index, disableDrop, isSelected, ...props }: { song: SongOutput, index: number, scrollToTop?: () => void, disableDrop?: boolean, isSelected?: boolean } & ComponentPropsWithRef<'div'>) {
+export function QueueItem({ song, index, disableDrop, isSelected, onClick, onContextMenu, onDoubleClick }: { song: SongOutput, index: number, scrollToTop?: () => void, disableDrop?: boolean, isSelected?: boolean } & ComponentPropsWithRef<'div'>) {
+  const selectedSongs = useContext(SelectedSongContext);
+  const songsToDrag = isSelected ? selectedSongs : [song];
+
   const { attributes, listeners, setNodeRef: setDraggableRef } = useDraggable({
     id: `queueItemDraggable-${index}-${song.id}`,
     data: {
       type: 'queueItem',
-      songs: [song],
+      songs: songsToDrag,
       queueIndex: index,
     } satisfies DraggableData,
   });
@@ -53,9 +57,11 @@ export function QueueItem({ song, index, disableDrop, isSelected, ...props }: { 
     <div
       className={cn('flex flex-row items-center group transition-colors hover:bg-muted/50 px-2 py-2 rounded-sm group/container cursor-default', dropIndicatorClassName, isSelected && 'bg-muted hover:bg-muted')}
       ref={combinedRefs}
+      onClick={onClick}
+      onContextMenu={onContextMenu}
+      onDoubleClick={onDoubleClick}
       {...attributes}
       {...listeners}
-      {...props}
     >
       <SongItem song={song} className="flex-1" />
       <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
