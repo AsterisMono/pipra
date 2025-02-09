@@ -20,7 +20,7 @@ export function SongDndContext({ children }: SongDndContextProps) {
   const { addSongsToPlaylist } = useAddSongsToPlaylist();
   const { reorderPlaylistSongs } = useReorderPlaylistSongs();
   const { insertSongsToPlaylist } = useInsertSongsToPlaylist();
-  const insertMany = usePipraPlaybackState(state => state.insertMany);
+  const insertManyIntoQueue = usePipraPlaybackState(state => state.insertManyIntoQueue);
   const moveManyInQueue = usePipraPlaybackState(state => state.moveManyInQueue);
 
   const sensors = useSensors(
@@ -87,7 +87,7 @@ export function SongDndContext({ children }: SongDndContextProps) {
             const insertIndex = getTargetIndex(upperLowerPosition, overData.queueIndex);
             if (!isNil(insertIndex)) {
               // Add to queue
-              insertMany(activeData.songs.map(it => it.id), insertIndex);
+              insertManyIntoQueue(activeData.songs.map(it => it.id), insertIndex);
             }
           }
           /**

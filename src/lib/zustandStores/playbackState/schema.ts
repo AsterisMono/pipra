@@ -62,7 +62,7 @@ export interface QueueActions {
   moveManyInQueue: (from: number[], to: number) => void
   replaceQueue: (newQueue: SongId[], resetIndex?: number) => void
   replaceCurrentSong: (songId: SongId) => void
-  insertMany: (songIds: SongId[], index: number) => void
+  insertManyIntoQueue: (songIds: SongId[], index: number) => void
   append: (songId: SongId) => void
   appendMany: (songIds: SongId[]) => void
   remove: (index: number) => void

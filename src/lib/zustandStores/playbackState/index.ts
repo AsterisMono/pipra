@@ -135,7 +135,7 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
     });
     playback.play();
   },
-  insertMany: (songIds: SongId[], index: number) => set((nextState) => {
+  insertManyIntoQueue: (songIds: SongId[], index: number) => set((nextState) => {
     nextState.queue.splice(index, 0, ...songIds.map(id => ({
       songId: id,
       renderKey: uuidv4() as Uuid,
