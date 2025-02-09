@@ -25,6 +25,7 @@ export function Queue({
   const queueIndex = usePipraPlaybackState(state => state.queueIndex);
   const clearUnplayed = usePipraPlaybackState(state => state.clearUnplayed);
   const jump = usePipraPlaybackState(state => state.jump);
+  const remove = usePipraPlaybackState(state => state.remove);
 
   const [queueUniqueSongs] = trpc.musicRegistry.getManySongs.useSuspenseQuery({ ids: uniq(queue.map(it => it.songId)) });
   const queueSongMap: Map<SongId, SongOutput> = new Map(queueUniqueSongs.map(it => [it.id, it]));
@@ -103,6 +104,7 @@ export function Queue({
                       jump(index);
                       scrollToTop();
                     }}
+                    onTrashCanClick={() => remove(index)}
                   />
                 </ContextMenuTrigger>
                 <SongContextMenu />

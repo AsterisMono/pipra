@@ -9,10 +9,25 @@ import { Button } from '~pipra/components/ui/button';
 import { useIsDroppable } from '~pipra/hooks/useIsDroppable';
 import { useUpperLowerPosition } from '~pipra/hooks/useUpperLowerPosition';
 import { cn } from '~pipra/lib/utils';
-import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 import { SongItem } from '../musicItem/SongItem';
 
-export function QueueItem({ song, index, disableDrop, isSelected, onClick, onContextMenu, onDoubleClick }: { song: SongOutput, index: number, scrollToTop?: () => void, disableDrop?: boolean, isSelected?: boolean } & ComponentPropsWithRef<'div'>) {
+export function QueueItem({
+  song,
+  index,
+  disableDrop,
+  isSelected,
+  onClick,
+  onContextMenu,
+  onDoubleClick,
+  onTrashCanClick,
+}: {
+  song: SongOutput
+  index: number
+  scrollToTop?: () => void
+  disableDrop?: boolean
+  isSelected?: boolean
+  onTrashCanClick?: () => void
+} & ComponentPropsWithRef<'div'>) {
   const selectedSongs = useContext(SelectedSongContext);
   const songsToDrag = isSelected ? selectedSongs : [song];
 
@@ -49,8 +64,6 @@ export function QueueItem({ song, index, disableDrop, isSelected, onClick, onCon
     ),
   );
 
-  const remove = usePipraPlaybackState(state => state.remove);
-
   const combinedRefs = useCombinedRefs(setDraggableRef, setDroppableRef);
 
   return (
@@ -64,7 +77,7 @@ export function QueueItem({ song, index, disableDrop, isSelected, onClick, onCon
       {...listeners}
     >
       <SongItem song={song} className="flex-1" />
-      <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={() => remove(index)}>
+      <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100" onClick={onTrashCanClick}>
         <Trash2 />
       </Button>
     </div>
