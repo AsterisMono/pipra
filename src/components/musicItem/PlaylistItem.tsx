@@ -8,11 +8,14 @@ import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-me
 import { useFetchAllSongs } from '~pipra/hooks/queryWrapper/useFetchAllSongs';
 import { useSongCount } from '~pipra/hooks/queryWrapper/useSongCount';
 import { useIsDragging } from '~pipra/hooks/useIsDragging';
+import { useIsLinkActive } from '~pipra/hooks/useIsLinkActive';
 import { cn } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
 export function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
   const replaceQueue = usePipraPlaybackState(state => state.replaceQueue);
+  const href = `/playlist/${playlist.id}`;
+  const isActive = useIsLinkActive(href);
 
   const { isOver, setNodeRef } = useDroppable({
     id: `playlistDroppable-${playlist.id}`,
@@ -27,10 +30,10 @@ export function PlaylistItem({ playlist }: { playlist: PlaylistOutput }) {
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <Link href={`/playlist/${playlist.id}`}>
+        <Link href={href}>
           <MusicItem
             ref={setNodeRef}
-            className={cn('p-2 hover:bg-muted rounded-sm cursor-pointer group/container', isOver ? 'bg-muted' : '')}
+            className={cn('p-2 hover:bg-muted/40 rounded-sm cursor-pointer group/container active:bg-black', isOver && 'bg-muted', isActive && 'bg-muted/80 hover:bg-muted')}
             title={playlist.name}
             subTitle={`Playlist • ${playlist.ownerName} • ${playlist.songCount} items`}
             avatarSrc={playlist.coverImageSrc}
