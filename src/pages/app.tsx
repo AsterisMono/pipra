@@ -87,5 +87,6 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
     </ThemeProvider>
   );
 };
+App.whyDidYouRender = true;
 
 export default App;
