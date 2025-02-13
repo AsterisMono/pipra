@@ -1,3 +1,4 @@
+import type { QueueObject } from '~pipra/lib/zustandStores/playbackState/schema';
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import type { SongId } from '~pipra/types/branded';
 import { uniq } from 'lodash-es';
@@ -9,11 +10,12 @@ import { QueueEmpty } from '~pipra/components/sidePanels/queue/QueueEmpty';
 import { Button } from '~pipra/components/ui/button';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { useClickOutside } from '~pipra/hooks/useClickOutside';
-import { useStablizedArray } from '~pipra/hooks/useStablize';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
+
+let lastUnstableQueue: QueueObject[] = [];
 
 export function Queue({
   className,
@@ -21,9 +23,14 @@ export function Queue({
   className?: string
 }) {
   const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel);
-  const unstable_queue = usePipraPlaybackState(state => state.queue);
-  const queue = useStablizedArray(unstable_queue);
+  // Why this is not stable?
+  const queue = usePipraPlaybackState(state => state.queue);
+  if (!Object.is(lastUnstableQueue, queue)) {
+    lastUnstableQueue = queue;
+    console.log('queue reference changed');
+  }
   const songIds = useMemo(() => {
+    console.log('songIds is being computed', queue);
     return uniq(queue.map(it => it.songId));
   }, [queue]);
   const queueIndex = usePipraPlaybackState(state => state.queueIndex);
