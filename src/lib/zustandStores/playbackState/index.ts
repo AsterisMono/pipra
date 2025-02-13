@@ -5,14 +5,14 @@ import shuffle from 'lodash-es/shuffle';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { devtools, persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { AudioEphemeralStateSchema, SerializablePlaybackStateSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import { usePipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 
 let isAppStartupHydration = true;
 
-export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set, get) => ({
+export const usePipraPlaybackState = create<PlaybackStore>()(devtools(persist(immer((set, get) => ({
   leadingClient: null,
   queue: [],
   queueIndex: 0,
@@ -261,4 +261,4 @@ export const usePipraPlaybackState = create<PlaybackStore>()(persist(immer((set,
       isAppStartupHydration = false;
     }
   },
-}));
+})));

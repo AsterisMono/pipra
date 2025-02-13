@@ -2,13 +2,14 @@ import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schem
 import type { SongId } from '~pipra/types/branded';
 import { uniq } from 'lodash-es';
 import { X } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { SelectedQueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { QueueItem } from '~pipra/components/musicItem/QueueItem';
 import { QueueEmpty } from '~pipra/components/sidePanels/queue/QueueEmpty';
 import { Button } from '~pipra/components/ui/button';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { useClickOutside } from '~pipra/hooks/useClickOutside';
+import { useStablizedArray } from '~pipra/hooks/useStablize';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
 import { usePipraGlobalState } from '~pipra/lib/zustandStores/globalState';
@@ -20,13 +21,17 @@ export function Queue({
   className?: string
 }) {
   const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel);
-  const queue = usePipraPlaybackState(state => state.queue);
+  const unstable_queue = usePipraPlaybackState(state => state.queue);
+  const queue = useStablizedArray(unstable_queue);
+  const songIds = useMemo(() => {
+    return uniq(queue.map(it => it.songId));
+  }, [queue]);
   const queueIndex = usePipraPlaybackState(state => state.queueIndex);
   const clearUnplayed = usePipraPlaybackState(state => state.clearUnplayed);
   const jump = usePipraPlaybackState(state => state.jump);
   const remove = usePipraPlaybackState(state => state.remove);
 
-  const [queueUniqueSongs] = trpc.musicRegistry.getManySongs.useSuspenseQuery({ ids: uniq(queue.map(it => it.songId)) });
+  const [queueUniqueSongs] = trpc.musicRegistry.getManySongs.useSuspenseQuery(songIds);
   const queueSongMap: Map<SongId, SongOutput> = new Map(queueUniqueSongs.map(it => [it.id, it]));
   const queueSongs = queue.map(it => queueSongMap.get(it.songId)!);
 

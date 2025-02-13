@@ -1,3 +1,5 @@
+/* eslint-disable node/prefer-global/process */
+/* eslint-disable ts/no-require-imports */
 import React from 'react';
 
 if (process.env.NODE_ENV === 'development') {

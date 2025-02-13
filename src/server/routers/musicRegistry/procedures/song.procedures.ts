@@ -21,12 +21,12 @@ export const getSongProcedure = protectedProcedure
   });
 
 export const getManySongsProcedure = protectedProcedure
-  .input(z.object({
-    ids: z.array(z.custom<SongId>(isUuid)),
-  }))
+  .input(
+    z.array(z.custom<SongId>(isUuid)),
+  )
   .output(z.array(SongOutputSchema))
   .query(async ({ input }) => {
-    return await getManySongs(input.ids);
+    return await getManySongs(input);
   });
 
 export const queryInfiniteSongsArgSchema = z.discriminatedUnion('type', [

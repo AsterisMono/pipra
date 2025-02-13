@@ -1,6 +1,4 @@
-/* eslint-disable perfectionist/sort-imports */
 /* eslint-disable react-refresh/only-export-components */
-import '~pipra/lib/wdyr';
 
 import { Bird } from 'lucide-react';
 import dynamic from 'next/dynamic';
