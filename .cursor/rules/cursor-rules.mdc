@@ -1,14 +1,14 @@
 ---
-description: Cursor Rules Location
+description: Cursor Rules Standards and Guidelines
 globs: *.mdc
 ---
-# Cursor Rules Location
+# Cursor Rules Standards and Guidelines
 
-Rules for placing and organizing Cursor rule files in the repository.
+Standards for writing, organizing, and placing Cursor rule files in the repository. All rules must be written in English regardless of the project's primary language.
 
 <rule>
 name: cursor_rules_location
-description: Standards for placing Cursor rule files in the correct directory
+description: Standards for cursor rules
 filters:
   # Match any .mdc files
   - type: file_extension
@@ -30,7 +30,11 @@ actions:
     message: |
       When creating Cursor rules:
 
-      1. Always place rule files in PROJECT_ROOT/.cursor/rules/:
+      1. Language requirement:
+         - Always write rules in English, regardless of the project's primary language
+         - This includes all descriptions, messages, and documentation within the rule file
+
+      2. Always place rule files in PROJECT_ROOT/.cursor/rules/:
          ```
          .cursor/rules/
          ├── your-rule-name.mdc
@@ -38,12 +42,12 @@ actions:
          └── ...
          ```
 
-      2. Follow the naming convention:
+      3. Follow the naming convention:
          - Use kebab-case for filenames
          - Always use .mdc extension
          - Make names descriptive of the rule's purpose
 
-      3. Directory structure:
+      4. Directory structure:
          ```
          PROJECT_ROOT/
          ├── .cursor/
@@ -53,7 +57,7 @@ actions:
          └── ...
          ```
 
-      4. Never place rule files:
+      5. Never place rule files:
          - In the project root
          - In subdirectories outside .cursor/rules
          - In any other location
