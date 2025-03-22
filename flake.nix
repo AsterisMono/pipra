@@ -56,7 +56,7 @@
                     enable = true;
                     listen_addresses = "127.0.0.1";
                     port = db_port;
-                    initialScript = "CREATE USER ${db_user} WITH PASSWORD '${db_password}';";
+                    initialScript = "CREATE ROLE ${db_user} WITH LOGIN SUPERUSER PASSWORD '${db_password}';";
                     initialDatabases = [{ name = db_name; }];
                   };
                 }
