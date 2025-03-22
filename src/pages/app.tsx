@@ -1,7 +1,7 @@
 import type { AppProps, AppType } from 'next/app';
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import { ErrorDialog } from '~pipra/components/dialogs/ErrorDialog';
 import { LoginDialog } from '~pipra/components/dialogs/LoginDialog';
@@ -75,7 +75,18 @@ const App: AppType = ({ Component, pageProps }: AppProps) => {
                     <Component {...pageProps} />
                   </ScrollArea>
                   {isRightPanelOpen && (
-                    <Queue className="bg-[#121212] rounded-lg col-start-3 col-span-1 xl:w-[420px] lg:w-[280px]" />
+                    /**
+                     * This is needed because there's a suspended hook call in Queue.
+                     *
+                     * If we don't wrap Queue with a suspense boundary,
+                     * it will cause the whole App to suspend
+                     * and (frankly I don't know why) freeze the app in the process.
+                     *
+                     * TODO: Make a Queue skeleton!
+                     */
+                    <Suspense>
+                      <Queue className="bg-[#121212] rounded-lg col-start-3 col-span-1 xl:w-[420px] lg:w-[280px]" />
+                    </Suspense>
                   )}
                   <MediaControlBar className="col-span-full" />
                 </div>
