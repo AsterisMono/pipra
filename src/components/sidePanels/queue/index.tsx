@@ -125,6 +125,5 @@ export function Queue({
         </SelectedQueueIndexContext>
       </SelectedSongContext>
     </div>
-
   );
 }

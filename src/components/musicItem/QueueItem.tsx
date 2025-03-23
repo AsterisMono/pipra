@@ -81,7 +81,17 @@ export function QueueItem({
           {...listeners}
         >
           <SongItem song={song} className="flex-1" />
-          <Button variant="ghost" size="icon" className={cn('opacity-0 group-hover:opacity-100', disableInteraction && 'group-hover:opacity-0 pointer-events-none')} onClick={onTrashCanClick}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn('opacity-0 group-hover:opacity-100', disableInteraction && 'group-hover:opacity-0 pointer-events-none')}
+            onClick={(e) => {
+              // Prevent onClick from bubbling and accidentally triggering parent onClick event
+              // (typically used for selection)
+              e.stopPropagation();
+              onTrashCanClick?.();
+            }}
+          >
             <Trash2 />
           </Button>
         </div>
