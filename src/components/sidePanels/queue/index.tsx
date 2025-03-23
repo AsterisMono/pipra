@@ -1,8 +1,8 @@
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import type { SongId } from '~pipra/types/branded';
-import { uniq } from 'lodash-es';
+import { isNil, uniq } from 'lodash-es';
 import { X } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useRef, useState } from 'react';
 import { SelectedQueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { QueueItem } from '~pipra/components/musicItem/QueueItem';
 import { QueueEmpty } from '~pipra/components/sidePanels/queue/QueueEmpty';
@@ -20,15 +20,26 @@ export function Queue({
   className?: string
 }) {
   const toggleRightPanel = usePipraGlobalState(state => state.toggleRightPanel);
-  const queue = usePipraPlaybackState(state => state.queue);
+
+  // Defer this to avoid jarring layout changes when queue songs are being refetched.
+  const queue = useDeferredValue(
+    usePipraPlaybackState(state => state.queue),
+  );
   const songIds = uniq(queue.map(it => it.songId));
   const queueIndex = usePipraPlaybackState(state => state.queueIndex);
   const clearUnplayed = usePipraPlaybackState(state => state.clearUnplayed);
   const jump = usePipraPlaybackState(state => state.jump);
   const remove = usePipraPlaybackState(state => state.remove);
 
-  const [queueUniqueSongs] = trpc.musicRegistry.getManySongs.useSuspenseQuery(songIds);
-  const queueSongMap: Map<SongId, SongOutput> = new Map(queueUniqueSongs.map(it => [it.id, it]));
+  const [queueUniqueSongs] = trpc.useSuspenseQueries(t =>
+    songIds.map(id => t.musicRegistry.getSong({ id }, { staleTime: Infinity })),
+  );
+  const queueSongMap: Map<SongId, SongOutput> = new Map(queueUniqueSongs.map((it) => {
+    if (isNil(it)) {
+      throw new Error('Failed to fetch queue: some song is gone from the database. Please reset state and reload');
+    }
+    return [it.id, it];
+  }));
   const queueSongs = queue.map(it => queueSongMap.get(it.songId)!);
 
   const headerRef = useRef<HTMLDivElement>(null);
