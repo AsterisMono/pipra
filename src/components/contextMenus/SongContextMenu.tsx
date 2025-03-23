@@ -5,7 +5,7 @@ import { Check, CornerDownRight, DiscAlbum, ExternalLink, ListPlus, Loader, Play
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useContext, useDeferredValue, useMemo, useState } from 'react';
-import { CurrentPlaylistContext, SelectedQueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
+import { CurrentPlaylistContext, SelectedQueueIndexContext, useSelectedSongs } from '~pipra/components/contextMenus/SongContextMenu.context';
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -83,7 +83,7 @@ function PlaylistSubmenu_MultipleSongItem({
 }
 
 function AddToPlaylistMenu() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const songIds = songs.map(it => it.id);
   const isSingleSelection = songs.length === 1;
 
@@ -146,7 +146,7 @@ function AddToPlaylistMenu() {
 }
 
 function PlaySection() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const songIds = songs.map(it => it.id);
 
   const selectedQueueIndexes = useContext(SelectedQueueIndexContext);
@@ -191,7 +191,7 @@ function PlaySection() {
 }
 
 function PlaylistSection() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const inPlaylistId = useContext(CurrentPlaylistContext);
 
   const { removeSongsFromPlaylist } = useRemoveSongsFromPlaylist();
@@ -215,7 +215,7 @@ function PlaylistSection() {
 }
 
 function SourceSection() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const song = songs[0];
 
   return (
@@ -255,7 +255,7 @@ function SourceSection() {
 }
 
 function ShareSection() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const isSingleSelection = songs.length === 1;
 
   return (
@@ -272,7 +272,7 @@ function ShareSection() {
 }
 
 export function SongContextMenu() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const songIds = songs.map(it => it.id);
   const isSingleSelection = songs.length === 1;
 

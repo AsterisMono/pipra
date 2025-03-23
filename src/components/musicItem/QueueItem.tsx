@@ -1,11 +1,11 @@
+import type { ComponentPropsWithRef } from 'react';
 import type { DraggableData, DroppableData } from '~pipra/lib/dnd/draggableData.types';
 import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schema';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useCombinedRefs } from '@dnd-kit/utilities';
 import { Trash2 } from 'lucide-react';
-import { type ComponentPropsWithRef, useContext } from 'react';
 import { SongContextMenu } from '~pipra/components/contextMenus/SongContextMenu';
-import { SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
+import { useSelectedSongs } from '~pipra/components/contextMenus/SongContextMenu.context';
 import { Button } from '~pipra/components/ui/button';
 import { ContextMenu, ContextMenuTrigger } from '~pipra/components/ui/context-menu';
 import { useIsDroppable } from '~pipra/hooks/useIsDroppable';
@@ -30,7 +30,7 @@ export function QueueItem({
   isSelected?: boolean
   onTrashCanClick?: () => void
 } & ComponentPropsWithRef<'div'>) {
-  const selectedSongs = useContext(SelectedSongContext);
+  const selectedSongs = useSelectedSongs();
   const songsToDrag = isSelected ? selectedSongs : [song];
 
   const { attributes, listeners, setNodeRef: setDraggableRef } = useDraggable({
@@ -85,12 +85,7 @@ export function QueueItem({
             variant="ghost"
             size="icon"
             className={cn('opacity-0 group-hover:opacity-100', disableInteraction && 'group-hover:opacity-0 pointer-events-none')}
-            onClick={(e) => {
-              // Prevent onClick from bubbling and accidentally triggering parent onClick event
-              // (typically used for selection)
-              e.stopPropagation();
-              onTrashCanClick?.();
-            }}
+            onClick={onTrashCanClick}
           >
             <Trash2 />
           </Button>
