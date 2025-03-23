@@ -32,6 +32,7 @@ export function Queue({
   const remove = usePipraPlaybackState(state => state.remove);
 
   const [queueUniqueSongs] = trpc.useSuspenseQueries(t =>
+    // This is probably fine because the cache will be reset on app reload anyway
     songIds.map(id => t.musicRegistry.getSong({ id }, { staleTime: Infinity })),
   );
   const queueSongMap: Map<SongId, SongOutput> = new Map(queueUniqueSongs.map((it) => {
