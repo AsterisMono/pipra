@@ -1,10 +1,11 @@
 {
-	"name": "Node.js & PostgreSQL",
-	"dockerComposeFile": "docker-compose.yml",
-	"service": "app",
-	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
-	"forwardPorts": [3000, 5432, 5173],
-	"remoteEnv": {
-		"DATABASE_URL": "postgres://postgres:postgres@localhost:5432/postgres"
-	}
+  "name": "Node.js & PostgreSQL",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "forwardPorts": [3000, 5432, 5173],
+  "remoteEnv": {
+    "DATABASE_URL": "postgres://postgres:postgres@localhost:5432/postgres",
+    "PATH": "${containerEnv:PATH}:/opt/bin"
+  }
 }
