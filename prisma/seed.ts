@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { BILIBILI_PROVIDER_CLASS, LOCAL_PROVIDER_CLASS, UNKNOWN_ALBUM_ID, UNKNOWN_ALBUM_TITLE, UNKNOWN_ARTIST_ID, UNKNOWN_ARTIST_NAME, YOUTUBE_PROVIDER_CLASS } from '~pipra/constants';
+import { LOCAL_PROVIDER_CLASS, UNKNOWN_ALBUM_ID, UNKNOWN_ALBUM_TITLE, UNKNOWN_ARTIST_ID, UNKNOWN_ARTIST_NAME, YOUTUBE_PROVIDER_CLASS } from '~pipra/constants';
 import { ENV } from '~pipra/server/utils/env';
 
 const prisma = new PrismaClient();
@@ -26,19 +26,13 @@ const prisma = new PrismaClient();
       {
         classId: YOUTUBE_PROVIDER_CLASS,
         options: {
-          videoIds: ['dQw4w9WgXcQ', 'gFVC0p4lknw'],
+          videoIds: ['lp-dv1Tb1KI', 'LB0kJybkYls'],
         },
       },
       {
         classId: YOUTUBE_PROVIDER_CLASS,
         options: {
-          videoIds: ['0scxODT68X4'],
-        },
-      },
-      {
-        classId: BILIBILI_PROVIDER_CLASS,
-        options: {
-          videoIds: ['BV1qDUPYKEzf'],
+          videoIds: ['UTcZHzDY3LU'],
         },
       },
     ],
