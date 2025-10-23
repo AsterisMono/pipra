@@ -1,5 +1,4 @@
-import type { SubscriptionProcedure } from '@trpc/server/unstable-core-do-not-import';
-import type { EventData, EventTopic } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.schema';
+import type { EventTopic } from '~pipra/server/lib/pipraNetwork/eventChannel/eventChannel.schema';
 import { z } from 'zod';
 import { PipraClientSignatureSchema } from '~pipra/lib/zustandStores/playbackState/schema';
 import {
@@ -15,10 +14,7 @@ import { protectedProcedure } from '~pipra/server/lib/trpc';
 
 export function mkEventChannelProcedure<T extends EventTopic>(
   topic: T,
-): SubscriptionProcedure<{
-    input: void
-    output: AsyncIterable<EventData[T], void, unknown>
-  }> {
+) {
   return protectedProcedure
     .subscription(async function* (opts) {
       const clientId = opts.ctx.clientId;
@@ -26,10 +22,7 @@ export function mkEventChannelProcedure<T extends EventTopic>(
         throw new Error('ClientID not found in request context');
       }
       yield * subscribe(clientId, topic, opts.signal);
-    }) as SubscriptionProcedure<{
-    input: void
-    output: AsyncIterable<EventData[T], void, unknown>
-  }>;
+    });
 }
 
 export const onGeneralEventProcedure = protectedProcedure

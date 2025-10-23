@@ -2,14 +2,24 @@
   "compilerOptions": {
     "incremental": true,
     "target": "ES2017",
-    "jsx": "preserve",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "jsx": "react-jsx",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "module": "esnext",
     "moduleResolution": "bundler",
     "paths": {
-      "~pipra/*": ["./src/*"],
-      "~pipraAssets/*": ["./public/*"],
-      "music-metadata": ["./node_modules/music-metadata"]
+      "~pipra/*": [
+        "./src/*"
+      ],
+      "~pipraAssets/*": [
+        "./public/*"
+      ],
+      "music-metadata": [
+        "./node_modules/music-metadata"
+      ]
     },
     "resolveJsonModule": true,
     "allowJs": true,
@@ -21,6 +31,13 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "next-i18next.config.mj"],
-  "exclude": ["node_modules"]
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    "next-i18next.config.mjs"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

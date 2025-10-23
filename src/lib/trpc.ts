@@ -4,9 +4,9 @@ import type { PipraSessionState } from '~pipra/lib/zustandStores/sessionState';
 import type { AppRouter } from '~pipra/server/routers/_app';
 import {
   httpBatchLink,
+  httpSubscriptionLink,
   retryLink,
   splitLink,
-  unstable_httpSubscriptionLink,
 } from '@trpc/client';
 import { createTRPCNext } from '@trpc/next';
 import { EventSourcePolyfill } from 'event-source-polyfill';
@@ -65,7 +65,7 @@ export const trpc = createTRPCNext<AppRouter>({
                 return false;
               },
             }),
-            unstable_httpSubscriptionLink({
+            httpSubscriptionLink({
               url: `${getBaseUrl()}/api/trpc`,
               EventSource: EventSourcePolyfill,
               /**
