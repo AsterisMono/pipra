@@ -1,0 +1,101 @@
+---
+description: Branded Types Usage Guidelines
+globs: src/**/*.ts
+---
+# Branded Types Usage Guidelines
+
+<rule>
+name: branded_types
+description: Guidelines for using branded types to ensure type safety across the application
+filters:
+  - type: file_extension
+    pattern: "\\.ts(x)?$"
+  - type: content
+    pattern: "Tagged<|Uuid>"
+
+actions:
+  - type: suggest
+    message: |
+      Branded Types Guidelines:
+
+      1. Entity ID Types:
+         - All entity IDs MUST use branded types
+         - Base all entity IDs on the Uuid type
+         - Follow the naming pattern: `EntityNameId`
+         Example:
+         ```typescript
+         type UserId = Tagged<Uuid, 'UserId'>;
+         type SongId = Tagged<Uuid, 'SongId'>;
+         ```
+
+      2. Type Safety:
+         - Never use raw string or UUID types for entity IDs
+         - Always use the specific branded type for each entity
+         - Use type validation functions when converting from raw values
+         Example:
+         ```typescript
+         // ❌ Wrong
+         function getSong(id: string) { }
+         
+         // ✅ Correct
+         function getSong(id: SongId) { }
+         ```
+
+      3. Type Validation:
+         - Use provided validation functions for type checking
+         - Validate raw values before casting to branded types
+         Example:
+         ```typescript
+         if (isUuid(rawId)) {
+           const songId = rawId as SongId;
+         }
+         ```
+
+      4. Custom Branded Types:
+         - For non-UUID types, use Tagged with appropriate base type
+         - Include validation functions for custom types
+         Example:
+         ```typescript
+         type ProviderToken = Tagged<string, 'ProviderToken'>;
+         ```
+
+      5. Type Conversion:
+         - Never perform direct type assertions without validation
+         - Use helper functions for safe type conversion
+         - Handle null/undefined cases explicitly
+         Example:
+         ```typescript
+         const validateId = customNullable(isUuid);
+         if (!validateId(rawId)) {
+           throw new Error('Invalid ID');
+         }
+         ```
+
+examples:
+  - input: |
+      // Entity with branded type ID
+      interface Song {
+        id: SongId;
+        title: string;
+        artistId: ArtistId;
+        albumId: AlbumId | null;
+      }
+
+      // Function using branded types
+      function createSong(title: string, artistId: ArtistId): Song {
+        if (!isUuid(artistId)) {
+          throw new Error('Invalid artist ID');
+        }
+        return {
+          id: crypto.randomUUID() as SongId,
+          title,
+          artistId,
+          albumId: null
+        };
+      }
+    output: "Correctly using branded types for entity IDs"
+
+metadata:
+  priority: high
+  version: 1.0
+</rule> 

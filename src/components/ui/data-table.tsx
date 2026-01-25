@@ -31,6 +31,7 @@ interface DataTableProps<TData, TValue, TRowId extends string> {
   fetchNextPage?: () => void
   onRowDoubleClick?: (row: TData) => void
   RowRenderer?: React.ComponentType<React.ComponentPropsWithRef<typeof TableRow<TData>>>
+  NoResultsPlaceHolder?: React.ComponentType
 }
 
 export function InfiniteDataTable<TData, TValue, TRowId extends string>({
@@ -43,6 +44,7 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
   hasNextPage,
   onRowDoubleClick,
   RowRenderer = TableRow,
+  NoResultsPlaceHolder,
 }: DataTableProps<TData, TValue, TRowId>) {
   const table = useReactTable({
     data,
@@ -134,8 +136,16 @@ export function InfiniteDataTable<TData, TValue, TRowId extends string>({
             )
           : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No results
+                <TableCell colSpan={columns.length}>
+                  {NoResultsPlaceHolder
+                    ? (
+                        <NoResultsPlaceHolder />
+                      )
+                    : (
+                        <div className="flex justify-center items-center h-24 text-muted-foreground">
+                          No results
+                        </div>
+                      )}
                 </TableCell>
               </TableRow>
             )}

@@ -3,7 +3,7 @@ import { ListPlus, Play } from 'lucide-react';
 import { useCallback } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '~pipra/components/ui/avatar';
 import { Button } from '~pipra/components/ui/button';
-import { trpc } from '~pipra/lib/trpc';
+import { useFetchAllSongs } from '~pipra/hooks/queryWrapper/useFetchAllSongs';
 import { formatMmSs } from '~pipra/lib/utils';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';
 
@@ -21,22 +21,19 @@ export interface SongListHeaderProps {
 }
 
 export function SongListHeader({ query, typeString, title, coverImageSrc, totalCount, totalLength, author }: SongListHeaderProps) {
-  const utils = trpc.useUtils();
   const replaceQueue = usePipraPlaybackState(state => state.replaceQueue);
   const appendMany = usePipraPlaybackState(state => state.appendMany);
+  const fetchAllSongs = useFetchAllSongs(query);
 
   const playAction = useCallback(async (action: 'playAll' | 'addToQueue') => {
-    const ids = await utils.musicRegistry.queryInfiniteSongs.fetch({
-      query,
-      limit: 1000,
-    });
+    const songs = await fetchAllSongs();
     if (action === 'playAll') {
-      replaceQueue(ids.items.map(song => song.id));
+      replaceQueue(songs.map(song => song.id));
     }
     else {
-      appendMany(ids.items.map(song => song.id));
+      appendMany(songs.map(song => song.id));
     }
-  }, [appendMany, query, replaceQueue, utils.musicRegistry.queryInfiniteSongs]);
+  }, [appendMany, fetchAllSongs, replaceQueue]);
 
   return (
     <div className="flex flex-row gap-4 pt-6 pb-4">

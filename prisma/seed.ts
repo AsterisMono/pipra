@@ -26,19 +26,19 @@ const prisma = new PrismaClient();
       {
         classId: YOUTUBE_PROVIDER_CLASS,
         options: {
-          videoIds: ['dQw4w9WgXcQ', 'gFVC0p4lknw'],
+          videoIds: ['50Ura_ZcSvY', '4muYzftomAE'],
         },
       },
       {
         classId: YOUTUBE_PROVIDER_CLASS,
         options: {
-          videoIds: ['0scxODT68X4'],
+          videoIds: ['QskW_S15TfI'],
         },
       },
       {
         classId: BILIBILI_PROVIDER_CLASS,
         options: {
-          videoIds: ['BV1qDUPYKEzf'],
+          videoIds: ['BV1AYfoY9EN5', 'BV1k7ciecEga'],
         },
       },
     ],

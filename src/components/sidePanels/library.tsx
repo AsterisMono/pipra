@@ -1,6 +1,7 @@
 import { isEmpty } from 'lodash-es';
 import { Library, Plus, Search } from 'lucide-react';
 import { Suspense, useDeferredValue, useRef, useState } from 'react';
+import { LibraryPlusButtonMenu } from '~pipra/components/contextMenus/LibraryPlusButtonMenu';
 import { MusicItemSkeleton } from '~pipra/components/musicItem';
 import { AlbumItem } from '~pipra/components/musicItem/AlbumItem';
 import { ArtistItem } from '~pipra/components/musicItem/ArtistItem';
@@ -107,9 +108,11 @@ export function LibraryPanel({
       <div className="h-12 flex flex-row gap-3 px-4 text-muted-foreground font-semibold items-center flex-shrink-0">
         <Library size={24} />
         <span>Your Library</span>
-        <Button variant="ghost" className="ml-auto [&_svg]:size-5" size="icon">
-          <Plus className="stroke-[1.8]" />
-        </Button>
+        <LibraryPlusButtonMenu>
+          <Button variant="ghost" className="ml-auto [&_svg]:size-5" size="icon">
+            <Plus className="stroke-[1.8]" />
+          </Button>
+        </LibraryPlusButtonMenu>
       </div>
 
       <div className="px-4 mt-2 flex flex-row gap-2 flex-shrink-0">

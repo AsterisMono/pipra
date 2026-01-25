@@ -90,10 +90,10 @@ model Album {
 model PlaylistSong {
   id String @id @default(uuid()) @db.Uuid()
 
-  song   Song   @relation(fields: [songId], references: [id])
+  song   Song   @relation(fields: [songId], references: [id], onDelete: Cascade)
   songId String @db.Uuid()
 
-  playlist   Playlist @relation(fields: [playlistId], references: [id])
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
   playlistId String   @db.Uuid()
 
   positionInPlaylist Int

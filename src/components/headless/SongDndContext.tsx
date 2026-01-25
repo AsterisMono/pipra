@@ -3,9 +3,9 @@ import type { SongOutput } from '~pipra/server/lib/musicRegistry/song/song.schem
 import { DndContext, DragOverlay, PointerSensor, pointerWithin, useSensor, useSensors } from '@dnd-kit/core';
 import { isNil } from 'lodash-es';
 import { type ReactNode, useState } from 'react';
-import { useAddSongsToPlaylist } from '~pipra/hooks/useAddSongsToPlaylist';
-import { useInsertSongsToPlaylist } from '~pipra/hooks/useInsertSongsToPlaylist';
-import { useReorderPlaylistSongs } from '~pipra/hooks/useReorderPlaylistSongs';
+import { useAddSongsToPlaylist } from '~pipra/hooks/mutationWrapper/useAddSongsToPlaylist';
+import { useInsertSongsToPlaylist } from '~pipra/hooks/mutationWrapper/useInsertSongsToPlaylist';
+import { useReorderPlaylistSongs } from '~pipra/hooks/mutationWrapper/useReorderPlaylistSongs';
 import { getTargetIndex, getUpperLowerPosition } from '~pipra/hooks/useUpperLowerPosition';
 import { snapTopLeftToCursor } from '~pipra/lib/dnd/snapTopLeftToCursor.dndModifier';
 import { usePipraPlaybackState } from '~pipra/lib/zustandStores/playbackState';

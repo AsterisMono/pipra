@@ -1,0 +1,83 @@
+---
+description: Pipra Next Project Guidelines
+globs: src/**/*
+---
+# Pipra Next Project Guidelines
+
+<rule>
+name: pipra_next_guidelines
+description: Development guidelines and standards for the Pipra Next project
+filters:
+  - type: file_extension
+    pattern: "\\.(ts|tsx|css)$"
+
+actions:
+  - type: suggest
+    message: |
+      Project Structure and Guidelines:
+
+      1. Technology Stack:
+         - Next.js 15.1.7 with React 19
+         - TypeScript for type safety
+         - TailwindCSS for styling
+         - tRPC for type-safe API
+         - Prisma for database ORM
+         - Zustand for state management
+         - i18next for internationalization
+
+      2. Directory Structure:
+         src/
+         ├── components/     # React components
+         ├── pages/         # Next.js pages
+         ├── server/        # tRPC routers and backend logic
+         ├── lib/          # Shared utilities and stores
+         ├── hooks/        # React hooks
+         ├── styles/       # Global styles
+         ├── types/        # TypeScript types
+         └── constants/    # Shared constants
+
+      3. State Management:
+         - Use Zustand for global state
+         - Keep state logic in src/lib/zustandStores/
+         - Follow the store pattern with schema files
+
+      4. API Development:
+         - Use tRPC for all API endpoints
+         - Keep procedures organized by domain
+         - Maintain type safety across the stack
+
+      5. Component Guidelines:
+         - Use functional components with hooks
+         - Implement proper error boundaries
+         - Follow React best practices
+         - Use Radix UI for accessible components
+
+      6. Music Playback:
+         - Use HTML5 Audio for audio playback
+         - Handle audio states through Zustand
+         - Implement proper error handling
+
+      7. Internationalization:
+         - Use i18next for translations
+         - Keep translations organized by feature
+         - Support language switching
+
+examples:
+  - input: |
+      // Example Zustand Store
+      import { create } from 'zustand'
+      import { createSelectors } from '@/lib/utils'
+      
+      interface State {
+        // state types
+      }
+      
+      export const useStore = createSelectors(create<State>()((set) => ({
+        // state implementation
+      })))
+    output: "Correctly structured Zustand store"
+
+metadata:
+  priority: high
+  version: 1.0
+</rule> 

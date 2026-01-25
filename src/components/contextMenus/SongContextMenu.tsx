@@ -3,8 +3,9 @@ import type { SongId } from '~pipra/types/branded';
 import { isEmpty, isNil } from 'lodash-es';
 import { Check, CornerDownRight, DiscAlbum, ExternalLink, ListPlus, Loader, Play, Plus, Share, Trash, UserRound } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useContext, useDeferredValue, useMemo, useState } from 'react';
-import { CurrentPlaylistContext, SelectedQueueIndexContext, SelectedSongContext } from '~pipra/components/contextMenus/SongContextMenu.context';
+import { useRouter } from 'next/router';
+import { useContext, useDeferredValue, useMemo, useState } from 'react';
+import { CurrentPlaylistContext, SelectedQueueIndexContext, useSelectedSongs } from '~pipra/components/contextMenus/SongContextMenu.context';
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -16,7 +17,9 @@ import {
 import { Input } from '~pipra/components/ui/input';
 import { ScrollArea } from '~pipra/components/ui/scroll-area';
 import { Skeleton } from '~pipra/components/ui/skeleton';
-import { useAddSongsToPlaylist } from '~pipra/hooks/useAddSongsToPlaylist';
+import { useAddSongsToPlaylist } from '~pipra/hooks/mutationWrapper/useAddSongsToPlaylist';
+import { useCreateNewPlaylist } from '~pipra/hooks/mutationWrapper/useCreatePlaylist';
+import { useRemoveSongsFromPlaylist } from '~pipra/hooks/mutationWrapper/useRemoveSongsFromPlaylist';
 import { useInfiniteScroll } from '~pipra/hooks/useInfiniteScroll';
 import { trpc } from '~pipra/lib/trpc';
 import { cn } from '~pipra/lib/utils';
@@ -26,23 +29,10 @@ function PlaylistSubmenu_SingleSongItem({
   songId,
   playlist,
 }: { songId: SongId, playlist: PlaylistOutput }) {
-  const [isInPlaylist, { refetch }] = trpc.musicRegistry.isSongInPlaylist.useSuspenseQuery({ playlistId: playlist.id, songId });
+  const [isInPlaylist] = trpc.musicRegistry.isSongInPlaylist.useSuspenseQuery({ playlistId: playlist.id, songId });
 
-  const utils = trpc.useUtils();
-
-  const globalRefetch = useCallback(async () => {
-    void utils.musicRegistry.getInfinitePlaylists.invalidate();
-    void utils.musicRegistry.queryInfiniteSongs.invalidate();
-    void utils.musicRegistry.getPlaylist.invalidate();
-    return await refetch();
-  }, [utils, refetch]);
-
-  const { mutateAsync: addAsync, isPending: isAdding } = trpc.musicRegistry.addSongsToPlaylist.useMutation({
-    onSettled: async () => await globalRefetch(),
-  });
-  const { mutateAsync: removeAsync, isPending: isRemoving } = trpc.musicRegistry.removeSongsFromPlaylist.useMutation({
-    onSettled: async () => await globalRefetch(),
-  });
+  const { removeSongsFromPlaylist, isMutating: isRemoving } = useRemoveSongsFromPlaylist();
+  const { addSongsToPlaylist, isMutating: isAdding } = useAddSongsToPlaylist();
 
   const isMutating = isAdding || isRemoving;
 
@@ -58,18 +48,18 @@ function PlaylistSubmenu_SingleSongItem({
     <ContextMenuItem
       key={playlist.id}
       onClick={
-        (e) => {
+        async (e) => {
           e.stopPropagation();
           e.preventDefault();
-          isInPlaylist
-            ? removeAsync({ playlistId: playlist.id, songs: [songId] })
-            : addAsync({ playlistId: playlist.id, songs: [songId] });
+          await (isInPlaylist
+            ? removeSongsFromPlaylist({ playlistId: playlist.id, songs: [songId] })
+            : addSongsToPlaylist(playlist.id, [songId]));
         }
       }
       disabled={isMutating}
     >
       {/* Equals to 'inset'. */}
-      <IconComponent size={16} className="mr-2" />
+      <IconComponent />
       {playlist.name}
     </ContextMenuItem>
   );
@@ -93,7 +83,7 @@ function PlaylistSubmenu_MultipleSongItem({
 }
 
 function AddToPlaylistMenu() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const songIds = songs.map(it => it.id);
   const isSingleSelection = songs.length === 1;
 
@@ -108,10 +98,14 @@ function AddToPlaylistMenu() {
   const playlists = playlistResult.pages.flatMap(page => page.items);
   const skeletonRef = useInfiniteScroll(fetchNextPage);
 
+  const { createNewPlaylist } = useCreateNewPlaylist();
+
+  const router = useRouter();
+
   return (
     <ContextMenuSub>
       <ContextMenuSubTrigger>
-        <ListPlus size={16} className="mr-2" />
+        <ListPlus />
         Add to Playlist
       </ContextMenuSubTrigger>
       <ContextMenuSubContent className="w-64">
@@ -122,8 +116,12 @@ function AddToPlaylistMenu() {
           onChange={e => setSearch(e.target.value)}
           onKeyDown={e => e.stopPropagation()}
         />
-        <ContextMenuItem>
-          <Plus size={16} className="mr-2" />
+        <ContextMenuItem onClick={async () => {
+          const newPlaylist = await createNewPlaylist(songIds);
+          router.push(`/playlist/${newPlaylist.id}`);
+        }}
+        >
+          <Plus />
           Create new playlist
         </ContextMenuItem>
         {playlists.length > 0 && (
@@ -148,7 +146,7 @@ function AddToPlaylistMenu() {
 }
 
 function PlaySection() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const songIds = songs.map(it => it.id);
 
   const selectedQueueIndexes = useContext(SelectedQueueIndexContext);
@@ -163,26 +161,26 @@ function PlaySection() {
     <>
       {isSingleSelection && (
         <ContextMenuItem onClick={() => replaceCurrentSong(songIds[0])}>
-          <Play size={16} className="mr-2" />
+          <Play />
           Play
         </ContextMenuItem>
       )}
       {selectedQueueIndexes && isEmpty(selectedQueueIndexes)
         ? (
             <ContextMenuItem onClick={() => appendToQueue(songIds)}>
-              <Plus size={16} fill="white" className="mr-2" />
+              <Plus fill="white" />
               Add to Queue
             </ContextMenuItem>
           )
         : (
             <ContextMenuItem onClick={() => removeMany(selectedQueueIndexes)}>
-              <Trash size={16} className="mr-2" />
+              <Trash />
               Remove from Queue
             </ContextMenuItem>
           )}
       {isNil(selectedQueueIndexes) && (
         <ContextMenuItem onClick={() => playNext(songIds)}>
-          <CornerDownRight size={16} className="mr-2" />
+          <CornerDownRight />
           Play
           {isSingleSelection ? ' this ' : ' these '}
           next
@@ -193,29 +191,21 @@ function PlaySection() {
 }
 
 function PlaylistSection() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const inPlaylistId = useContext(CurrentPlaylistContext);
 
-  const utils = trpc.useUtils();
-  const { mutateAsync: removeFromPlaylist } = trpc.musicRegistry.removeSongsFromPlaylist.useMutation({
-    onSettled: async () => {
-      await utils.musicRegistry.getInfinitePlaylists.invalidate();
-      await utils.musicRegistry.isSongInPlaylist.invalidate();
-      await utils.musicRegistry.queryInfiniteSongs.invalidate();
-      await utils.musicRegistry.getPlaylist.invalidate();
-    },
-  });
+  const { removeSongsFromPlaylist } = useRemoveSongsFromPlaylist();
 
   return (
     <>
       <ContextMenuSeparator />
       {inPlaylistId && (
-        <ContextMenuItem onClick={() => removeFromPlaylist({
+        <ContextMenuItem onClick={() => removeSongsFromPlaylist({
           playlistId: inPlaylistId,
           songs: songs.map(it => it.id),
         })}
         >
-          <Trash size={16} className="mr-2" />
+          <Trash />
           Remove from Playlist
         </ContextMenuItem>
       )}
@@ -225,7 +215,7 @@ function PlaylistSection() {
 }
 
 function SourceSection() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const song = songs[0];
 
   return (
@@ -233,7 +223,7 @@ function SourceSection() {
       <ContextMenuSeparator />
       <Link href={`/artist/${song.artists[0].id}`}>
         <ContextMenuItem>
-          <UserRound size={16} className="mr-2" />
+          <UserRound />
           Go to Artist
         </ContextMenuItem>
       </Link>
@@ -242,21 +232,21 @@ function SourceSection() {
           ? (
               <Link href={`/album/${song.album.id}`}>
                 <ContextMenuItem>
-                  <DiscAlbum size={16} className="mr-2" />
+                  <DiscAlbum />
                   Go to Album
                 </ContextMenuItem>
               </Link>
             )
           : (
               <ContextMenuItem disabled>
-                <DiscAlbum size={16} className="mr-2" />
+                <DiscAlbum />
                 Go to Album
               </ContextMenuItem>
             )
       }
       {song.sourceUrl && (
         <ContextMenuItem onClick={() => window.open(song.sourceUrl!, '_blank')}>
-          <ExternalLink size={16} className="mr-2" />
+          <ExternalLink />
           Go to Source...
         </ContextMenuItem>
       )}
@@ -265,7 +255,7 @@ function SourceSection() {
 }
 
 function ShareSection() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const isSingleSelection = songs.length === 1;
 
   return (
@@ -273,7 +263,7 @@ function ShareSection() {
       <ContextMenuSeparator />
       {isSingleSelection && (
         <ContextMenuItem>
-          <Share size={16} className="mr-2" />
+          <Share />
           Share
         </ContextMenuItem>
       )}
@@ -282,7 +272,7 @@ function ShareSection() {
 }
 
 export function SongContextMenu() {
-  const songs = useContext(SelectedSongContext);
+  const songs = useSelectedSongs();
   const songIds = songs.map(it => it.id);
   const isSingleSelection = songs.length === 1;
 
